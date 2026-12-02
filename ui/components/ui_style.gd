@@ -13,7 +13,10 @@ const CARD_HOT: Color = Color(0.16, 0.115, 0.06, 0.92)
 
 static func font(size: int, italic: bool = true) -> DynamicFont:
 	var f: DynamicFont = DynamicFont.new()
-	f.font_data = load("res://fonts/LiberationSansNarrow-BoldItalic.ttf" if italic else "res://fonts/LiberationSansNarrow-Bold.ttf")
+	var path: String = "res://fonts/Exo2-BoldItalic.ttf" if italic else "res://fonts/Rajdhani-Bold.ttf"
+	if not ResourceLoader.exists(path):
+		path = "res://fonts/LiberationSansNarrow-BoldItalic.ttf" if italic else "res://fonts/LiberationSansNarrow-Bold.ttf"
+	f.font_data = load(path)
 	f.size = size
 	f.use_filter = true
 	return f

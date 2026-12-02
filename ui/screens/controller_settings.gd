@@ -2,7 +2,10 @@ extends Control
 # Controller settings: pad graphic in the middle, actions down both sides, click an action then move/press a
 # control on the pad to bind it. Device picker, revert to default. Keyboard bindings are not touched.
 
-const ACCENT: Color = Color(1.0, 0.62, 0.16)
+const S = preload("res://ui/components/ui_style.gd")
+const Act = preload("res://ui/components/od_action.gd")
+const Bg = preload("res://ui/components/od_bg.gd")
+const ACCENT: Color = Color(0.949, 0.639, 0.227)
 const BG: Color = Color(0.06, 0.07, 0.09)
 const PANEL: Color = Color(0.12, 0.13, 0.16)
 const INK: Color = Color(0.86, 0.88, 0.92)
@@ -92,8 +95,7 @@ class PadGraphic extends Control:
 		_lbl("START", c + Vector2(34, -12), Color(0.6, 0.63, 0.7))
 
 func _ready() -> void:
-	var bg: ColorRect = ColorRect.new()
-	bg.color = BG
+	var bg: Control = Bg.new()
 	bg.set_anchors_and_margins_preset(Control.PRESET_WIDE)
 	add_child(bg)
 	var margin: MarginContainer = MarginContainer.new()
@@ -109,20 +111,24 @@ func _ready() -> void:
 
 	var title: Label = Label.new()
 	title.text = "CONTROLLER"
-	title.add_color_override("font_color", ACCENT)
+	title.add_font_override("font", S.font(84))
+	title.add_color_override("font_color", S.TEXT)
 	root.add_child(title)
 
 	var top: HBoxContainer = HBoxContainer.new()
 	root.add_child(top)
 	var dl: Label = Label.new()
 	dl.text = "DEVICE  "
+	dl.add_font_override("font", S.font(26, false))
+	dl.add_color_override("font_color", S.ORANGE)
 	top.add_child(dl)
 	_device_opt = OptionButton.new()
 	_device_opt.rect_min_size = Vector2(420, 36)
 	_device_opt.connect("item_selected", self, "_on_device_selected")
 	top.add_child(_device_opt)
 	_no_pad = Label.new()
-	_no_pad.add_color_override("font_color", Color(1.0, 0.45, 0.35))
+	_no_pad.add_color_override("font_color", S.RED)
+	_no_pad.add_font_override("font", S.font(24, false))
 	top.add_child(_no_pad)
 
 	var mid: HBoxContainer = HBoxContainer.new()
@@ -146,6 +152,14 @@ func _ready() -> void:
 		var btn: Button = Button.new()
 		btn.rect_min_size = Vector2(380, 44)
 		btn.align = Button.ALIGN_LEFT
+		btn.rect_min_size = Vector2(380, 56)
+		btn.add_font_override("font", S.font(26, false))
+		btn.add_color_override("font_color_focus", S.ORANGE_HOT)
+		btn.add_color_override("font_color_hover", S.ORANGE_HOT)
+		btn.add_stylebox_override("normal", _sb(false))
+		btn.add_stylebox_override("hover", _sb(true))
+		btn.add_stylebox_override("pressed", _sb(true))
+		btn.add_stylebox_override("focus", _sb(true))
 		btn.connect("pressed", self, "_start_listen", [a[0]])
 		btn.connect("focus_entered", self, "_select", [a[0]])
 		btn.connect("mouse_entered", self, "_select", [a[0]])
@@ -153,25 +167,35 @@ func _ready() -> void:
 		_rows[a[0]] = btn
 
 	_status = Label.new()
-	_status.add_color_override("font_color", DIM)
+	_status.add_color_override("font_color", S.MUTED)
+	_status.add_font_override("font", S.font(24, false))
 	root.add_child(_status)
 	var foot: HBoxContainer = HBoxContainer.new()
 	foot.add_constant_override("separation", 16)
 	root.add_child(foot)
-	var rev: Button = Button.new()
-	rev.text = "REVERT TO DEFAULT"
-	rev.rect_min_size = Vector2(300, 44)
+	var rev: Button = Act.new()
+	rev.setup("REVERT TO DEFAULT", "outline")
+	rev.rect_min_size = Vector2(380, 70)
 	rev.connect("pressed", self, "_on_revert")
 	foot.add_child(rev)
-	var back: Button = Button.new()
-	back.text = "BACK"
-	back.rect_min_size = Vector2(200, 44)
+	var back: Button = Act.new()
+	back.setup("BACK", "primary")
+	back.rect_min_size = Vector2(260, 70)
 	back.connect("pressed", self, "_on_back")
 	foot.add_child(back)
 
 	PadBindings.connect("bindings_changed", self, "_refresh")
 	_refresh()
 	_rows[PadBindings.ACTIONS[0][0]].grab_focus()
+
+func _sb(hot: bool) -> StyleBoxFlat:
+	var b: StyleBoxFlat = StyleBoxFlat.new()
+	b.bg_color = S.CARD_HOT if hot else S.CARD
+	b.border_color = S.ORANGE if hot else Color(0.25, 0.28, 0.36)
+	b.border_width_left = 6 if hot else 3
+	b.border_width_bottom = 2
+	b.content_margin_left = 18
+	return b
 
 func _refresh() -> void:
 	var pads: Array = PadBindings.connected_pads()
@@ -196,7 +220,7 @@ func _refresh() -> void:
 		if _listening == key:
 			txt = a[1] + "    ...move or press a control"
 		_rows[key].text = txt
-		_rows[key].add_color_override("font_color", ACCENT if _listening == key else INK)
+		_rows[key].add_color_override("font_color", S.ORANGE_HOT if _listening == key else S.TEXT)
 	_update_graphic()
 
 func _select(action: String) -> void:
