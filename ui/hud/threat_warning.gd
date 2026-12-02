@@ -44,7 +44,7 @@ func _process(_d: float) -> void:
 func _draw() -> void:
 	if not _can_draw or _threats.empty():
 		return
-	var pulse: float = 0.55 + 0.45 * sin(OS.get_ticks_msec() * 0.02)
+	var pulse: float = 0.8 + 0.2 * sin(OS.get_ticks_msec() * 0.02)
 	var c: Vector2 = rect_size * 0.5
 	var rad: Vector2 = Vector2(rect_size.x * 0.30, rect_size.y * 0.30)
 	for t in _threats:
