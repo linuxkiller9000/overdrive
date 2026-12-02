@@ -50,12 +50,25 @@ func _physics_process(delta: float) -> void:
 	var pos: Vector3 = car.global_transform.origin
 	var length: float = curve.get_baked_length()
 	var off: float = curve.get_closest_offset(pos)
-	var ahead: Vector3 = curve.interpolate_baked(fmod(off + 14.0, length))
+	var ahead: Vector3 = curve.interpolate_baked(fmod(off + 10.0 + car.speed_kmh * 0.25, length))
 	var to_target: Vector3 = (ahead - pos).normalized()
 	var fwd: Vector3 = -car.global_transform.basis.z
 	var side: float = fwd.cross(to_target).dot(Vector3.UP)
-	var steer: float = clamp(-side * 3.0, -1.0, 1.0)
-	Input.action_press("accelerate", 1.0)
+	var smax: float = clamp(70.0 / max(car.speed_kmh, 1.0), 0.2, 1.0)
+	var steer: float = clamp(-side * 1.6, -smax, smax)
+	var p0: Vector3 = curve.interpolate_baked(fmod(off + 10.0, length))
+	var p1: Vector3 = curve.interpolate_baked(fmod(off + 40.0, length))
+	var p2: Vector3 = curve.interpolate_baked(fmod(off + 80.0, length))
+	var d1: Vector3 = (p1 - p0); d1.y = 0
+	var d2: Vector3 = (p2 - p1); d2.y = 0
+	var bend: float = d1.normalized().angle_to(d2.normalized()) if d1.length() > 0.1 and d2.length() > 0.1 else 0.0
+	var target_kmh: float = clamp(190.0 - bend * 190.0, 55.0, 190.0)
+	if car.speed_kmh > target_kmh:
+		Input.action_release("accelerate")
+		Input.action_press("brake", 1.0)
+	else:
+		Input.action_release("brake")
+		Input.action_press("accelerate", 1.0)
 	if steer > 0.08:
 		Input.action_press("steer_right", clamp(steer, 0.0, 1.0))
 		Input.action_release("steer_left")
