@@ -14,6 +14,7 @@ id = "skyline_r32"
 model_path = "res://cars_branded/skyline_r32/skyline_r32.glb"
 model_path_hi = "res://cars_branded/skyline_r32/skyline_r32_hi.glb"
 model_y = -0.42
+max_hull = 75.0
 wheel_x_f = 0.838
 wheel_x_r = 0.838
 wheel_z_f = -1.310

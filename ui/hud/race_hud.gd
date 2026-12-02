@@ -87,7 +87,7 @@ func _update_powerups(car: ArcadeVehicle) -> void:
 		_build_powerup_bar()
 	if car.inventory == null:
 		return
-	_hull_pips.set_hull(car.inventory.health)
+	_hull_pips.set_hull(car.inventory.health, car.inventory.max_health)
 	for i in range(_pu_panels.size()):
 		var sb: StyleBoxFlat = StyleBoxFlat.new()
 		sb.set_border_width_all(2)

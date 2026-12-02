@@ -14,6 +14,7 @@ id = "m3_e46"
 model_path = "res://cars_branded/m3_e46/m3_e46.glb"
 model_path_hi = "res://cars_branded/m3_e46/m3_e46_hi.glb"
 model_y = -0.42
+max_hull = 70.0
 wheel_x_f = 0.873
 wheel_x_r = 0.875
 wheel_z_f = -1.429

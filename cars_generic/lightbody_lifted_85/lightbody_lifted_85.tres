@@ -14,6 +14,7 @@ id = "lightbody_lifted_85"
 model_path = "res://cars_generic/lightbody_lifted_85/lightbody_lifted_85.glb"
 model_path_hi = "res://cars_generic/lightbody_lifted_85/lightbody_lifted_85.glb"
 model_y = -0.42
+max_hull = 115.0
 wheel_x_f = 0.782
 wheel_x_r = 0.782
 wheel_z_f = -1.414

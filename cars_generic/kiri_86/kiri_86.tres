@@ -14,6 +14,7 @@ id = "kiri_86"
 model_path = "res://cars_generic/kiri_86/kiri_86.glb"
 model_path_hi = "res://cars_generic/kiri_86/kiri_86.glb"
 model_y = -0.42
+max_hull = 80.0
 wheel_x_f = 0.812
 wheel_x_r = 0.812
 wheel_z_f = -1.380

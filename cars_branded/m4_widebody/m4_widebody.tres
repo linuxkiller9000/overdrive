@@ -14,6 +14,7 @@ id = "m4_widebody"
 model_path = "res://cars_branded/m4_widebody/m4_widebody.glb"
 model_path_hi = "res://cars_branded/m4_widebody/m4_widebody_hi.glb"
 model_y = -0.42
+max_hull = 70.0
 wheel_x_f = 0.860
 wheel_x_r = 0.850
 wheel_z_f = -1.369

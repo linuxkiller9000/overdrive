@@ -14,6 +14,7 @@ id = "mustang_gtd"
 model_path = "res://cars_branded/mustang_gtd/mustang_gtd.glb"
 model_path_hi = "res://cars_branded/mustang_gtd/mustang_gtd_hi.glb"
 model_y = -0.42
+max_hull = 70.0
 wheel_x_f = 0.898
 wheel_x_r = 0.898
 wheel_z_f = -1.259

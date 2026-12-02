@@ -11,6 +11,7 @@ var slots: Array = []
 var active_index: int = 0
 var shield_timer: float = 0.0
 var health: float = 100.0
+var max_health: float = 100.0
 
 func add_powerup(powerup_id: String) -> bool:
 	if slots.size() >= MAX_SLOTS:

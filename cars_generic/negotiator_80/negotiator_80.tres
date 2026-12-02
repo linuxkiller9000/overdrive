@@ -14,6 +14,7 @@ id = "negotiator_80"
 model_path = "res://cars_generic/negotiator_80/negotiator_80.glb"
 model_path_hi = "res://cars_generic/negotiator_80/negotiator_80.glb"
 model_y = -0.42
+max_hull = 70.0
 wheel_x_f = 0.758
 wheel_x_r = 0.758
 wheel_z_f = -1.293

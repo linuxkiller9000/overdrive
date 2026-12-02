@@ -14,6 +14,7 @@ id = "one1"
 model_path = "res://cars_branded/one1/one1.glb"
 model_path_hi = "res://cars_branded/one1/one1_hi.glb"
 model_y = -0.42
+max_hull = 60.0
 wheel_x_f = 0.964
 wheel_x_r = 0.996
 wheel_z_f = -1.287

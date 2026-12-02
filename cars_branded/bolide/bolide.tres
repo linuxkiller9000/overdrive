@@ -14,6 +14,7 @@ id = "bolide"
 model_path = "res://cars_branded/bolide/bolide.glb"
 model_path_hi = "res://cars_branded/bolide/bolide_hi.glb"
 model_y = -0.42
+max_hull = 55.0
 wheel_x_f = 0.888
 wheel_x_r = 0.945
 wheel_z_f = -1.216

@@ -14,6 +14,7 @@ id = "lasley_67"
 model_path = "res://cars_generic/lasley_67/lasley_67.glb"
 model_path_hi = "res://cars_generic/lasley_67/lasley_67.glb"
 model_y = -0.42
+max_hull = 100.0
 wheel_x_f = 0.985
 wheel_x_r = 0.985
 wheel_z_f = -1.468

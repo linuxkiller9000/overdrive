@@ -32,6 +32,13 @@ var _dmg_shown: int = 0
 var _prev_lv: Vector3 = Vector3.ZERO
 var _grace: float = 2.0
 var _bar: MeshInstance = null
+var _destroyed: bool = false
+var eliminated: bool = false
+var _wreck_xf: Transform = Transform.IDENTITY
+var _base_lin_damp: float = 0.08
+var _base_ang_damp: float = 0.45
+var _smoke: CPUParticles = null
+const DESTROY_TIME: float = 5.0
 const BAR_SHADER: Shader = preload("res://shaders/hull_bar.shader")
 const DMG_SHADER: Shader = preload("res://shaders/car_damage.shader")
 var drift: DriftController
@@ -54,7 +61,11 @@ func _ready() -> void:
 	nitro.configure(car_data)
 	add_child(nitro)
 	inventory = PowerUpInventory.new()
+	inventory.max_health = float(car_data.get("max_hull"))
+	inventory.health = inventory.max_health
 	add_child(inventory)
+	_base_lin_damp = linear_damp
+	_base_ang_damp = angular_damp
 
 	drift = DriftController.new()
 	add_child(drift)
@@ -128,7 +139,7 @@ func _collect_meshes(n: Node) -> void:
 func update_damage_visual() -> void:
 	if inventory == null:
 		return
-	var dmg: float = clamp(1.0 - inventory.health / 100.0, 0.0, 1.0)
+	var dmg: float = 1.0 if _destroyed else clamp(1.0 - inventory.health / max(1.0, inventory.max_health), 0.0, 1.0)
 	_update_bar(dmg)
 	if _body_meshes.empty():
 		return
@@ -177,7 +188,6 @@ func hurt(amount: float, attacker = null) -> void:
 		return
 	if inventory.apply_damage(amount):
 		trigger_wreck(attacker)
-		inventory.health = 40.0
 	update_damage_visual()
 
 # Hard impacts: a sudden horizontal speed change in one physics tick is a crash (walls, other cars).
@@ -340,7 +350,10 @@ func _physics_process(delta: float) -> void:
 	if is_wrecked:
 		_wreck_timer -= delta
 		if _wreck_timer <= 0.0:
-			respawn_at(_last_safe_transform)
+			if _destroyed:
+				_after_destroyed()
+			else:
+				respawn_at(_last_safe_transform)
 		return
 
 	if is_player:
@@ -467,14 +480,67 @@ func trigger_wreck(attacker) -> void:
 	if is_wrecked:
 		return
 	is_wrecked = true
-	_wreck_timer = 2.0
+	_destroyed = true
+	inventory.health = 0.0
+	inventory.shield_timer = 0.0
+	_wreck_timer = DESTROY_TIME
+	_wreck_xf = global_transform
+	linear_damp = 3.0
+	angular_damp = 3.0
 	fx.trigger_sparks(Vector3.ZERO)
-	apply_impulse(Vector3.ZERO, Vector3(0.0, mass * 4.5, 0.0))
-	if attacker != null and attacker.is_player:
-		pass
+	apply_impulse(Vector3.ZERO, Vector3(0.0, mass * 2.0, 0.0))
+	_set_smoke(true)
+	update_damage_visual()
+	Events.emit_signal("car_destroyed", self)
+
+func _set_smoke(on: bool) -> void:
+	if _smoke == null:
+		if not on:
+			return
+		_smoke = CPUParticles.new()
+		_smoke.amount = 14
+		_smoke.lifetime = 2.2
+		_smoke.local_coords = false
+		_smoke.direction = Vector3.UP
+		_smoke.spread = 18.0
+		_smoke.initial_velocity = 1.8
+		_smoke.gravity = Vector3(0, 0.6, 0)
+		_smoke.translation = Vector3(0, 0.9, 0)
+		var m: SphereMesh = SphereMesh.new()
+		m.radius = 0.55
+		m.height = 1.1
+		m.radial_segments = 8
+		m.rings = 4
+		var mat: SpatialMaterial = SpatialMaterial.new()
+		mat.flags_unshaded = true
+		mat.flags_transparent = true
+		mat.albedo_color = Color(0.08, 0.08, 0.09, 0.55)
+		m.material = mat
+		_smoke.mesh = m
+		add_child(_smoke)
+	_smoke.emitting = on
+
+# After DESTROY_TIME: respawn on the exact spot of destruction (heading kept, levelled), or stay down for good.
+func _after_destroyed() -> void:
+	if not Settings.respawn_after_destroy:
+		eliminated = true
+		_wreck_timer = 1e9
+		Events.emit_signal("car_eliminated", self)
+		return
+	var f: Vector3 = -_wreck_xf.basis.z
+	f.y = 0.0
+	var yaw: float = atan2(-f.x, -f.z) if f.length() > 0.01 else 0.0
+	_destroyed = false
+	_set_smoke(false)
+	respawn_at(Transform(Basis().rotated(Vector3.UP, yaw), _wreck_xf.origin))
+	inventory.health = inventory.max_health * 0.4
+	inventory.shield_timer = 2.0
+	update_damage_visual()
 
 func respawn_at(t: Transform) -> void:
 	is_wrecked = false
+	linear_damp = _base_lin_damp
+	angular_damp = _base_ang_damp
 	_grace = 1.5
 	_prev_lv = Vector3.ZERO
 	linear_velocity = Vector3.ZERO
@@ -496,7 +562,7 @@ func fire_active_powerup(forward: bool = true) -> String:
 	if pid == "shield":
 		inventory.shield_timer = 5.0
 	elif pid == "repair":
-		inventory.health = 100.0
+		inventory.health = inventory.max_health
 		update_damage_visual()
 	elif pid == "boost":
 		nitro.add_nitro(40.0)
@@ -519,7 +585,7 @@ func _find_target(forward: bool, leader: bool) -> Node:
 	var best_score: float = -1e9
 	var fwd: Vector3 = -global_transform.basis.z
 	for c in get_parent().get_children():
-		if c == self or not ("race_progress" in c):
+		if c == self or not ("race_progress" in c) or c.is_wrecked:
 			continue
 		var to: Vector3 = c.global_transform.origin - global_transform.origin
 		if leader:

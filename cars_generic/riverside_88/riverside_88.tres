@@ -14,6 +14,7 @@ id = "riverside_88"
 model_path = "res://cars_generic/riverside_88/riverside_88.glb"
 model_path_hi = "res://cars_generic/riverside_88/riverside_88.glb"
 model_y = -0.42
+max_hull = 65.0
 wheel_x_f = 0.741
 wheel_x_r = 0.741
 wheel_z_f = -1.217

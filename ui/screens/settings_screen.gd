@@ -7,6 +7,8 @@ onready var shake_chk: CheckBox = $Margin/VBox/ShakeCheck
 onready var assist_chk: CheckBox = $Margin/VBox/AssistCheck
 onready var back_btn: Button = $Margin/VBox/Actions/BackButton
 
+var respawn_chk: CheckBox
+
 func _ready() -> void:
 	preset_btn.add_item("Low (GL 2.1 / 720p)", Settings.PRESET_LOW)
 	preset_btn.add_item("Medium (1080p)", Settings.PRESET_MEDIUM)
@@ -16,6 +18,11 @@ func _ready() -> void:
 	blur_chk.pressed = Settings.motion_blur
 	shake_chk.pressed = Settings.camera_shake
 	assist_chk.pressed = Settings.assist_mode
+	respawn_chk = CheckBox.new()
+	respawn_chk.text = "Respawn after destruction (off = destroyed means out of the race)"
+	respawn_chk.pressed = Settings.respawn_after_destroy
+	assist_chk.get_parent().add_child(respawn_chk)
+	assist_chk.get_parent().move_child(respawn_chk, assist_chk.get_index() + 1)
 	back_btn.grab_focus()
 
 func _on_ApplyButton_pressed() -> void:
@@ -24,6 +31,7 @@ func _on_ApplyButton_pressed() -> void:
 	Settings.motion_blur = blur_chk.pressed
 	Settings.camera_shake = shake_chk.pressed
 	Settings.assist_mode = assist_chk.pressed
+	Settings.respawn_after_destroy = respawn_chk.pressed
 	Settings.apply_settings()
 	Settings.save_settings()
 

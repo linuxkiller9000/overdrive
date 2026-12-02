@@ -60,9 +60,9 @@ func _evaluate_combat_ai() -> void:
 	if vehicle.inventory == null or vehicle.inventory.slots.empty():
 		return
 	var active_id: String = vehicle.inventory.get_active_id()
-	if active_id == "shield" and vehicle.inventory.health < 75.0:
+	if active_id == "shield" and vehicle.inventory.health < 0.75 * vehicle.inventory.max_health:
 		vehicle.fire_active_powerup(true)
-	elif active_id == "repair" and vehicle.inventory.health < 65.0:
+	elif active_id == "repair" and vehicle.inventory.health < 0.65 * vehicle.inventory.max_health:
 		vehicle.fire_active_powerup(true)
 	elif active_id == "mine":
 		vehicle.fire_active_powerup(false)

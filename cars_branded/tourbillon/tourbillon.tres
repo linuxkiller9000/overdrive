@@ -14,6 +14,7 @@ id = "tourbillon"
 model_path = "res://cars_branded/tourbillon/tourbillon.glb"
 model_path_hi = "res://cars_branded/tourbillon/tourbillon_hi.glb"
 model_y = -0.42
+max_hull = 60.0
 wheel_x_f = 0.890
 wheel_x_r = 0.890
 wheel_z_f = -1.196

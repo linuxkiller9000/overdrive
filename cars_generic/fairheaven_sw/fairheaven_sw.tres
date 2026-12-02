@@ -14,6 +14,7 @@ id = "fairheaven_sw"
 model_path = "res://cars_generic/fairheaven_sw/fairheaven_sw.glb"
 model_path_hi = "res://cars_generic/fairheaven_sw/fairheaven_sw.glb"
 model_y = -0.42
+max_hull = 70.0
 wheel_x_f = 0.724
 wheel_x_r = 0.724
 wheel_z_f = -1.290

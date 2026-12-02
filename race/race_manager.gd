@@ -50,6 +50,7 @@ func _ready() -> void:
 	add_child(td_cam)
 
 	_place_pickups()
+	Events.connect("car_eliminated", self, "_on_car_eliminated")
 	_spawn_grid(ev.ai_count if ev != null else 7, ev.ai_skill if ev != null else 1)
 	Audio.play_music("res://audio/music/race_overdrive_rush.wav")
 	_start_countdown()
@@ -189,3 +190,10 @@ func _place_pickups() -> void:
 		n += 1
 		off += spacing
 	print("[Pickups] placed ", n * 3, " in ", n, " groups over ", int(total), " m")
+
+# Respawn off: an eliminated player ends the race (results screen), eliminated AI cars stay on track as wrecks.
+func _on_car_eliminated(car) -> void:
+	if car == player_car and phase == Phase.RACING:
+		yield(get_tree().create_timer(1.5), "timeout")
+		if phase == Phase.RACING:
+			_finish_race()

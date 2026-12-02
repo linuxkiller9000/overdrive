@@ -14,6 +14,8 @@ export(String) var model_path: String = ""
 export(String) var model_path_hi: String = ""
 export(float) var model_y: float = 0.0
 export(float) var model_scale: float = 1.0
+# Hull points. Each 10 hp is one pip on the HUD. Tough cars (trucks, off-roaders) have more.
+export(float) var max_hull: float = 100.0
 # Per-car fit measured from the glb by tools/car_measure.py. wheel_x_* = half track, wheel_z_* = axle position (front is -Z).
 # All zero = keep the Vehicle.tscn defaults.
 export(float) var wheel_x_f: float = 0.0

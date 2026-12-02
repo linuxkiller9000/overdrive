@@ -14,6 +14,7 @@ id = "doutrive_78"
 model_path = "res://cars_generic/doutrive_78/doutrive_78.glb"
 model_path_hi = "res://cars_generic/doutrive_78/doutrive_78.glb"
 model_y = -0.42
+max_hull = 80.0
 wheel_x_f = 0.768
 wheel_x_r = 0.768
 wheel_z_f = -1.343

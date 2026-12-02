@@ -16,6 +16,7 @@ var fps_cap: int = 60
 var motion_blur: bool = true
 var camera_shake: bool = true
 var assist_mode: bool = false
+var respawn_after_destroy: bool = true
 var steering_deadzone: float = 0.15
 var hud_scale: float = 1.0
 var colorblind_mode: int = 0
@@ -43,6 +44,7 @@ func to_dict() -> Dictionary:
 		"motion_blur": motion_blur,
 		"camera_shake": camera_shake,
 		"assist_mode": assist_mode,
+		"respawn_after_destroy": respawn_after_destroy,
 		"steering_deadzone": steering_deadzone,
 		"hud_scale": hud_scale,
 		"colorblind_mode": colorblind_mode,
@@ -68,6 +70,7 @@ func from_dict(d: Dictionary) -> void:
 	motion_blur = bool(d.get("motion_blur", true))
 	camera_shake = bool(d.get("camera_shake", true))
 	assist_mode = bool(d.get("assist_mode", false))
+	respawn_after_destroy = bool(d.get("respawn_after_destroy", true))
 	steering_deadzone = clamp(float(d.get("steering_deadzone", 0.15)), 0.02, 0.45)
 	hud_scale = clamp(float(d.get("hud_scale", 1.0)), 0.75, 1.35)
 	colorblind_mode = int(clamp(int(d.get("colorblind_mode", 0)), 0, 3))

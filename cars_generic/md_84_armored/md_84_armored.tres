@@ -14,6 +14,7 @@ id = "md_84_armored"
 model_path = "res://cars_generic/md_84_armored/md_84_armored.glb"
 model_path_hi = "res://cars_generic/md_84_armored/md_84_armored.glb"
 model_y = -0.42
+max_hull = 170.0
 wheel_x_f = 0.770
 wheel_x_r = 0.686
 wheel_z_f = -1.508

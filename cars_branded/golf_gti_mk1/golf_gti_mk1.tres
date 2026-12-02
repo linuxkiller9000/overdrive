@@ -14,6 +14,7 @@ id = "golf_gti_mk1"
 model_path = "res://cars_branded/golf_gti_mk1/golf_gti_mk1.glb"
 model_path_hi = "res://cars_branded/golf_gti_mk1/golf_gti_mk1_hi.glb"
 model_y = -0.42
+max_hull = 80.0
 wheel_x_f = 0.915
 wheel_x_r = 0.878
 wheel_z_f = -1.370

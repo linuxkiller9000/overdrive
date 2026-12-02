@@ -14,6 +14,7 @@ id = "roma"
 model_path = "res://cars_branded/roma/roma.glb"
 model_path_hi = "res://cars_branded/roma/roma_hi.glb"
 model_y = -0.42
+max_hull = 65.0
 wheel_x_f = 0.894
 wheel_x_r = 0.923
 wheel_z_f = -1.219

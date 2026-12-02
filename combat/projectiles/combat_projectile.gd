@@ -55,6 +55,8 @@ func _physics_process(delta: float) -> void:
 func _on_body_entered(body: Node) -> void:
 	if powerup_id == "mine" and age < 0.6:
 		return
+	if body != null and body.get("is_wrecked") == true:
+		return
 	if body != null and body.has_method("take_combat_hit") and body != owner_car:
 		var victim: Node = body
 		Events.emit_signal("powerup_hit", owner_car, victim, powerup_id)

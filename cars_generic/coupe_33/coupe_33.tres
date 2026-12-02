@@ -14,6 +14,7 @@ id = "coupe_33"
 model_path = "res://cars_generic/coupe_33/coupe_33.glb"
 model_path_hi = "res://cars_generic/coupe_33/coupe_33.glb"
 model_y = -0.42
+max_hull = 90.0
 wheel_x_f = 0.913
 wheel_x_r = 0.999
 wheel_z_f = -1.577

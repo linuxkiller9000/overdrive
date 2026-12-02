@@ -14,6 +14,7 @@ id = "aventador"
 model_path = "res://cars_branded/aventador/aventador.glb"
 model_path_hi = "res://cars_branded/aventador/aventador_hi.glb"
 model_y = -0.42
+max_hull = 60.0
 wheel_x_f = 0.906
 wheel_x_r = 0.908
 wheel_z_f = -1.163

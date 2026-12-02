@@ -14,6 +14,7 @@ id = "canyon_75_taxi"
 model_path = "res://cars_generic/canyon_75_taxi/canyon_75_taxi.glb"
 model_path_hi = "res://cars_generic/canyon_75_taxi/canyon_75_taxi.glb"
 model_y = -0.42
+max_hull = 95.0
 wheel_x_f = 0.761
 wheel_x_r = 0.761
 wheel_z_f = -1.488

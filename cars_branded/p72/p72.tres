@@ -14,6 +14,7 @@ id = "p72"
 model_path = "res://cars_branded/p72/p72.glb"
 model_path_hi = "res://cars_branded/p72/p72_hi.glb"
 model_y = -0.42
+max_hull = 55.0
 wheel_x_f = 0.891
 wheel_x_r = 0.887
 wheel_z_f = -1.219

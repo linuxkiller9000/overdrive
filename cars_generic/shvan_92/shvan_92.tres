@@ -14,6 +14,7 @@ id = "shvan_92"
 model_path = "res://cars_generic/shvan_92/shvan_92.glb"
 model_path_hi = "res://cars_generic/shvan_92/shvan_92.glb"
 model_y = -0.42
+max_hull = 115.0
 wheel_x_f = 0.855
 wheel_x_r = 0.855
 wheel_z_f = -1.497

@@ -3,18 +3,22 @@ var _n: int = 0
 var _hud: Node
 var _car: Node
 var _hp: float = 100.0
+var _car_path: String = ""
 var _out: String = "/tmp/hud.png"
 func _ready() -> void:
 	for a in OS.get_cmdline_args():
 		if a.begins_with("--hp="): _hp = float(a.substr(5))
 		if a.begins_with("--out="): _out = a.substr(6)
+		if a.begins_with("--car="): _car_path = a.substr(6)
 	_hud = (load("res://ui/hud/RaceHUD.tscn") as PackedScene).instance()
 	add_child(_hud)
 	_car = (load("res://vehicle/Vehicle.tscn") as PackedScene).instance()
 	_car.is_player = true
+	if _car_path != "":
+		_car.car_data = load(_car_path)
 	add_child(_car)
 	_car.pickup_powerup("homing_triple"); _car.pickup_powerup("shield")
-	_car.inventory.cycle_slot(); _car.inventory.health = _hp
+	_car.inventory.cycle_slot(); _car.inventory.health = _hp / 100.0 * _car.inventory.max_health
 func _process(_d: float) -> void:
 	_n += 1
 	_hud.update_hud(_car, 3, 8, 3, 61.2, false)
