@@ -75,6 +75,28 @@ static func tile_noise(w: int, h: int, cx: int, cy: int, seed_i: int) -> PoolRea
 			out[y * w + x] = lerp(a, b, ty)
 	return out
 
+static func _cache_load(key: String, aniso: bool = true) -> ImageTexture:
+	var p: String = "user://proc_tex_" + key + ".png"
+	var f: File = File.new()
+	if not f.file_exists(p):
+		return null
+	var img: Image = Image.new()
+	if img.load(p) != OK:
+		return null
+	img.generate_mipmaps()
+	var tex: ImageTexture = ImageTexture.new()
+	var fl: int = Texture.FLAGS_DEFAULT
+	if aniso:
+		fl = fl | 8
+	tex.create_from_image(img, fl)
+	return tex
+
+static func _cache_save(key: String, img: Image) -> void:
+	var im2: Image = Image.new()
+	im2.copy_from(img)
+	im2.clear_mipmaps()
+	im2.save_png("user://proc_tex_" + key + ".png")
+
 static func _finish(img: Image, aniso: bool = true) -> ImageTexture:
 	var tex: ImageTexture = ImageTexture.new()
 	var fl: int = Texture.FLAGS_DEFAULT
@@ -85,6 +107,9 @@ static func _finish(img: Image, aniso: bool = true) -> ImageTexture:
 
 # Road surface: u across the full 12 m, v along 24 m. Wheel paths, rubbered racing line, painted edge lines.
 static func road_tex() -> ImageTexture:
+	var cached: ImageTexture = _cache_load("road")
+	if cached != null:
+		return cached
 	var W: int = 256; var H: int = 512
 	var n1: PoolRealArray = tile_noise(W, H, 4, 8, 101)
 	var n2: PoolRealArray = tile_noise(W, H, 16, 32, 102)
@@ -113,11 +138,15 @@ static func road_tex() -> ImageTexture:
 				col = Color(el, el, el * 0.96)
 			img.set_pixel(x, y, col)
 	img.unlock()
+	_cache_save("road", img)
 	img.generate_mipmaps()
 	return _finish(img)
 
 # General ground texture: lo..hi mottled by 3 noise scales, optional dry patches and grain.
 static func ground_tex(seed_i: int, size: int, lo: Color, hi: Color, dry: Color, dry_amt: float, grain: float, streak: bool = false) -> ImageTexture:
+	var cached: ImageTexture = _cache_load("g" + str(seed_i))
+	if cached != null:
+		return cached
 	var n1: PoolRealArray = tile_noise(size, size, 3, 3, seed_i)
 	var n2: PoolRealArray = tile_noise(size, size, 12, 12, seed_i + 1)
 	var n3: PoolRealArray = tile_noise(size, size, 48, 48, seed_i + 2)
@@ -139,6 +168,7 @@ static func ground_tex(seed_i: int, size: int, lo: Color, hi: Color, dry: Color,
 			col = Color(col.r * gr, col.g * gr, col.b * gr)
 			img.set_pixel(x, y, col)
 	img.unlock()
+	_cache_save("g" + str(seed_i), img)
 	img.generate_mipmaps()
 	return _finish(img)
 
@@ -194,6 +224,9 @@ static func leaf_tex(seed_i: int) -> ImageTexture:
 # Grandstand crowd: u across = 8 rake rows (rows run along the track), v along = 16 seats. People are
 # coloured blobs with a head; seats and gaps are dark.
 static func crowd_tex(seed_i: int) -> ImageTexture:
+	var cached: ImageTexture = _cache_load("crowd" + str(seed_i))
+	if cached != null:
+		return cached
 	var W: int = 256; var H: int = 256
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = seed_i
@@ -227,6 +260,7 @@ static func crowd_tex(seed_i: int) -> ImageTexture:
 						col = shirt * shade
 					img.set_pixel(px, py, Color(col.r, col.g, col.b))
 	img.unlock()
+	_cache_save("crowd" + str(seed_i), img)
 	img.generate_mipmaps()
 	return _finish(img)
 

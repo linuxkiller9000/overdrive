@@ -41,7 +41,7 @@ func _ready() -> void:
 	var dl: DirectionalLight = get_node_or_null("DirectionalLight") as DirectionalLight
 	if dl != null:
 		dl.rotation_degrees = Vector3(-34.0, -62.0, 0.0)
-		dl.shadow_enabled = true
+		dl.shadow_enabled = not ("--noshadow" in OS.get_cmdline_args())
 		dl.directional_shadow_mode = DirectionalLight.SHADOW_ORTHOGONAL
 		dl.directional_shadow_max_distance = 130.0
 		dl.shadow_bias = 0.08
