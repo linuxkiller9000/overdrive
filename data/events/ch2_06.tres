@@ -19,3 +19,4 @@ reward_xp = 1020
 blueprint_car = ""
 car_class = ""
 desc = "Ash does not lift."
+rival_id = "ash"

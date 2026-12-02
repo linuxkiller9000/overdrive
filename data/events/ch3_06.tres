@@ -19,3 +19,4 @@ reward_xp = 1200
 blueprint_car = ""
 car_class = ""
 desc = "Vega races the clock, not you."
+rival_id = "vega"

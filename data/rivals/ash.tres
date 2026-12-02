@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/RivalData.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+id = "ash"
+display_name = "ASH"
+tagline = "Ash does not lift."
+car_id = "skyline_r32"
+paint_hex = "#14161A"
+skill = 2
+aggression = 0.55
+taunts = PoolStringArray( "You are in my mirror.", "Brake later or move over." )

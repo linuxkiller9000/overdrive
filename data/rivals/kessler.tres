@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/RivalData.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+id = "kessler"
+display_name = "KESSLER"
+tagline = "Kessler has never lost here."
+car_id = "one1"
+paint_hex = "#D4AF37"
+skill = 2
+aggression = 0.85
+taunts = PoolStringArray( "This circuit is mine.", "Welcome to my circuit." )

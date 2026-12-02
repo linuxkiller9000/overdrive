@@ -19,3 +19,4 @@ reward_xp = 1380
 blueprint_car = ""
 car_class = ""
 desc = "Kessler has never lost here."
+rival_id = "kessler"

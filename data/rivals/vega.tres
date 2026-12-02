@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/RivalData.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+id = "vega"
+display_name = "VEGA"
+tagline = "Vega races the clock, not you."
+car_id = "gt3_touring"
+paint_hex = "#C81E1E"
+skill = 2
+aggression = 0.7
+taunts = PoolStringArray( "The clock is the only rival.", "Two tenths is still a loss." )

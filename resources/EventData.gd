@@ -24,3 +24,4 @@ export(int) var reward_xp: int = 400
 export(String) var blueprint_car: String = ""
 export(String) var car_class: String = ""
 export(String) var desc: String = ""
+export(String) var rival_id: String = ""
