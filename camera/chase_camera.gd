@@ -12,6 +12,12 @@ var shake_trauma: float = 0.0
 var _hit_stop_timer: float = 0.0
 var _prev_nitro: int = 0
 var _speed_lines: SpeedLines = null
+# takedown cam: slow motion plus a side orbit around the hit, in real time (ticks), eased back out
+const TD_LEN_MS: int = 1700
+const TD_SLOW: float = 0.28
+var _td_start: int = -100000
+var _td_victim = null
+var _td_side: float = 1.0
 
 func _ready() -> void:
 	if target_path != NodePath(""):
@@ -68,9 +74,38 @@ func trigger_hit_stop(duration: float = 0.06) -> void:
 func _on_takedown(attacker, _victim) -> void:
 	if attacker == target:
 		add_shake(0.85)
-		trigger_hit_stop(0.05)
+		_td_start = OS.get_ticks_msec()
+		_td_victim = _victim
+		_td_side = 1.0 if randf() > 0.5 else -1.0
 
 func _physics_process(delta: float) -> void:
+	var td_age: int = OS.get_ticks_msec() - _td_start
+	var td_on: bool = td_age >= 0 and td_age < TD_LEN_MS and _td_victim != null and is_instance_valid(_td_victim) and target != null and is_instance_valid(target)
+	if td_on:
+		var k: float = float(td_age) / float(TD_LEN_MS)
+		# hard dip into slow motion, hold, ease back to full speed over the last 35 percent
+		var ease_out: float = clamp((k - 0.65) / 0.35, 0.0, 1.0)
+		Engine.time_scale = lerp(TD_SLOW, 1.0, ease_out * ease_out)
+		var a: Vector3 = target.global_transform.origin
+		var v: Vector3 = _td_victim.global_transform.origin
+		var mid: Vector3 = (a + v) * 0.5
+		var axis: Vector3 = (v - a)
+		axis.y = 0.0
+		var side: Vector3 = axis.cross(Vector3.UP)
+		if side.length() < 0.1:
+			side = target.global_transform.basis.x
+		side = side.normalized() * _td_side
+		var ang: float = lerp(0.0, 0.55, k)   # slow orbit
+		var off: Vector3 = (side * 10.5 + Vector3.UP * 2.8).rotated(Vector3.UP, ang * _td_side)
+		global_transform.origin = global_transform.origin.linear_interpolate(mid + off, clamp(delta * 6.0, 0.0, 1.0) / max(0.2, Engine.time_scale))
+		look_at(mid + Vector3.UP * 0.7, Vector3.UP)
+		fov = lerp(fov, 58.0, clamp(delta * 8.0, 0.0, 1.0))
+		h_offset = 0.0
+		v_offset = 0.0
+		return
+	elif td_age >= TD_LEN_MS and td_age < TD_LEN_MS + 200 and _hit_stop_timer <= 0.0:
+		Engine.time_scale = 1.0
+		_td_victim = null
 	if _hit_stop_timer > 0.0:
 		_hit_stop_timer -= delta / max(0.05, Engine.time_scale)
 		if _hit_stop_timer <= 0.0:
