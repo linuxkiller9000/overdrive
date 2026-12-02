@@ -34,6 +34,9 @@ func _process(delta: float) -> void:
 		elapsed = 0.0
 		_capture()
 
+var _stuck_t: float = 0.0
+var _respawns: int = 0
+
 func _physics_process(delta: float) -> void:
 	if not drive:
 		return
@@ -78,6 +81,15 @@ func _physics_process(delta: float) -> void:
 	else:
 		Input.action_release("steer_left")
 		Input.action_release("steer_right")
+	if car.speed_kmh < 3.0:
+		_stuck_t += delta
+		if _stuck_t > 4.0:
+			_stuck_t = 0.0
+			_respawns += 1
+			print("[Drive] STUCK respawn #%d at off=%.0f" % [_respawns, off])
+			car.respawn_at(car._last_safe_transform)
+	else:
+		_stuck_t = 0.0
 	_drive_log_t += delta
 	if _drive_log_t >= 2.0:
 		_drive_log_t = 0.0
