@@ -39,6 +39,15 @@ func _rr(r: Rect2, rad: float) -> PoolVector2Array:
 func _draw() -> void:
 	if not _can_draw:
 		return
+	if id == "":
+		# empty slot: a dim recess, so three empty slots read as empty rather than broken
+		var eb: Rect2 = Rect2(Vector2(4, 8), Vector2(rect_size.x - 8, rect_size.y - 16))
+		var es: PoolVector2Array = _rr(eb, 16.0)
+		var el: PoolVector2Array = PoolVector2Array(es)
+		el.append(es[0])
+		draw_colored_polygon(es, Color(0.03, 0.05, 0.08, 0.20))
+		draw_polyline(el, Color(0.38, 0.44, 0.54, 0.18), 2.0)
+		return
 	var now: float = OS.get_ticks_msec() * 0.001
 	var has: bool = id != ""
 	var accent: Color = S.ORANGE_HOT if selected else (Icons.color_of(id) if has else Color(0.35, 0.4, 0.5))

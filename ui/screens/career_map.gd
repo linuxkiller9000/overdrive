@@ -264,7 +264,7 @@ func _draw_footer(evs: Array) -> void:
 	if str(ev.rival_id) != "":
 		var rv = _rival(ev)
 		if rv != null:
-			desc_txt = "%s  ·  %s" % [str(rv.display_name), str(rv.tagline)]
+			desc_txt = str(rv.tagline)
 			if str(ev.desc) != str(rv.tagline) and str(ev.desc) != "":
 				desc_txt += "  ·  " + str(ev.desc)
 	_txt(_f_small, CX, 992, desc_txt, desc_col)
