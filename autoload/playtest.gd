@@ -11,6 +11,27 @@ var drive: bool = false
 var _drive_log_t: float = 0.0
 var _post_removed: bool = false
 
+# --- benchmark mode (tools/bench_lowend.sh) --------------------------------
+# --bench=<seconds> drops straight into a scripted race, samples every second,
+# keeps a frame-time series, then writes user://benchmark.txt and quits.
+# FPS from software rendering (llvmpipe) is informational only: the gate is
+# draw calls, primitives and video memory, which do not depend on the rasteriser.
+var bench_secs: float = 0.0
+var bench_warmup: float = 4.0
+var bench_out: String = "user://benchmark.txt"
+var _bench_t: float = 0.0
+var _bench_sample_t: float = 0.0
+var _bench_frame_ms: Array = []
+var _bench_draw: Array = []
+var _bench_prim: Array = []
+var _bench_vram: int = 0
+var _bench_done: bool = false
+var _bench_live: bool = false
+var _bench_ready_usec: int = 0
+var _bench_live_usec: int = 0
+var _bench_last_usec: int = 0
+var _bench_next_sample: float = 0.0
+
 func _ready() -> void:
 	for arg in OS.get_cmdline_args():
 		if arg.begins_with("--shots="):
@@ -21,18 +42,131 @@ func _ready() -> void:
 			drive = true
 		elif arg.begins_with("--timescale="):
 			Engine.time_scale = float(arg.split("=")[1])
-	if out_dir == "":
+		elif arg.begins_with("--bench="):
+			bench_secs = max(1.0, float(arg.split("=")[1]))
+		elif arg.begins_with("--bench-warmup="):
+			bench_warmup = max(0.0, float(arg.split("=")[1]))
+		elif arg.begins_with("--bench-out="):
+			bench_out = arg.split("=")[1]
+	if bench_secs > 0.0:
+		# Same workload every run: straight into a race with the bot driving.
+		Game.is_auto_race_test = true
+		drive = true
+		_bench_ready_usec = OS.get_ticks_usec()
+		print("[Bench] %.0fs after %.0fs warmup, writing %s" % [bench_secs, bench_warmup, bench_out])
+	if out_dir == "" and bench_secs <= 0.0:
 		set_process(false)
-	else:
+	elif out_dir != "":
 		var d: Directory = Directory.new()
 		d.make_dir_recursive(out_dir)
 		print("[Playtest] capturing to ", out_dir)
 
 func _process(delta: float) -> void:
-	elapsed += delta
-	if elapsed >= interval:
-		elapsed = 0.0
-		_capture()
+	if bench_secs > 0.0:
+		_bench_tick(delta)
+	if out_dir != "":
+		elapsed += delta
+		if elapsed >= interval:
+			elapsed = 0.0
+			_capture()
+
+func _bench_tick(_delta: float) -> void:
+	if _bench_done:
+		return
+	var now: int = OS.get_ticks_usec()
+	_bench_t = float(now - _bench_ready_usec) / 1000000.0
+	if not _bench_live:
+		# Wait for the first frame that actually submits geometry: the menu and
+		# the scene swap draw nothing and would poison the frame-time series.
+		if int(Performance.get_monitor(Performance.RENDER_VERTICES_IN_FRAME)) <= 0:
+			return
+		_bench_live = true
+		_bench_live_usec = now
+		_bench_last_usec = now
+		_bench_next_sample = bench_warmup
+		print("[Bench] first rendered frame at %.1fs, warmup %.0fs" % [_bench_t, bench_warmup])
+		return
+	var t_since: float = float(now - _bench_live_usec) / 1000000.0
+	if t_since < bench_warmup:
+		_bench_last_usec = now
+		return
+	if _bench_frame_ms.empty():
+		# Warmup just ended: restart the clock so the window is exactly bench_secs.
+		_bench_live_usec = now
+		_bench_last_usec = now
+		_bench_next_sample = 0.0
+		print("[Bench] window open")
+	var t: float = float(now - _bench_live_usec) / 1000000.0
+	if t >= bench_secs:
+		_bench_finish()
+		return
+	_bench_frame_ms.append(float(now - _bench_last_usec) / 1000.0)
+	_bench_last_usec = now
+	if t >= _bench_next_sample:
+		_bench_next_sample += 1.0
+		var dc: int = int(Performance.get_monitor(Performance.RENDER_DRAW_CALLS_IN_FRAME))
+		var pr: int = int(Performance.get_monitor(Performance.RENDER_VERTICES_IN_FRAME))
+		var vm: int = int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED))
+		_bench_draw.append(dc)
+		_bench_prim.append(pr)
+		_bench_vram = max(_bench_vram, vm)
+		print("[Bench] t=%5.1f fps=%3d draw=%4d verts=%8d vram=%6.1fMB" % [
+			t, Engine.get_frames_per_second(), dc, pr, float(vm) / 1048576.0])
+
+func _avg(a: Array) -> float:
+	if a.empty():
+		return 0.0
+	var s: float = 0.0
+	for v in a:
+		s += float(v)
+	return s / float(a.size())
+
+func _maxv(a: Array) -> float:
+	var m: float = 0.0
+	for v in a:
+		m = max(m, float(v))
+	return m
+
+func _bench_finish() -> void:
+	_bench_done = true
+	var n: int = _bench_frame_ms.size()
+	var avg_fps: float = 0.0
+	var low_fps: float = 0.0
+	if n > 0:
+		avg_fps = 1000.0 / max(0.001, _avg(_bench_frame_ms))
+		var sorted_ms: Array = _bench_frame_ms.duplicate()
+		sorted_ms.sort()
+		var idx: int = int(clamp(float(n) * 0.99, 0.0, float(n - 1)))
+		low_fps = 1000.0 / max(0.001, float(sorted_ms[idx]))
+	var draw_avg: float = _avg(_bench_draw)
+	var draw_max: float = _maxv(_bench_draw)
+	var prim_avg: float = _avg(_bench_prim)
+	var prim_max: float = _maxv(_bench_prim)
+	var vram_mb: float = float(_bench_vram) / 1048576.0
+	var adapter: String = VisualServer.get_video_adapter_name()
+	print("[Bench] frames=%d avg_fps=%.1f one_percent_low=%.1f" % [n, avg_fps, low_fps])
+	print("[Bench] draw_calls avg=%.0f max=%.0f | vertices avg=%.0f max=%.0f | vram_peak=%.1fMB | adapter=%s" % [
+		draw_avg, draw_max, prim_avg, prim_max, vram_mb, adapter])
+	var f := File.new()
+	if f.open(bench_out, File.WRITE) == OK:
+		f.store_line("OVERDRIVE benchmark")
+		f.store_line("adapter=%s" % adapter)
+		f.store_line("seconds=%d" % int(bench_secs))
+		f.store_line("warmup=%d" % int(bench_warmup))
+		f.store_line("frames=%d" % n)
+		f.store_line("avg_fps=%.2f" % avg_fps)
+		f.store_line("one_percent_low_fps=%.2f" % low_fps)
+		f.store_line("draw_calls_avg=%.1f" % draw_avg)
+		f.store_line("draw_calls_max=%.0f" % draw_max)
+		f.store_line("vertices_avg=%.1f" % prim_avg)
+		f.store_line("vertices_max=%.0f" % prim_max)
+		f.store_line("vram_peak_mb=%.1f" % vram_mb)
+		f.store_line("note=fps comes from software rendering and is not a performance claim")
+		f.close()
+		print("[Bench] wrote ", bench_out)
+	else:
+		print("[Bench] ERROR could not write ", bench_out)
+	get_tree().quit(0)
 
 var _stuck_t: float = 0.0
 var _respawns: int = 0
