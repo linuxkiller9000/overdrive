@@ -1,0 +1,21 @@
+[remap]
+
+importer="wavefront_obj"
+type="Mesh"
+path="res://.import/cobalt_zx_lod2.obj-bb8d9ee42ac1faf492051e96d6a49b6c.mesh"
+
+[deps]
+
+files=[ "res://.import/cobalt_zx_lod2.obj-bb8d9ee42ac1faf492051e96d6a49b6c.mesh" ]
+
+source_file="res://vehicle/meshes/cobalt_zx_lod2.obj"
+dest_files=[ "res://.import/cobalt_zx_lod2.obj-bb8d9ee42ac1faf492051e96d6a49b6c.mesh", "res://.import/cobalt_zx_lod2.obj-bb8d9ee42ac1faf492051e96d6a49b6c.mesh" ]
+
+[params]
+
+scale_mesh=Vector3( 1, 1, 1 )
+offset_mesh=Vector3( 0, 0, 0 )
+optimize_mesh_flags=4286
+generate_tangents=true
+vertex_cache_optimization=true
+octahedral_compression=true

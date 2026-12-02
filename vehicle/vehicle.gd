@@ -1,0 +1,278 @@
+class_name ArcadeVehicle
+extends RigidBody
+
+export(Resource) var car_data
+export(bool) var is_player: bool = true
+export(String) var racer_name: String = "Player"
+
+var throttle_input: float = 0.0
+var brake_input: float = 0.0
+var steer_input: float = 0.0
+var handbrake_input: bool = false
+var brake_just_pressed: bool = false
+
+var speed_kmh: float = 0.0
+var simulated_gear: int = 1
+var rpm_norm: float = 0.15
+var is_wrecked: bool = false
+var controls_enabled: bool = true
+var race_progress: float = 0.0
+var current_lap: int = 1
+var stunts_count: int = 0
+var takedowns_count: int = 0
+var _wreck_timer: float = 0.0
+var _last_safe_transform: Transform = Transform.IDENTITY
+
+var wheels: Array = []
+var nitro: NitroSystem
+var inventory: PowerUpInventory
+var drift: DriftController
+var stunt_detector: StuntDetector
+var fx: VehicleFX
+var v_audio: VehicleAudio
+var paint_material: ShaderMaterial
+var _debug_label: Label = null
+
+func _ready() -> void:
+	if car_data == null:
+		car_data = load("res://data/cars/vortex_rs.tres")
+	mass = car_data.mass_kg
+	contact_monitor = true
+	contacts_reported = 4
+	connect("body_entered", self, "_on_body_entered")
+
+	nitro = NitroSystem.new()
+	nitro.configure(car_data)
+	add_child(nitro)
+	inventory = PowerUpInventory.new()
+	add_child(inventory)
+
+	drift = DriftController.new()
+	add_child(drift)
+
+	stunt_detector = StuntDetector.new()
+	add_child(stunt_detector)
+
+	fx = VehicleFX.new()
+	add_child(fx)
+
+	v_audio = VehicleAudio.new()
+	add_child(v_audio)
+
+	for child in get_children():
+		if child is ArcadeWheel:
+			wheels.append(child)
+
+	_setup_paint_material()
+	_last_safe_transform = global_transform
+
+	if is_player:
+		_debug_label = Label.new()
+		_debug_label.visible = false
+		_debug_label.rect_position = Vector2(24, 140)
+		var cl: CanvasLayer = CanvasLayer.new()
+		cl.layer = 50
+		cl.add_child(_debug_label)
+		add_child(cl)
+
+func _setup_paint_material() -> void:
+	paint_material = ShaderMaterial.new()
+	if ResourceLoader.exists("res://shaders/car_paint_gles2.shader"):
+		paint_material.shader = load("res://shaders/car_paint_gles2.shader")
+	var col_hex: String = str(Save.data.get("car_paint", "#00E5FF")) if is_player else "#FF2E88"
+	paint_material.set_shader_param("base_color", Color(col_hex))
+	var body_mesh: MeshInstance = get_node_or_null("Visuals/BodyLOD0") as MeshInstance
+	if body_mesh != null:
+		body_mesh.material_override = paint_material
+
+func set_paint_color(col: Color) -> void:
+	if paint_material != null:
+		paint_material.set_shader_param("base_color", col)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not is_player:
+		return
+	if event is InputEventKey and event.pressed and event.scancode == KEY_F3 and _debug_label != null:
+		_debug_label.visible = not _debug_label.visible
+	if controls_enabled and event.is_action_pressed("nitro"):
+		var prev_state: int = nitro.state
+		var next_state: int = nitro.on_nitro_pressed()
+		if next_state != prev_state:
+			Events.emit_signal("nitro_state_changed", self, next_state)
+			if next_state == NitroSystem.State.SHOCKWAVE:
+				v_audio.play_oneshot("res://audio/sfx/nitro_shockwave.wav")
+			elif next_state != NitroSystem.State.IDLE:
+				v_audio.play_oneshot("res://audio/sfx/nitro_boost.wav")
+
+func _physics_process(delta: float) -> void:
+	if is_wrecked:
+		_wreck_timer -= delta
+		if _wreck_timer <= 0.0:
+			respawn_at(_last_safe_transform)
+		return
+
+	if is_player:
+		_read_player_inputs()
+
+	var fwd: Vector3 = -global_transform.basis.z
+	var right: Vector3 = global_transform.basis.x
+	var fwd_speed: float = linear_velocity.dot(fwd)
+	speed_kmh = abs(fwd_speed) * 3.6
+	var speed_ratio: float = clamp(speed_kmh / max(1.0, car_data.top_speed_kmh), 0.0, 1.4)
+
+	# 4-Raycast Suspension & Ground check
+	var grounded_count: int = 0
+	var max_steer_rad: float = deg2rad(car_data.max_steer_deg) * lerp(1.0, 0.42, clamp(speed_ratio, 0.0, 1.0))
+	var steer_rad: float = steer_input * max_steer_rad
+
+	for w in wheels:
+		var susp_force: Vector3 = w.compute_suspension(self, car_data, delta)
+		if w.is_grounded:
+			grounded_count += 1
+			add_force(susp_force, w.global_transform.origin - global_transform.origin)
+		w.update_wheel_visual(car_data.suspension_rest_length, steer_rad, -fwd_speed * delta / 0.36)
+
+	var is_grounded: bool = grounded_count >= 2
+	if is_grounded and global_transform.basis.y.y > 0.7:
+		_last_safe_transform = global_transform
+
+	# Drift & Nitro
+	var drift_nitro: float = drift.update_drift(delta, speed_kmh, steer_input, handbrake_input, brake_just_pressed, is_grounded)
+	nitro.add_nitro(drift_nitro)
+	var nitro_mult: float = nitro.step(delta, car_data)
+	if paint_material != null:
+		paint_material.set_shader_param("nitro_glow", 1.5 if nitro.state != NitroSystem.State.IDLE else 0.0)
+
+	# Engine, Braking, Lateral Grip
+	if is_grounded and controls_enabled:
+		var curve_mult: float = car_data.engine_force_curve.interpolate(clamp(speed_ratio, 0.0, 1.0)) if car_data.engine_force_curve != null else 1.0
+		var drive_force: float = throttle_input * car_data.max_engine_force * curve_mult * nitro_mult
+		var max_spd: float = (car_data.top_speed_kmh * nitro_mult) / 3.6
+		if fwd_speed < max_spd or throttle_input < 0.0:
+			add_central_force(fwd * drive_force)
+		if brake_input > 0.05:
+			var brake_dir: Vector3 = -fwd if fwd_speed > 1.0 else -fwd * 0.45
+			add_central_force(brake_dir * brake_input * car_data.brake_force)
+
+		# Lateral grip with drift modulation
+		var lat_speed: float = linear_velocity.dot(right)
+		var slip: float = clamp(abs(lat_speed) / max(4.0, abs(fwd_speed) + 1.0), 0.0, 1.0)
+		var grip_val: float = car_data.lateral_grip_curve.interpolate(slip) if car_data.lateral_grip_curve != null else 0.85
+		if drift.is_drifting:
+			grip_val *= car_data.drift_slip_factor
+		add_central_force(-right * lat_speed * mass * 6.5 * grip_val)
+
+		# Arcade yaw steering torque
+		var turn_authority: float = clamp(speed_kmh / 35.0, 0.0, 1.0)
+		var yaw_target: float = (-steer_input * 2.25 - drift.drift_angle * 0.9) * turn_authority
+		add_torque(global_transform.basis.y * (yaw_target - angular_velocity.y) * mass * 3.8)
+	elif not is_grounded:
+		# Gentle air stabilization
+		angular_velocity.x = lerp(angular_velocity.x, 0.0, delta * 1.4)
+
+	# Stunts
+	var local_ang: Vector3 = global_transform.basis.xform_inv(angular_velocity)
+	var stunts: Array = stunt_detector.step(delta, is_grounded, global_transform.origin.y, local_ang)
+	for st in stunts:
+		stunts_count += 1
+		nitro.add_nitro(float(st["nitro"]))
+		Events.emit_signal("stunt", self, str(st["type"]), int(st["value"]))
+
+	# Gears, RPM, Audio, FX
+	simulated_gear = int(clamp(1 + int(speed_ratio * 5.0), 1, 6))
+	rpm_norm = clamp(fmod(speed_ratio * 5.0, 1.0) * 0.7 + 0.25, 0.12, 1.0)
+	v_audio.update_audio(rpm_norm, speed_ratio, drift.is_drifting)
+	fx.update_fx(drift.is_drifting and is_grounded, nitro.state, global_transform.origin - fwd * 1.8)
+
+	if _debug_label != null and _debug_label.visible:
+		_debug_label.text = "F3 DEBUG | %.0f km/h | Gear %d | Grounded %d/4 | Drift %s | Nitro %.0f (%d)" % [
+			speed_kmh, simulated_gear, grounded_count, str(drift.is_drifting), nitro.amount, nitro.state
+		]
+
+func _read_player_inputs() -> void:
+	if not controls_enabled:
+		throttle_input = 0.0
+		brake_input = 0.0
+		steer_input = 0.0
+		handbrake_input = false
+		return
+	throttle_input = 1.0 if Settings.assist_mode else Input.get_action_strength("accelerate")
+	brake_input = Input.get_action_strength("brake")
+	steer_input = Input.get_action_strength("steer_right") - Input.get_action_strength("steer_left")
+	handbrake_input = Input.is_action_pressed("handbrake")
+	brake_just_pressed = Input.is_action_just_pressed("brake")
+
+func _on_body_entered(body: Node) -> void:
+	if is_wrecked:
+		return
+	if body != null and body.has_method("trigger_wreck") and body != self:
+		var other = body
+		var rel_speed: float = (linear_velocity - other.linear_velocity).length() * 3.6
+		if rel_speed >= 42.0 and (speed_kmh > other.speed_kmh + 15.0 or nitro.state == NitroSystem.State.SHOCKWAVE):
+			takedowns_count += 1
+			nitro.add_nitro(45.0)
+			other.trigger_wreck(self)
+			Events.emit_signal("takedown", self, other)
+			v_audio.play_oneshot("res://audio/sfx/takedown_boom.wav")
+			if is_player:
+				Input.start_joy_vibration(0, 0.6, 0.8, 0.28)
+	elif body is StaticBody:
+		# Shallow wall glance: preserve >= 85% speed with sparks
+		var n: Vector3 = (global_transform.origin - body.global_transform.origin).normalized()
+		n.y = 0.0
+		if n.length() > 0.1:
+			linear_velocity = StuntDetector.apply_wall_glance(linear_velocity, n.normalized(), 0.90)
+			fx.trigger_sparks(Vector3(0.9 * sign(steer_input if steer_input != 0.0 else 1.0), 0.4, 0.0))
+			v_audio.play_oneshot("res://audio/sfx/impact_heavy.wav")
+
+func trigger_wreck(attacker) -> void:
+	if is_wrecked:
+		return
+	is_wrecked = true
+	_wreck_timer = 2.0
+	fx.trigger_sparks(Vector3.ZERO)
+	apply_impulse(Vector3.ZERO, Vector3(0.0, mass * 4.5, 0.0))
+	if attacker != null and attacker.is_player:
+		pass
+
+func respawn_at(t: Transform) -> void:
+	is_wrecked = false
+	linear_velocity = Vector3.ZERO
+	angular_velocity = Vector3.ZERO
+	global_transform = Transform(t.basis.orthonormalized(), t.origin + Vector3(0.0, 0.6, 0.0))
+
+
+func pickup_powerup(powerup_id: String) -> bool:
+	if inventory == null:
+		return false
+	return inventory.add_powerup(powerup_id)
+
+func fire_active_powerup(forward: bool = true) -> String:
+	if inventory == null:
+		return ""
+	var pid: String = inventory.consume_active()
+	if pid == "":
+		return ""
+	if pid == "shield":
+		inventory.shield_timer = 5.0
+	elif pid == "repair":
+		inventory.health = 100.0
+	elif pid == "boost":
+		nitro.add_nitro(40.0)
+		apply_impulse(Vector3.ZERO, -global_transform.basis.z * mass * 16.0)
+	else:
+		var proj: CombatProjectile = CombatProjectile.new()
+		proj.powerup_id = pid
+		proj.owner_car = self
+		var dir: Vector3 = -global_transform.basis.z if forward else global_transform.basis.z
+		proj.velocity = dir * (110.0 if pid != "mine" else 8.0)
+		proj.global_transform = Transform(global_transform.basis, global_transform.origin + dir * 3.5 + Vector3.UP * 0.8)
+		get_parent().add_child(proj)
+	v_audio.play_oneshot("res://audio/sfx/pu_%s.wav" % pid)
+	Events.emit_signal("powerup_fired", self, pid, forward)
+	return pid
+
+func take_combat_hit(attacker, damage: float, _powerup_id: String) -> void:
+	if inventory != null and inventory.apply_damage(damage):
+		trigger_wreck(attacker)
+		inventory.health = 100.0

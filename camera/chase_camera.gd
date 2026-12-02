@@ -1,0 +1,61 @@
+class_name ChaseCamera
+extends Camera
+
+export(NodePath) var target_path: NodePath
+export(float) var base_fov: float = 70.0
+export(float) var max_fov: float = 92.0
+export(float) var follow_distance: float = 6.2
+export(float) var follow_height: float = 2.15
+
+var target: ArcadeVehicle = null
+var shake_trauma: float = 0.0
+var _hit_stop_timer: float = 0.0
+
+func _ready() -> void:
+	if target_path != NodePath(""):
+		target = get_node_or_null(target_path) as ArcadeVehicle
+	Events.connect("takedown", self, "_on_takedown")
+
+func add_shake(amount: float) -> void:
+	if Settings.camera_shake:
+		shake_trauma = clamp(shake_trauma + amount, 0.0, 1.0)
+
+func trigger_hit_stop(duration: float = 0.06) -> void:
+	_hit_stop_timer = duration
+	Engine.time_scale = 0.15
+
+func _on_takedown(attacker, _victim) -> void:
+	if attacker == target:
+		add_shake(0.85)
+		trigger_hit_stop(0.05)
+
+func _physics_process(delta: float) -> void:
+	if _hit_stop_timer > 0.0:
+		_hit_stop_timer -= delta / max(0.05, Engine.time_scale)
+		if _hit_stop_timer <= 0.0:
+			Engine.time_scale = 1.0
+
+	if target == null or not is_instance_valid(target):
+		return
+
+	var back: Vector3 = target.global_transform.basis.z
+	var right: Vector3 = target.global_transform.basis.x
+	var drift_offset: float = target.drift.drift_angle * 1.4
+	var desired_pos: Vector3 = target.global_transform.origin + back * follow_distance + Vector3.UP * follow_height + right * drift_offset
+
+	global_transform.origin = global_transform.origin.linear_interpolate(desired_pos, clamp(delta * 9.5, 0.0, 1.0))
+	var look_pt: Vector3 = target.global_transform.origin - back * 4.0 + Vector3.UP * 0.9
+	look_at(look_pt, Vector3.UP)
+
+	var speed_ratio: float = clamp(target.speed_kmh / max(1.0, target.car_data.top_speed_kmh), 0.0, 1.3)
+	var nitro_kick: float = 8.0 if target.nitro.state != NitroSystem.State.IDLE else 0.0
+	fov = lerp(fov, clamp(lerp(base_fov, max_fov, speed_ratio) + nitro_kick, 68.0, 102.0), clamp(delta * 6.0, 0.0, 1.0))
+
+	if shake_trauma > 0.001:
+		var s: float = shake_trauma * shake_trauma * 0.35
+		h_offset = rand_range(-s, s)
+		v_offset = rand_range(-s, s)
+		shake_trauma = max(0.0, shake_trauma - delta * 2.2)
+	else:
+		h_offset = 0.0
+		v_offset = 0.0

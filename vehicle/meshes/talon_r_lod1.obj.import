@@ -1,0 +1,21 @@
+[remap]
+
+importer="wavefront_obj"
+type="Mesh"
+path="res://.import/talon_r_lod1.obj-5781172324b0715cec34b475934f3dc6.mesh"
+
+[deps]
+
+files=[ "res://.import/talon_r_lod1.obj-5781172324b0715cec34b475934f3dc6.mesh" ]
+
+source_file="res://vehicle/meshes/talon_r_lod1.obj"
+dest_files=[ "res://.import/talon_r_lod1.obj-5781172324b0715cec34b475934f3dc6.mesh", "res://.import/talon_r_lod1.obj-5781172324b0715cec34b475934f3dc6.mesh" ]
+
+[params]
+
+scale_mesh=Vector3( 1, 1, 1 )
+offset_mesh=Vector3( 0, 0, 0 )
+optimize_mesh_flags=4286
+generate_tangents=true
+vertex_cache_optimization=true
+octahedral_compression=true

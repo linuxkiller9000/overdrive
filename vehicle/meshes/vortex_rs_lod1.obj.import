@@ -1,0 +1,21 @@
+[remap]
+
+importer="wavefront_obj"
+type="Mesh"
+path="res://.import/vortex_rs_lod1.obj-368b71be9cda9b444685b2c5796f2400.mesh"
+
+[deps]
+
+files=[ "res://.import/vortex_rs_lod1.obj-368b71be9cda9b444685b2c5796f2400.mesh" ]
+
+source_file="res://vehicle/meshes/vortex_rs_lod1.obj"
+dest_files=[ "res://.import/vortex_rs_lod1.obj-368b71be9cda9b444685b2c5796f2400.mesh", "res://.import/vortex_rs_lod1.obj-368b71be9cda9b444685b2c5796f2400.mesh" ]
+
+[params]
+
+scale_mesh=Vector3( 1, 1, 1 )
+offset_mesh=Vector3( 0, 0, 0 )
+optimize_mesh_flags=4286
+generate_tangents=true
+vertex_cache_optimization=true
+octahedral_compression=true

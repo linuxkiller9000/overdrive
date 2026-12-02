@@ -1,0 +1,21 @@
+[remap]
+
+importer="wavefront_obj"
+type="Mesh"
+path="res://.import/lynx_coupe_lod1.obj-64543b72cb5aa2f1c5a43d0670b91633.mesh"
+
+[deps]
+
+files=[ "res://.import/lynx_coupe_lod1.obj-64543b72cb5aa2f1c5a43d0670b91633.mesh" ]
+
+source_file="res://vehicle/meshes/lynx_coupe_lod1.obj"
+dest_files=[ "res://.import/lynx_coupe_lod1.obj-64543b72cb5aa2f1c5a43d0670b91633.mesh", "res://.import/lynx_coupe_lod1.obj-64543b72cb5aa2f1c5a43d0670b91633.mesh" ]
+
+[params]
+
+scale_mesh=Vector3( 1, 1, 1 )
+offset_mesh=Vector3( 0, 0, 0 )
+optimize_mesh_flags=4286
+generate_tangents=true
+vertex_cache_optimization=true
+octahedral_compression=true

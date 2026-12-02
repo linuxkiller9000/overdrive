@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=OVERDRIVE
+Comment=Arcade Combat Racer (OpenGL 2.1 / GLES2)
+Exec=overdrive.x86_64 --video-driver GLES2
+Icon=overdrive
+Terminal=false
+Type=Application
+Categories=Game;ArcadeGame;

@@ -1,0 +1,21 @@
+[remap]
+
+importer="wavefront_obj"
+type="Mesh"
+path="res://.import/zenith_gt3_lod2.obj-9eeb87c97717af6ea4a7c3654bbae8b8.mesh"
+
+[deps]
+
+files=[ "res://.import/zenith_gt3_lod2.obj-9eeb87c97717af6ea4a7c3654bbae8b8.mesh" ]
+
+source_file="res://vehicle/meshes/zenith_gt3_lod2.obj"
+dest_files=[ "res://.import/zenith_gt3_lod2.obj-9eeb87c97717af6ea4a7c3654bbae8b8.mesh", "res://.import/zenith_gt3_lod2.obj-9eeb87c97717af6ea4a7c3654bbae8b8.mesh" ]
+
+[params]
+
+scale_mesh=Vector3( 1, 1, 1 )
+offset_mesh=Vector3( 0, 0, 0 )
+optimize_mesh_flags=4286
+generate_tangents=true
+vertex_cache_optimization=true
+octahedral_compression=true

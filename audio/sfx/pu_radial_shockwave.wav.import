@@ -1,0 +1,23 @@
+[remap]
+
+importer="wav"
+type="AudioStreamSample"
+path="res://.import/pu_radial_shockwave.wav-d1568dc891a1523fa1ae5f40206667a5.sample"
+
+[deps]
+
+source_file="res://audio/sfx/pu_radial_shockwave.wav"
+dest_files=[ "res://.import/pu_radial_shockwave.wav-d1568dc891a1523fa1ae5f40206667a5.sample" ]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=0

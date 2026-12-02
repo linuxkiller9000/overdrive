@@ -1,0 +1,11 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+[ext_resource path="res://resources/TrackData.gd" type="Script" id=1]
+[resource]
+script = ExtResource( 1 )
+id = "neon_district_d"
+display_name = "Neon District - Midtown GP"
+environment_name = "Neon District"
+length_meters = 3040.0
+default_laps = 3
+scene_path = "res://tracks/neon_district/NeonDistrict.tscn"
+tip_text = "Master the apexes of Neon District - Midtown GP to chain Perfect Nitro."

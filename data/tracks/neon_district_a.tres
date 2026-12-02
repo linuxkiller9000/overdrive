@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/TrackData.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+id = "neon_district_a"
+display_name = "Neon District - Circuit A"
+environment_name = "Neon District"
+length_meters = 2520.0
+default_laps = 3
+scene_path = "res://race/Race.tscn"
+tip_text = "Hit curved ramps at 200+ km/h to pull off a Barrel Roll and refill your nitro bar."

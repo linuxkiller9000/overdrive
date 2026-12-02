@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/EventData.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+id = "neon_district_quick"
+title = "Neon District Showdown"
+mode = "Classic"
+laps = 3
+ai_count = 7
+ai_skill = 1
+recommended_rank = 2400
+track_resource_path = "res://data/tracks/neon_district_a.tres"

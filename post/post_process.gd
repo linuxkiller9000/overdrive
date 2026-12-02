@@ -1,0 +1,28 @@
+class_name PostProcessStack
+extends CanvasLayer
+
+onready var rect: ColorRect = $PostRect
+var mat: ShaderMaterial
+
+func _ready() -> void:
+	mat = ShaderMaterial.new()
+	mat.shader = load("res://post/post.shader")
+	if ResourceLoader.exists("res://post/lut/neon_night_lut.png"):
+		mat.set_shader_param("lut_texture", load("res://post/lut/neon_night_lut.png"))
+	rect.material = mat
+	Settings.connect("settings_changed", self, "_apply_preset")
+	_apply_preset()
+
+func _apply_preset() -> void:
+	visible = true
+	if mat == null:
+		return
+	var enable_blur: bool = Settings.motion_blur and Settings.quality_preset >= Settings.PRESET_MEDIUM
+	mat.set_shader_param("radial_blur_strength", 0.025 if enable_blur else 0.0)
+
+func update_speed_effects(speed_norm: float, nitro_active: bool) -> void:
+	if mat == null:
+		return
+	var blur_val: float = (clamp(speed_norm - 0.55, 0.0, 1.0) * 0.05) if (Settings.motion_blur and Settings.quality_preset >= Settings.PRESET_MEDIUM) else 0.0
+	mat.set_shader_param("radial_blur_strength", blur_val)
+	mat.set_shader_param("nitro_distortion", 0.85 if nitro_active else 0.0)

@@ -1,0 +1,66 @@
+[gd_scene load_steps=3 format=2]
+
+[ext_resource path="res://ui/screens/pre_race.gd" type="Script" id=1]
+[ext_resource path="res://ui/components/OdButton.gd" type="Script" id=2]
+
+[node name="PreRace" type="Control"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource( 1 )
+
+[node name="Bg" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color( 0.0392157, 0.0588235, 0.117647, 1 )
+
+[node name="Margin" type="MarginContainer" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+custom_constants/margin_right = 96
+custom_constants/margin_top = 54
+custom_constants/margin_left = 96
+custom_constants/margin_bottom = 54
+
+[node name="VBox" type="VBoxContainer" parent="Margin"]
+margin_left = 96.0
+margin_top = 54.0
+margin_right = 1824.0
+margin_bottom = 1026.0
+custom_constants/separation = 24
+
+[node name="Title" type="Label" parent="Margin/VBox"]
+margin_right = 1728.0
+margin_bottom = 32.0
+custom_colors/font_color = Color( 0, 0.898039, 1, 1 )
+text = "NEON DISTRICT SHOWDOWN // 3 LAPS // 8 RACERS"
+
+[node name="Details" type="Label" parent="Margin/VBox"]
+margin_top = 56.0
+margin_right = 1728.0
+margin_bottom = 88.0
+text = "CAR: VORTEX RS (CLASS B, RANK 2450)  |  TRACK: NEON DISTRICT CIRCUIT A (2.52 KM)"
+
+[node name="Actions" type="HBoxContainer" parent="Margin/VBox"]
+margin_top = 924.0
+margin_right = 1728.0
+margin_bottom = 972.0
+size_flags_vertical = 10
+custom_constants/separation = 16
+
+[node name="StartButton" type="Button" parent="Margin/VBox/Actions"]
+margin_right = 280.0
+margin_bottom = 48.0
+rect_min_size = Vector2( 280, 48 )
+text = "START RACE"
+script = ExtResource( 2 )
+
+[node name="BackButton" type="Button" parent="Margin/VBox/Actions"]
+margin_left = 296.0
+margin_right = 536.0
+margin_bottom = 48.0
+rect_min_size = Vector2( 240, 48 )
+text = "BACK"
+script = ExtResource( 2 )
+
+[connection signal="pressed" from="Margin/VBox/Actions/StartButton" to="." method="_on_StartButton_pressed"]
+[connection signal="pressed" from="Margin/VBox/Actions/BackButton" to="." method="_on_BackButton_pressed"]

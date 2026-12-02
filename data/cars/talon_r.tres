@@ -1,0 +1,39 @@
+[gd_resource type="Resource" load_steps=4 format=2]
+
+[ext_resource path="res://resources/CarData.gd" type="Script" id=1]
+
+[sub_resource type="Curve" id=1]
+_data = [ Vector2( 0, 1 ), 0.0, 0.0, 0, 0, Vector2( 0.65, 0.85 ), -0.3, -0.3, 0, 0, Vector2( 1, 0.15 ), -1.2, 0.0, 0, 0 ]
+
+[sub_resource type="Curve" id=2]
+_data = [ Vector2( 0, 1 ), 0.0, 0.0, 0, 0, Vector2( 0.35, 0.92 ), -0.3, -0.3, 0, 0, Vector2( 1, 0.35 ), -0.5, 0.0, 0, 0 ]
+
+[resource]
+script = ExtResource( 1 )
+id = "talon_r"
+display_name = "Talon R"
+manufacturer = "Kestrel Motors"
+car_class = "B"
+rank = 2680
+blueprints_required = 25
+mesh_lod0_path = "res://vehicle/meshes/talon_r_lod0.obj"
+default_paint = Color( 1.0, 0.1804, 0.5333, 1 )
+stat_top_speed = 85.0
+stat_acceleration = 86.0
+stat_handling = 82.0
+stat_nitro = 83.0
+mass_kg = 1260.0
+top_speed_kmh = 326.0
+max_engine_force = 20200.0
+brake_force = 24500.0
+suspension_rest_length = 0.52
+suspension_stiffness = 44000.0
+suspension_damping = 4800.0
+max_steer_deg = 28.0
+drift_slip_factor = 0.42
+nitro_capacity = 100.0
+nitro_normal_mult = 1.24
+nitro_perfect_mult = 1.38
+nitro_shockwave_mult = 1.56
+engine_force_curve = SubResource( 1 )
+lateral_grip_curve = SubResource( 2 )

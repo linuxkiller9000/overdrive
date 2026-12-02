@@ -1,0 +1,11 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+[ext_resource path="res://resources/TrackData.gd" type="Script" id=1]
+[resource]
+script = ExtResource( 1 )
+id = "industrial_docks_d"
+display_name = "Industrial Docks - Refinery Ring"
+environment_name = "Industrial Docks"
+length_meters = 2870.0
+default_laps = 3
+scene_path = "res://tracks/industrial_docks/IndustrialDocks.tscn"
+tip_text = "Master the apexes of Industrial Docks - Refinery Ring to chain Perfect Nitro."

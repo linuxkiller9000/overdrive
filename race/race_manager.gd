@@ -1,0 +1,106 @@
+class_name RaceManager
+extends Spatial
+
+enum Phase { INTRO, COUNTDOWN, RACING, FINISHED }
+
+onready var track: NeonDistrictBuilder = $NeonDistrict
+onready var chase_cam: ChaseCamera = $ChaseCamera
+onready var hud = $RaceHUD
+onready var post_fx: PostProcessStack = $PostProcess
+
+var phase: int = Phase.INTRO
+var racers: Array = []
+var player_car: ArcadeVehicle = null
+var lap_tracker: LapTracker
+var _timer: float = 0.0
+var race_time: float = 0.0
+var total_laps: int = 3
+var _ai_drivers: Array = []
+
+func _ready() -> void:
+	lap_tracker = LapTracker.new()
+	var ev: EventData = load(Game.selected_event_path) as EventData
+	if ev != null:
+		total_laps = ev.laps
+	lap_tracker.total_laps = total_laps
+	add_child(lap_tracker)
+
+	var td_cam: TakedownCam = TakedownCam.new()
+	add_child(td_cam)
+
+	_spawn_grid(ev.ai_count if ev != null else 7, ev.ai_skill if ev != null else 1)
+	Audio.play_music("res://audio/music/race_overdrive_rush.wav")
+	_start_countdown()
+
+func _spawn_grid(ai_count: int, ai_skill: int) -> void:
+	var vehicle_scene: PackedScene = load("res://vehicle/Vehicle.tscn")
+	var ai_names: Array = ["Viper", "Kestrel", "Nova", "DriftKing", "Pulse", "Spectre", "Apex"]
+	var total_cars: int = min(8, ai_count + 1)
+	for i in range(total_cars):
+		var v: ArcadeVehicle = vehicle_scene.instance() as ArcadeVehicle
+		v.is_player = (i == 0)
+		v.racer_name = "YOU" if i == 0 else ai_names[(i - 1) % ai_names.size()]
+		v.controls_enabled = false
+		add_child(v)
+		if i < track.grid_transforms.size():
+			v.global_transform = track.grid_transforms[i]
+		racers.append(v)
+		if i == 0:
+			player_car = v
+			chase_cam.target = v
+		else:
+			var ai: AIDriver = AIDriver.new()
+			ai.setup(v, track.racing_path.curve, ai_skill, rand_range(-3.2, 3.2))
+			add_child(ai)
+			_ai_drivers.append(ai)
+
+func _start_countdown() -> void:
+	phase = Phase.COUNTDOWN
+	_timer = 3.0
+	Audio.play_sfx("res://audio/ui/countdown_beep.wav")
+
+func _physics_process(delta: float) -> void:
+	if phase == Phase.COUNTDOWN:
+		_timer -= delta
+		if hud != null:
+			hud.set_countdown(int(ceil(_timer)))
+		if _timer <= 0.0:
+			phase = Phase.RACING
+			Audio.play_sfx("res://audio/ui/countdown_go.wav")
+			if hud != null:
+				hud.set_countdown(0)
+			for r in racers:
+				r.controls_enabled = true
+			Events.emit_signal("race_started")
+	elif phase == Phase.RACING:
+		race_time += delta
+		var curve: Curve3D = track.racing_path.curve
+		for r in racers:
+			var finished: bool = lap_tracker.update_racer(r, curve)
+			if finished and r == player_car:
+				_finish_race()
+				return
+		var ordered: Array = PositionTracker.sort_racers(racers)
+		var player_pos: int = ordered.find(player_car) + 1
+		for ai in _ai_drivers:
+			ai.set_rubberband(player_car.race_progress - ai.vehicle.race_progress)
+		if hud != null:
+			hud.update_hud(player_car, player_pos, racers.size(), total_laps, race_time, RespawnHelper.is_wrong_way(player_car, curve))
+		if post_fx != null:
+			if is_instance_valid(post_fx):
+				post_fx.update_speed_effects(player_car.speed_kmh / max(1.0, player_car.car_data.top_speed_kmh), player_car.nitro.state != NitroSystem.State.IDLE)
+
+func _finish_race() -> void:
+	phase = Phase.FINISHED
+	var ordered: Array = PositionTracker.sort_racers(racers)
+	var pos: int = ordered.find(player_car) + 1
+	var rewards: Dictionary = Progression.award_race_rewards(pos, player_car.stunts_count, player_car.takedowns_count)
+	Game.last_race_results = {
+		"position": pos,
+		"total_racers": racers.size(),
+		"race_time": race_time,
+		"stunts": player_car.stunts_count,
+		"takedowns": player_car.takedowns_count,
+		"rewards": rewards
+	}
+	SceneLoader.change_scene("res://ui/screens/Results.tscn")

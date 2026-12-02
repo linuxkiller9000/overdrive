@@ -1,0 +1,23 @@
+[remap]
+
+importer="wav"
+type="AudioStreamSample"
+path="res://.import/tire_screech.wav-c33104c6adaf49a0f5a04ad2976bb537.sample"
+
+[deps]
+
+source_file="res://audio/sfx/tire_screech.wav"
+dest_files=[ "res://.import/tire_screech.wav-c33104c6adaf49a0f5a04ad2976bb537.sample" ]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=0

@@ -1,0 +1,21 @@
+[remap]
+
+importer="wavefront_obj"
+type="Mesh"
+path="res://.import/stratos_gt_lod1.obj-c08deb7aa2f15bd3ce5d727a23485572.mesh"
+
+[deps]
+
+files=[ "res://.import/stratos_gt_lod1.obj-c08deb7aa2f15bd3ce5d727a23485572.mesh" ]
+
+source_file="res://vehicle/meshes/stratos_gt_lod1.obj"
+dest_files=[ "res://.import/stratos_gt_lod1.obj-c08deb7aa2f15bd3ce5d727a23485572.mesh", "res://.import/stratos_gt_lod1.obj-c08deb7aa2f15bd3ce5d727a23485572.mesh" ]
+
+[params]
+
+scale_mesh=Vector3( 1, 1, 1 )
+offset_mesh=Vector3( 0, 0, 0 )
+optimize_mesh_flags=4286
+generate_tangents=true
+vertex_cache_optimization=true
+octahedral_compression=true

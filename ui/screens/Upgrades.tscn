@@ -1,0 +1,63 @@
+[gd_scene load_steps=3 format=2]
+
+[ext_resource path="res://ui/screens/upgrades.gd" type="Script" id=1]
+[ext_resource path="res://ui/components/OdButton.gd" type="Script" id=2]
+
+[node name="Upgrades" type="Control"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource( 1 )
+
+[node name="Bg" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color( 0.0392157, 0.0588235, 0.117647, 1 )
+
+[node name="Margin" type="MarginContainer" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+custom_constants/margin_right = 96
+custom_constants/margin_top = 54
+custom_constants/margin_left = 96
+custom_constants/margin_bottom = 54
+
+[node name="VBox" type="VBoxContainer" parent="Margin"]
+margin_left = 96.0
+margin_top = 54.0
+margin_right = 1824.0
+margin_bottom = 1026.0
+custom_constants/separation = 20
+
+[node name="Header" type="Label" parent="Margin/VBox"]
+margin_right = 1728.0
+margin_bottom = 32.0
+custom_colors/font_color = Color( 0, 0.898039, 1, 1 )
+text = "UPGRADES"
+
+[node name="RankLabel" type="Label" parent="Margin/VBox"]
+margin_top = 52.0
+margin_right = 1728.0
+margin_bottom = 84.0
+custom_colors/font_color = Color( 1, 0.721569, 0, 1 )
+text = "RANK: 2450"
+
+[node name="BarsBox" type="VBoxContainer" parent="Margin/VBox"]
+margin_top = 104.0
+margin_right = 1728.0
+margin_bottom = 900.0
+size_flags_vertical = 3
+custom_constants/separation = 18
+
+[node name="Footer" type="HBoxContainer" parent="Margin/VBox"]
+margin_top = 924.0
+margin_right = 1728.0
+margin_bottom = 972.0
+
+[node name="BackButton" type="Button" parent="Margin/VBox/Footer"]
+margin_right = 240.0
+margin_bottom = 48.0
+rect_min_size = Vector2( 240, 48 )
+text = "BACK TO GARAGE"
+script = ExtResource( 2 )
+
+[connection signal="pressed" from="Margin/VBox/Footer/BackButton" to="." method="_on_BackButton_pressed"]

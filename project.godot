@@ -1,0 +1,478 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=4
+
+_global_script_classes=[ {
+"base": "Node",
+"class": "AIDriver",
+"language": "GDScript",
+"path": "res://ai/ai_driver.gd"
+}, {
+"base": "RigidBody",
+"class": "ArcadeVehicle",
+"language": "GDScript",
+"path": "res://vehicle/vehicle.gd"
+}, {
+"base": "RayCast",
+"class": "ArcadeWheel",
+"language": "GDScript",
+"path": "res://vehicle/wheel.gd"
+}, {
+"base": "Label",
+"class": "ButtonPrompt",
+"language": "GDScript",
+"path": "res://ui/components/ButtonPrompt.gd"
+}, {
+"base": "Resource",
+"class": "CarData",
+"language": "GDScript",
+"path": "res://resources/CarData.gd"
+}, {
+"base": "Spatial",
+"class": "CarLOD",
+"language": "GDScript",
+"path": "res://vehicle/car_lod.gd"
+}, {
+"base": "Camera",
+"class": "ChaseCamera",
+"language": "GDScript",
+"path": "res://camera/chase_camera.gd"
+}, {
+"base": "Reference",
+"class": "ClientPrediction",
+"language": "GDScript",
+"path": "res://net/client_prediction.gd"
+}, {
+"base": "NeonDistrictBuilder",
+"class": "CoastalSunsetBuilder",
+"language": "GDScript",
+"path": "res://tracks/coastal_sunset/coastal_sunset_builder.gd"
+}, {
+"base": "Area",
+"class": "CombatProjectile",
+"language": "GDScript",
+"path": "res://combat/projectiles/combat_projectile.gd"
+}, {
+"base": "Reference",
+"class": "Constants",
+"language": "GDScript",
+"path": "res://core/constants.gd"
+}, {
+"base": "Label",
+"class": "CurrencyCounter",
+"language": "GDScript",
+"path": "res://ui/components/CurrencyCounter.gd"
+}, {
+"base": "NeonDistrictBuilder",
+"class": "DesertCanyonBuilder",
+"language": "GDScript",
+"path": "res://tracks/desert_canyon/desert_canyon_builder.gd"
+}, {
+"base": "Node",
+"class": "DriftController",
+"language": "GDScript",
+"path": "res://vehicle/drift.gd"
+}, {
+"base": "Resource",
+"class": "EventData",
+"language": "GDScript",
+"path": "res://resources/EventData.gd"
+}, {
+"base": "Node",
+"class": "FanChallenges",
+"language": "GDScript",
+"path": "res://race/fan_challenges.gd"
+}, {
+"base": "Reference",
+"class": "GutHookScript",
+"language": "GDScript",
+"path": "res://addons/gut/hook_script.gd"
+}, {
+"base": "Node",
+"class": "GutTest",
+"language": "GDScript",
+"path": "res://addons/gut/test.gd"
+}, {
+"base": "NeonDistrictBuilder",
+"class": "IndustrialDocksBuilder",
+"language": "GDScript",
+"path": "res://tracks/industrial_docks/industrial_docks_builder.gd"
+}, {
+"base": "Node",
+"class": "LapTracker",
+"language": "GDScript",
+"path": "res://race/lap_tracker.gd"
+}, {
+"base": "Reference",
+"class": "Matchmaker",
+"language": "GDScript",
+"path": "res://net/matchmaker.gd"
+}, {
+"base": "Reference",
+"class": "ModeRules",
+"language": "GDScript",
+"path": "res://race/mode_rules.gd"
+}, {
+"base": "Spatial",
+"class": "NeonDistrictBuilder",
+"language": "GDScript",
+"path": "res://tracks/neon_district/neon_district_builder.gd"
+}, {
+"base": "Reference",
+"class": "NetSimulator",
+"language": "GDScript",
+"path": "res://net/net_simulator.gd"
+}, {
+"base": "Node",
+"class": "NitroSystem",
+"language": "GDScript",
+"path": "res://vehicle/nitro.gd"
+}, {
+"base": "Button",
+"class": "OdButton",
+"language": "GDScript",
+"path": "res://ui/components/OdButton.gd"
+}, {
+"base": "Spatial",
+"class": "PhotoMode",
+"language": "GDScript",
+"path": "res://camera/photo_mode.gd"
+}, {
+"base": "Reference",
+"class": "PositionTracker",
+"language": "GDScript",
+"path": "res://race/position_tracker.gd"
+}, {
+"base": "CanvasLayer",
+"class": "PostProcessStack",
+"language": "GDScript",
+"path": "res://post/post_process.gd"
+}, {
+"base": "Resource",
+"class": "PowerUpData",
+"language": "GDScript",
+"path": "res://resources/PowerUpData.gd"
+}, {
+"base": "Node",
+"class": "PowerUpInventory",
+"language": "GDScript",
+"path": "res://combat/powerups/powerup_inventory.gd"
+}, {
+"base": "Area",
+"class": "PowerUpPickup",
+"language": "GDScript",
+"path": "res://combat/powerups/powerup_pickup.gd"
+}, {
+"base": "Resource",
+"class": "QualityPreset",
+"language": "GDScript",
+"path": "res://resources/QualityPreset.gd"
+}, {
+"base": "Reference",
+"class": "RaceCheckpoint",
+"language": "GDScript",
+"path": "res://race/checkpoint.gd"
+}, {
+"base": "CanvasLayer",
+"class": "RaceHUD",
+"language": "GDScript",
+"path": "res://ui/hud/race_hud.gd"
+}, {
+"base": "Spatial",
+"class": "RaceManager",
+"language": "GDScript",
+"path": "res://race/race_manager.gd"
+}, {
+"base": "Node",
+"class": "RaceSync",
+"language": "GDScript",
+"path": "res://net/race_sync.gd"
+}, {
+"base": "Reference",
+"class": "RacingLineHelper",
+"language": "GDScript",
+"path": "res://ai/racing_line.gd"
+}, {
+"base": "NeonDistrictBuilder",
+"class": "RainyDowntownBuilder",
+"language": "GDScript",
+"path": "res://tracks/rainy_downtown/rainy_downtown_builder.gd"
+}, {
+"base": "Node",
+"class": "ReplayRecorder",
+"language": "GDScript",
+"path": "res://race/replay_recorder.gd"
+}, {
+"base": "Reference",
+"class": "RespawnHelper",
+"language": "GDScript",
+"path": "res://race/respawn.gd"
+}, {
+"base": "Resource",
+"class": "RivalData",
+"language": "GDScript",
+"path": "res://resources/RivalData.gd"
+}, {
+"base": "Reference",
+"class": "ServerAntiCheat",
+"language": "GDScript",
+"path": "res://net/anti_cheat.gd"
+}, {
+"base": "NeonDistrictBuilder",
+"class": "SnowyPassBuilder",
+"language": "GDScript",
+"path": "res://tracks/snowy_pass/snowy_pass_builder.gd"
+}, {
+"base": "Control",
+"class": "SplitScreenManager",
+"language": "GDScript",
+"path": "res://race/split_screen.gd"
+}, {
+"base": "Control",
+"class": "StatBar",
+"language": "GDScript",
+"path": "res://ui/components/StatBar.gd"
+}, {
+"base": "Node",
+"class": "StateMachine",
+"language": "GDScript",
+"path": "res://core/state_machine.gd"
+}, {
+"base": "Node",
+"class": "StuntDetector",
+"language": "GDScript",
+"path": "res://vehicle/stunt_detector.gd"
+}, {
+"base": "Label",
+"class": "StuntPopup",
+"language": "GDScript",
+"path": "res://ui/components/StuntPopup.gd"
+}, {
+"base": "Label",
+"class": "SubtitleBar",
+"language": "GDScript",
+"path": "res://ui/hud/subtitle_bar.gd"
+}, {
+"base": "Node",
+"class": "TakedownCam",
+"language": "GDScript",
+"path": "res://camera/takedown_cam.gd"
+}, {
+"base": "Node",
+"class": "ThreatWarning",
+"language": "GDScript",
+"path": "res://combat/threat_warning.gd"
+}, {
+"base": "Resource",
+"class": "TrackData",
+"language": "GDScript",
+"path": "res://resources/TrackData.gd"
+}, {
+"base": "Spatial",
+"class": "TrafficManager",
+"language": "GDScript",
+"path": "res://ai/traffic_manager.gd"
+}, {
+"base": "Reference",
+"class": "Utils",
+"language": "GDScript",
+"path": "res://core/utils.gd"
+}, {
+"base": "Spatial",
+"class": "VehicleAudio",
+"language": "GDScript",
+"path": "res://vehicle/vehicle_audio.gd"
+}, {
+"base": "Spatial",
+"class": "VehicleFX",
+"language": "GDScript",
+"path": "res://vehicle/vehicle_fx.gd"
+} ]
+_global_script_class_icons={
+"AIDriver": "",
+"ArcadeVehicle": "",
+"ArcadeWheel": "",
+"ButtonPrompt": "",
+"CarData": "",
+"CarLOD": "",
+"ChaseCamera": "",
+"ClientPrediction": "",
+"CoastalSunsetBuilder": "",
+"CombatProjectile": "",
+"Constants": "",
+"CurrencyCounter": "",
+"DesertCanyonBuilder": "",
+"DriftController": "",
+"EventData": "",
+"FanChallenges": "",
+"GutHookScript": "",
+"GutTest": "",
+"IndustrialDocksBuilder": "",
+"LapTracker": "",
+"Matchmaker": "",
+"ModeRules": "",
+"NeonDistrictBuilder": "",
+"NetSimulator": "",
+"NitroSystem": "",
+"OdButton": "",
+"PhotoMode": "",
+"PositionTracker": "",
+"PostProcessStack": "",
+"PowerUpData": "",
+"PowerUpInventory": "",
+"PowerUpPickup": "",
+"QualityPreset": "",
+"RaceCheckpoint": "",
+"RaceHUD": "",
+"RaceManager": "",
+"RaceSync": "",
+"RacingLineHelper": "",
+"RainyDowntownBuilder": "",
+"ReplayRecorder": "",
+"RespawnHelper": "",
+"RivalData": "",
+"ServerAntiCheat": "",
+"SnowyPassBuilder": "",
+"SplitScreenManager": "",
+"StatBar": "",
+"StateMachine": "",
+"StuntDetector": "",
+"StuntPopup": "",
+"SubtitleBar": "",
+"TakedownCam": "",
+"ThreatWarning": "",
+"TrackData": "",
+"TrafficManager": "",
+"Utils": "",
+"VehicleAudio": "",
+"VehicleFX": ""
+}
+
+[application]
+
+config/name="OVERDRIVE"
+config/description="Arcade combat racer built for OpenGL 2.1 (Godot 3.6 GLES2)."
+run/main_scene="res://ui/screens/Boot.tscn"
+boot_splash/bg_color=Color( 0.0392157, 0.0588235, 0.117647, 1 )
+config/icon="res://icon.png"
+
+[autoload]
+
+Events="*res://autoload/Events.gd"
+GLCheck="*res://autoload/GLCheck.gd"
+Settings="*res://autoload/Settings.gd"
+Save="*res://autoload/Save.gd"
+Audio="*res://autoload/Audio.gd"
+SceneLoader="*res://autoload/SceneLoader.gd"
+Progression="*res://autoload/Progression.gd"
+OfflineEvents="*res://autoload/OfflineEvents.gd"
+EnhancedRenderer="*res://autoload/EnhancedRenderer.gd"
+Net="*res://net/network_manager.gd"
+Game="*res://autoload/Game.gd"
+Playtest="*res://tools/playtest.gd"
+
+[display]
+
+window/size/width=1920
+window/size/height=1080
+window/size/test_width=1280
+window/size/test_height=720
+window/stretch/mode="2d"
+window/stretch/aspect="expand"
+
+[input]
+
+accelerate={
+"deadzone": 0.2,
+"events": [ Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"alt":false,"shift":false,"control":false,"meta":false,"command":false,"pressed":false,"scancode":87,"physical_scancode":0,"unicode":0,"echo":false,"script":null)
+, Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"alt":false,"shift":false,"control":false,"meta":false,"command":false,"pressed":false,"scancode":16777232,"physical_scancode":0,"unicode":0,"echo":false,"script":null)
+, Object(InputEventJoypadMotion,"resource_local_to_scene":false,"resource_name":"","device":0,"axis":7,"axis_value":1.0,"script":null)
+ ]
+}
+brake={
+"deadzone": 0.2,
+"events": [ Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"alt":false,"shift":false,"control":false,"meta":false,"command":false,"pressed":false,"scancode":83,"physical_scancode":0,"unicode":0,"echo":false,"script":null)
+, Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"alt":false,"shift":false,"control":false,"meta":false,"command":false,"pressed":false,"scancode":16777234,"physical_scancode":0,"unicode":0,"echo":false,"script":null)
+, Object(InputEventJoypadMotion,"resource_local_to_scene":false,"resource_name":"","device":0,"axis":6,"axis_value":1.0,"script":null)
+ ]
+}
+steer_left={
+"deadzone": 0.15,
+"events": [ Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"alt":false,"shift":false,"control":false,"meta":false,"command":false,"pressed":false,"scancode":65,"physical_scancode":0,"unicode":0,"echo":false,"script":null)
+, Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"alt":false,"shift":false,"control":false,"meta":false,"command":false,"pressed":false,"scancode":16777231,"physical_scancode":0,"unicode":0,"echo":false,"script":null)
+, Object(InputEventJoypadMotion,"resource_local_to_scene":false,"resource_name":"","device":0,"axis":0,"axis_value":-1.0,"script":null)
+ ]
+}
+steer_right={
+"deadzone": 0.15,
+"events": [ Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"alt":false,"shift":false,"control":false,"meta":false,"command":false,"pressed":false,"scancode":68,"physical_scancode":0,"unicode":0,"echo":false,"script":null)
+, Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"alt":false,"shift":false,"control":false,"meta":false,"command":false,"pressed":false,"scancode":16777233,"physical_scancode":0,"unicode":0,"echo":false,"script":null)
+, Object(InputEventJoypadMotion,"resource_local_to_scene":false,"resource_name":"","device":0,"axis":0,"axis_value":1.0,"script":null)
+ ]
+}
+handbrake={
+"deadzone": 0.5,
+"events": [ Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"alt":false,"shift":false,"control":false,"meta":false,"command":false,"pressed":false,"scancode":32,"physical_scancode":0,"unicode":0,"echo":false,"script":null)
+, Object(InputEventJoypadButton,"resource_local_to_scene":false,"resource_name":"","device":0,"button_index":2,"pressure":0.0,"pressed":false,"script":null)
+ ]
+}
+nitro={
+"deadzone": 0.5,
+"events": [ Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"alt":false,"shift":false,"control":false,"meta":false,"command":false,"pressed":false,"scancode":16777237,"physical_scancode":0,"unicode":0,"echo":false,"script":null)
+, Object(InputEventJoypadButton,"resource_local_to_scene":false,"resource_name":"","device":0,"button_index":0,"pressure":0.0,"pressed":false,"script":null)
+ ]
+}
+fire={
+"deadzone": 0.5,
+"events": [ Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"alt":false,"shift":false,"control":false,"meta":false,"command":false,"pressed":false,"scancode":69,"physical_scancode":0,"unicode":0,"echo":false,"script":null)
+, Object(InputEventJoypadButton,"resource_local_to_scene":false,"resource_name":"","device":0,"button_index":5,"pressure":0.0,"pressed":false,"script":null)
+ ]
+}
+fire_back={
+"deadzone": 0.5,
+"events": [ Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"alt":false,"shift":false,"control":false,"meta":false,"command":false,"pressed":false,"scancode":81,"physical_scancode":0,"unicode":0,"echo":false,"script":null)
+, Object(InputEventJoypadButton,"resource_local_to_scene":false,"resource_name":"","device":0,"button_index":4,"pressure":0.0,"pressed":false,"script":null)
+ ]
+}
+cycle_powerup={
+"deadzone": 0.5,
+"events": [ Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"alt":false,"shift":false,"control":false,"meta":false,"command":false,"pressed":false,"scancode":16777218,"physical_scancode":0,"unicode":0,"echo":false,"script":null)
+, Object(InputEventJoypadButton,"resource_local_to_scene":false,"resource_name":"","device":0,"button_index":3,"pressure":0.0,"pressed":false,"script":null)
+ ]
+}
+look_back={
+"deadzone": 0.5,
+"events": [ Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"alt":false,"shift":false,"control":false,"meta":false,"command":false,"pressed":false,"scancode":66,"physical_scancode":0,"unicode":0,"echo":false,"script":null)
+, Object(InputEventJoypadButton,"resource_local_to_scene":false,"resource_name":"","device":0,"button_index":9,"pressure":0.0,"pressed":false,"script":null)
+ ]
+}
+camera_cycle={
+"deadzone": 0.5,
+"events": [ Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"alt":false,"shift":false,"control":false,"meta":false,"command":false,"pressed":false,"scancode":67,"physical_scancode":0,"unicode":0,"echo":false,"script":null)
+, Object(InputEventJoypadButton,"resource_local_to_scene":false,"resource_name":"","device":0,"button_index":10,"pressure":0.0,"pressed":false,"script":null)
+ ]
+}
+pause={
+"deadzone": 0.5,
+"events": [ Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"alt":false,"shift":false,"control":false,"meta":false,"command":false,"pressed":false,"scancode":16777217,"physical_scancode":0,"unicode":0,"echo":false,"script":null)
+, Object(InputEventJoypadButton,"resource_local_to_scene":false,"resource_name":"","device":0,"button_index":11,"pressure":0.0,"pressed":false,"script":null)
+ ]
+}
+
+[physics]
+
+common/physics_fps=120
+common/physics_interpolation=true
+
+[rendering]
+
+quality/driver/driver_name="GLES2"
+quality/driver/fallback_to_gles2=true
+vram_compression/import_etc2=false
+environment/default_clear_color=Color( 0.0392157, 0.0588235, 0.117647, 1 )

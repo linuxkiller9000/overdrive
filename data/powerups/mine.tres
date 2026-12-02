@@ -1,0 +1,10 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/PowerUpData.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+id = "mine"
+display_name = "Arc Mine"
+supports_backward = true
+accent_color = Color( 1.0000, 0.3216, 0.3216, 1 )

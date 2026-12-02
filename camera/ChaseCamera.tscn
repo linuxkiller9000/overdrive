@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=2]
+
+[ext_resource path="res://camera/chase_camera.gd" type="Script" id=1]
+
+[node name="ChaseCamera" type="Camera"]
+current = true
+fov = 70.0
+far = 650.0
+script = ExtResource( 1 )

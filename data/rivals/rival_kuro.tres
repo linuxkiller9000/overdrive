@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/RivalData.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+id = "rival_kuro"
+boss_name = "KURO"
+title = "Rainstorm Enforcer"
+car_resource_path = "res://data/cars/lynx_coupe.tres"
+track_resource_path = "res://data/tracks/rainy_downtown_a.tres"
+signature_color = Color( 0.0, 0.898, 1.0, 1 )
+reward_credits = 7800
+reward_fans = 1500

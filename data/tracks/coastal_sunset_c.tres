@@ -1,0 +1,11 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+[ext_resource path="res://resources/TrackData.gd" type="Script" id=1]
+[resource]
+script = ExtResource( 1 )
+id = "coastal_sunset_c"
+display_name = "Coastal Sunset - Lighthouse Loop"
+environment_name = "Coastal Sunset"
+length_meters = 2640.0
+default_laps = 3
+scene_path = "res://tracks/coastal_sunset/CoastalSunset.tscn"
+tip_text = "Master the apexes of Coastal Sunset - Lighthouse Loop to chain Perfect Nitro."

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/RivalData.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+id = "rival_nyx"
+boss_name = "NYX"
+title = "Neon District Phantom"
+car_resource_path = "res://data/cars/talon_r.tres"
+track_resource_path = "res://data/tracks/neon_district_a.tres"
+signature_color = Color( 1.0, 0.1804, 0.5333, 1 )
+reward_credits = 6500
+reward_fans = 1200

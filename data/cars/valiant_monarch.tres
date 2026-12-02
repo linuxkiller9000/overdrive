@@ -1,0 +1,39 @@
+[gd_resource type="Resource" load_steps=4 format=2]
+
+[ext_resource path="res://resources/CarData.gd" type="Script" id=1]
+
+[sub_resource type="Curve" id=1]
+_data = [ Vector2( 0, 1 ), 0.0, 0.0, 0, 0, Vector2( 0.65, 0.85 ), -0.3, -0.3, 0, 0, Vector2( 1, 0.15 ), -1.2, 0.0, 0, 0 ]
+
+[sub_resource type="Curve" id=2]
+_data = [ Vector2( 0, 1 ), 0.0, 0.0, 0, 0, Vector2( 0.35, 0.92 ), -0.3, -0.3, 0, 0, Vector2( 1, 0.35 ), -0.5, 0.0, 0, 0 ]
+
+[resource]
+script = ExtResource( 1 )
+id = "valiant_monarch"
+display_name = "Valiant Monarch"
+manufacturer = "Valiant Auto"
+car_class = "A"
+rank = 3610
+blueprints_required = 40
+mesh_lod0_path = "res://vehicle/meshes/zenith_gt3_lod0.obj"
+default_paint = Color( 0.6353, 0.3490, 1.0, 1 )
+stat_top_speed = 81.8
+stat_acceleration = 80.0
+stat_handling = 86.4
+stat_nitro = 85.3
+mass_kg = 1240.0
+top_speed_kmh = 368.0
+max_engine_force = 23600.0
+brake_force = 26000.0
+suspension_rest_length = 0.52
+suspension_stiffness = 45000.0
+suspension_damping = 4900.0
+max_steer_deg = 28.0
+drift_slip_factor = 0.42
+nitro_capacity = 100.0
+nitro_normal_mult = 1.25
+nitro_perfect_mult = 1.40
+nitro_shockwave_mult = 1.58
+engine_force_curve = SubResource( 1 )
+lateral_grip_curve = SubResource( 2 )

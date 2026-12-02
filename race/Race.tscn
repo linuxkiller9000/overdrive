@@ -1,0 +1,18 @@
+[gd_scene load_steps=5 format=2]
+
+[ext_resource path="res://race/race_manager.gd" type="Script" id=1]
+[ext_resource path="res://tracks/neon_district/NeonDistrict.tscn" type="PackedScene" id=2]
+[ext_resource path="res://camera/ChaseCamera.tscn" type="PackedScene" id=3]
+[ext_resource path="res://post/PostProcess.tscn" type="PackedScene" id=4]
+[ext_resource path="res://ui/hud/RaceHUD.tscn" type="PackedScene" id=5]
+
+[node name="Race" type="Spatial"]
+script = ExtResource( 1 )
+
+[node name="NeonDistrict" parent="." instance=ExtResource( 2 )]
+
+[node name="ChaseCamera" parent="." instance=ExtResource( 3 )]
+
+[node name="PostProcess" parent="." instance=ExtResource( 4 )]
+
+[node name="RaceHUD" parent="." instance=ExtResource( 5 )]
