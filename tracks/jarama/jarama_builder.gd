@@ -125,6 +125,7 @@ func _build_meshes() -> void:
 	var surfaces: int = 0
 	culler = ChunkCuller.new()
 	culler.name = "ChunkCuller"
+	culler.enabled = false  # no-op vs engine frustum culling, see report; kept for reference
 	add_child(culler)
 	for c in data["chunks"]:
 		var mesh: Mesh = load(MESH_DIR + c["name"] + ".obj") as Mesh
