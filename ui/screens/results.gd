@@ -9,6 +9,7 @@ onready var header_label: Label = $Margin/VBox/Header
 onready var credits_counter: CurrencyCounter = $Margin/VBox/CreditsCounter
 onready var xp_counter: CurrencyCounter = $Margin/VBox/XpCounter
 onready var retry_btn: Button = $Margin/VBox/Actions/RetryButton
+onready var hub_btn: Button = $Margin/VBox/Actions/HubButton
 onready var vbox: VBoxContainer = $Margin/VBox
 
 func _ready() -> void:
@@ -63,6 +64,8 @@ func _ready() -> void:
 		l2.text = "QUICK RACE  ·  STARS ARE SCORED ON THE CAREER BOARD"
 		rules_box.add_child(l2)
 
+	retry_btn.setup("RETRY RACE", "primary")
+	hub_btn.setup("MAIN HUB", "ghost")
 	retry_btn.grab_focus()
 
 func _event(res: Dictionary):

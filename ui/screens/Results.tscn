@@ -2,7 +2,7 @@
 
 [ext_resource path="res://ui/screens/results.gd" type="Script" id=1]
 [ext_resource path="res://ui/components/CurrencyCounter.gd" type="Script" id=2]
-[ext_resource path="res://ui/components/OdButton.gd" type="Script" id=3]
+[ext_resource path="res://ui/components/od_action.gd" type="Script" id=3]
 
 [node name="Results" type="Control"]
 anchor_right = 1.0
