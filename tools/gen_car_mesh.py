@@ -53,7 +53,9 @@ def body_sections(kind):
             (-1.70, 0.78, 0.16, 0.60),
             (-1.20, 0.86, 0.14, 0.64),
             (-0.60, 0.90, 0.14, 0.66),
+            (-0.30, 0.86, 0.14, 0.67),
             ( 0.00, 0.92, 0.14, 0.68),
+            ( 0.35, 0.88, 0.14, 0.69),
             ( 0.70, 0.92, 0.14, 0.70),
             ( 1.40, 0.90, 0.15, 0.72),
             ( 1.95, 0.84, 0.18, 0.70),
@@ -67,7 +69,9 @@ def body_sections(kind):
             (-1.70, 0.86, 0.14, 0.56),
             (-1.10, 0.94, 0.12, 0.60),
             (-0.50, 0.98, 0.12, 0.62),
+            (-0.20, 0.94, 0.12, 0.63),
             ( 0.10, 1.00, 0.12, 0.64),
+            ( 0.45, 0.96, 0.12, 0.65),
             ( 0.80, 1.00, 0.12, 0.66),
             ( 1.50, 0.96, 0.14, 0.68),
             ( 2.00, 0.90, 0.18, 0.66),
@@ -102,10 +106,7 @@ WHEEL_Z = (-1.42, 1.38)
 WHEEL_Y = 0.42
 ARCH_R = 0.34
 
-def arch(side, zc, half_w):
-    """A fender flare: a tube swept over the wheel opening, in body colour."""
-    x_in = half_w + 0.00
-    x_out = 0.99
+def _arch_tube(side, zc, x_in, x_out, r_inner, r_outer):
     segs = 12
     a0, a1 = -0.10 * math.pi, 1.10 * math.pi
     verts, faces = [], []
@@ -113,7 +114,7 @@ def arch(side, zc, half_w):
         a = a0 + (a1 - a0) * i / segs
         cy = math.sin(a)
         cz = math.cos(a)
-        for r in (ARCH_R - 0.035, ARCH_R + 0.035):
+        for r in (r_inner, r_outer):
             y = WHEEL_Y + cy * r
             z = zc + cz * r
             verts.append((side * x_in, y, z))
@@ -130,6 +131,23 @@ def arch(side, zc, half_w):
     last = segs * 4
     faces.append((last + 2, last + 3, last + 1, last + 0))
     return verts, faces
+
+def body_half_w(kind, z):
+    """Body half width at z, interpolated from the same table the loft uses."""
+    spec = [(r[0][2], max(abs(pt[0]) for pt in r)) for r in body_sections(kind)]
+    for a, b in zip(spec, spec[1:]):
+        if a[0] <= z <= b[0]:
+            t = (z - a[0]) / (b[0] - a[0])
+            return a[1] + (b[1] - a[1]) * t
+    return spec[-1][1]
+
+def arch(side, zc, half_w):
+    """A fender flare hugging the body side at the wheel, so it never floats off the car."""
+    return _arch_tube(side, zc, half_w - 0.03, half_w + 0.07, ARCH_R - 0.035, ARCH_R + 0.035)
+
+def arch_liner(side, zc, half_w):
+    """Inner dark wheel arch liner inset in x by 0.12."""
+    return _arch_tube(side, zc, half_w - 0.15, half_w - 0.05, ARCH_R - 0.015, ARCH_R + 0.02)
 
 def box(x0, x1, y0, y1, z0, z1):
     v = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0),
@@ -168,28 +186,41 @@ def main():
         cv, cf = loft(cabin_sections(kind))
         hw = 0.90 if kind == "player" else 0.98
         parts = []
+        liner_parts = []
+        trim_parts = []
         for zc in WHEEL_Z:
             for side in (-1.0, 1.0):
-                parts.append(arch(side, zc, hw))
+                bw = body_half_w(kind, zc)
+                parts.append(arch(side, zc, bw))
+                liner_parts.append(arch_liner(side, zc, bw))
         # side skirts between the arches, so the body does not float above the tyres
         for side in (-1.0, 1.0):
             x_in = side * (hw - 0.06)
             x_out = side * (hw + 0.01)
             parts.append(box(min(x_in, x_out), max(x_in, x_out), 0.22, 0.40, -1.02, 1.00))
+            # door panel slits
+            cx = side * (hw + 0.005)
+            for dz in (-0.35, 0.55):
+                trim_parts.append(box(cx - 0.005, cx + 0.005, 0.42, 0.76, dz - 0.0075, dz + 0.0075))
         # front splitter and rear diffuser: gives the nose and tail a defined edge
         parts.append(box(-0.66, 0.66, 0.26, 0.38, -2.32, -2.14))
+        # front grille and lower intake
+        trim_parts.append(box(-0.38, 0.38, 0.30, 0.46, -2.34, -2.30))
+        trim_parts.append(box(-0.46, 0.46, 0.22, 0.29, -2.33, -2.28))
+
         fv, ff = merge(parts)
+        lv, lf = merge(liner_parts)
+        tv, tf = merge(trim_parts)
         name = "vortex_rs" if kind == "player" else "vortex_rival"
         write_obj(os.path.join(out, "%s_lod0.obj" % name),
                   [("%s_body" % name, (bv, bf)), ("%s_cabin" % name, (cv, cf)),
-                   ("%s_flares" % name, (fv, ff))])
-        # LOD1: fewer profile steps
-        bv1, bf1 = loft([ring(z, w, yb, yt, steps=8) for (z, w, yb, yt) in
-                         [(s[0], s[1], s[2], s[3]) for s in
-                          [(p[2], p[0], p[1], p[1]) for p in []]] ]) if False else (bv, bf)
+                   ("%s_flares" % name, (fv, ff)), ("%s_liner" % name, (lv, lf)),
+                   ("%s_trim" % name, (tv, tf))])
+        bv1, bf1 = (bv, bf)
         write_obj(os.path.join(out, "%s_lod1.obj" % name), [("%s_body" % name, (bv1, bf1))])
         write_obj(os.path.join(out, "%s_lod2.obj" % name), [("%s_body" % name, (bv1, bf1))])
-        print("wrote %s_lod{0,1,2}.obj  body=%d cabin=%d flares=%d" % (name, len(bv), len(cv), len(fv)))
+        print("wrote %s_lod{0,1,2}.obj  body=%d cabin=%d flares=%d liner=%d trim=%d" % (
+            name, len(bv), len(cv), len(fv), len(lv), len(tv)))
 
 if __name__ == "__main__":
     main()

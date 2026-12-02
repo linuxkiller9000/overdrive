@@ -10,12 +10,18 @@ export(float) var follow_height: float = 2.15
 var target: ArcadeVehicle = null
 var shake_trauma: float = 0.0
 var _hit_stop_timer: float = 0.0
+var _prev_nitro: int = 0
+var _speed_lines: SpeedLines = null
 
 func _ready() -> void:
 	if target_path != NodePath(""):
 		target = get_node_or_null(target_path) as ArcadeVehicle
 	Events.connect("takedown", self, "_on_takedown")
 	_setup_sky()
+	if Settings.get_particle_budget() > 0:
+		_speed_lines = SpeedLines.new()
+		_speed_lines.translation = Vector3(0.0, 0.0, -10.0)
+		add_child(_speed_lines)
 
 func _setup_sky() -> void:
 	# GLES2 has no Sky resource, so the gradient lives on a dome parented to the camera.
@@ -65,9 +71,14 @@ func _physics_process(delta: float) -> void:
 	var look_pt: Vector3 = target.global_transform.origin - back * 4.0 + Vector3.UP * 0.9
 	look_at(look_pt, Vector3.UP)
 
+	if target.nitro.state != NitroSystem.State.IDLE and _prev_nitro == NitroSystem.State.IDLE:
+		fov += 10.0
+	_prev_nitro = target.nitro.state
 	var speed_ratio: float = clamp(target.speed_kmh / max(1.0, target.car_data.top_speed_kmh), 0.0, 1.3)
 	var nitro_kick: float = 8.0 if target.nitro.state != NitroSystem.State.IDLE else 0.0
-	fov = lerp(fov, clamp(lerp(base_fov, max_fov, speed_ratio) + nitro_kick, 68.0, 102.0), clamp(delta * 6.0, 0.0, 1.0))
+	fov = lerp(fov, clamp(lerp(base_fov, max_fov, speed_ratio) + nitro_kick, 68.0, 110.0), clamp(delta * 6.0, 0.0, 1.0))
+	if _speed_lines != null and is_instance_valid(_speed_lines):
+		_speed_lines.set_active(target.speed_kmh > 0.7 * target.car_data.top_speed_kmh)
 
 	if shake_trauma > 0.001:
 		var s: float = shake_trauma * shake_trauma * 0.35

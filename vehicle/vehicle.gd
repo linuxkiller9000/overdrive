@@ -91,6 +91,9 @@ var _tail_mat: SpatialMaterial
 
 func _setup_lights() -> void:
 	# Emissive lamps: cheap, unshaded, and they read at 150 km/h at night.
+	var housing_mat: SpatialMaterial = SpatialMaterial.new()
+	housing_mat.albedo_color = Color("#0B0E16")
+	housing_mat.roughness = 0.85
 	var head_mat: SpatialMaterial = SpatialMaterial.new()
 	head_mat.flags_unshaded = true
 	head_mat.albedo_color = Color("#CFEFFF")
@@ -98,6 +101,14 @@ func _setup_lights() -> void:
 	head_mat.emission = Color("#9BE7FF")
 	head_mat.emission_energy = 2.4
 	for sx in [-0.54, 0.54]:
+		var housing: MeshInstance = MeshInstance.new()
+		var hmesh: CubeMesh = CubeMesh.new()
+		hmesh.size = Vector3(0.46, 0.19, 0.12)
+		hmesh.material = housing_mat
+		housing.mesh = hmesh
+		housing.translation = Vector3(sx, 0.74, -2.22)
+		add_child(housing)
+
 		var lamp: MeshInstance = MeshInstance.new()
 		var lmesh: CubeMesh = CubeMesh.new()
 		lmesh.size = Vector3(0.36, 0.13, 0.10)
@@ -120,6 +131,16 @@ func _setup_lights() -> void:
 	bar.translation = Vector3(0.0, 0.80, 2.31)
 	add_child(bar)
 
+	var tail_glow_mat: ShaderMaterial = ShaderMaterial.new()
+	tail_glow_mat.shader = load("res://shaders/glow_soft_gles2.shader")
+	var tail_glow: MeshInstance = MeshInstance.new()
+	var tgmesh: PlaneMesh = PlaneMesh.new()
+	tgmesh.size = Vector2(2.4, 3.0)
+	tgmesh.material = tail_glow_mat
+	tail_glow.mesh = tgmesh
+	tail_glow.translation = Vector3(0.0, 0.03, 3.4)
+	add_child(tail_glow)
+
 func _setup_wheels() -> void:
 	# Dark rubber tyres instead of untextured white cylinders.
 	var tyre: SpatialMaterial = SpatialMaterial.new()
@@ -130,6 +151,27 @@ func _setup_wheels() -> void:
 		var mi: MeshInstance = w.get_node_or_null("Mesh") as MeshInstance
 		if mi != null:
 			mi.material_override = tyre
+	_apply_body_liner_materials()
+
+func _apply_body_liner_materials() -> void:
+	var body_mesh: MeshInstance = get_node_or_null("Visuals/BodyLOD0") as MeshInstance
+	if body_mesh == null or body_mesh.mesh == null:
+		return
+	var surf_count: int = body_mesh.mesh.get_surface_count()
+	if surf_count <= 0:
+		return
+	var dark_mat: SpatialMaterial = SpatialMaterial.new()
+	dark_mat.flags_unshaded = true
+	dark_mat.albedo_color = Color(0.03, 0.03, 0.05)
+	var base_mat: Material = body_mesh.material_override
+	if base_mat != null:
+		body_mesh.material_override = null
+	for idx in range(surf_count):
+		var sname: String = body_mesh.mesh.surface_get_name(idx).to_lower()
+		if sname.find("liner") != -1 or sname.find("trim") != -1 or (sname == "" and idx >= 3):
+			body_mesh.set_surface_material(idx, dark_mat)
+		elif base_mat != null:
+			body_mesh.set_surface_material(idx, base_mat)
 
 func set_paint_color(col: Color) -> void:
 	if paint_material != null:
