@@ -55,6 +55,7 @@ func _ready() -> void:
 	ok = ok and b.inventory.health == 65.0 and b._body_meshes[0].material_overlay != null
 	b._grace = 0.0; b._prev_lv = Vector3.ZERO; b.linear_velocity = Vector3(0, 0, -20)
 	b._collision_damage(0.016)   # sets prev
+	b._crash_cd = 0.0
 	b.linear_velocity = Vector3(0, 0, -2)
 	b._collision_damage(0.016)   # 18 m/s drop in one tick
 	print("[dmg] crash (20 to 2 m/s): hp ", b.inventory.health)
