@@ -57,4 +57,4 @@ func _draw() -> void:
 		draw_colored_polygon(PoolVector2Array([p + dir * 18.0 * sc, p - dir * 8.0 * sc + side * 14.0 * sc, p - dir * 8.0 * sc - side * 14.0 * sc]), Color(1, 0.8, 0.75, pulse))
 	var txt: String = "INCOMING"
 	var w: float = _f.get_string_size(txt).x
-	draw_string(_f, Vector2(c.x - w * 0.5, rect_size.y * 0.2), txt, Color(1.0, 0.23, 0.18, pulse))
+	draw_string(_f, Vector2(c.x - w * 0.5, rect_size.y * 0.30), txt, Color(1.0, 0.23, 0.18, pulse))

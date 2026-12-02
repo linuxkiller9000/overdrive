@@ -63,7 +63,7 @@ func _draw() -> void:
 	# glow behind when burning
 	if burning:
 		draw_colored_polygon(S.skew_rect(Rect2(bar.position - Vector2(6, 6), bar.size + Vector2(12, 12)), sk), Color(col.r, col.g, col.b, 0.16 * (0.7 + pulse * 0.3)))
-	draw_colored_polygon(S.skew_rect(bar, sk), Color(0.02, 0.03, 0.05, 0.88))
+	draw_colored_polygon(S.skew_rect(bar, sk), Color(0.02, 0.03, 0.05, 0.30))
 	# fill: clipped parallelogram, drawn as slices so the skew stays straight
 	var fw: float = (bar.size.x - sk) * r
 	if fw > 1.0:

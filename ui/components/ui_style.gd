@@ -63,3 +63,17 @@ static func icon(ci: CanvasItem, kind: String, c: Vector2, r: float, col: Color)
 			ci.draw_line(c + Vector2(-r * 0.45, r * 0.6), c + Vector2(r * 0.45, r * 0.6), col, w)
 			ci.draw_line(c + Vector2(-r * 0.6, 0), c + Vector2(-r * 0.2, 0), col, w)
 			ci.draw_circle(c + Vector2(r * 0.55, 0), r * 0.13, col)
+
+# Floating HUD text: no backplate, a dark outline and soft shadow keep it readable over any scene.
+static func glow_font(size: int, italic: bool = true, outline: Color = Color(0, 0, 0, 0.75)) -> DynamicFont:
+	var f: DynamicFont = font(size, italic)
+	f.outline_size = max(2, int(size / 14))
+	f.outline_color = outline
+	return f
+
+static func float_label(l: Label, size: int, col: Color, italic: bool = true) -> void:
+	l.add_font_override("font", glow_font(size, italic))
+	l.add_color_override("font_color", col)
+	l.add_color_override("font_color_shadow", Color(col.r, col.g, col.b, 0.35))
+	l.add_constant_override("shadow_offset_x", 0)
+	l.add_constant_override("shadow_offset_y", 3)

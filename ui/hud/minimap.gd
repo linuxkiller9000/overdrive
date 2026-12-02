@@ -11,11 +11,12 @@ var _scale: float = 1.0
 var _off: Vector2 = Vector2.ZERO
 var _built_for: Curve3D = null
 var _can_draw: bool = false
-const PAD: float = 18.0
+const PAD: float = 36.0
+const R: float = 125.0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rect_min_size = Vector2(280, 280)
+	rect_min_size = Vector2(250, 250)
 	_can_draw = VisualServer.get_video_adapter_name() != ""
 
 func set_data(c: Curve3D, r: Array, p) -> void:
@@ -55,9 +56,15 @@ func _draw() -> void:
 		return
 	if curve != _built_for:
 		_build()
-	var r: Rect2 = Rect2(Vector2.ZERO, rect_min_size)
-	draw_rect(r, Color(0.02, 0.03, 0.05, 0.62))
-	draw_rect(r, Color(S.ORANGE.r, S.ORANGE.g, S.ORANGE.b, 0.7), false, 2.0)
+	var ctr: Vector2 = Vector2(R, R)
+	var tt: float = OS.get_ticks_msec() * 0.001
+	draw_circle(ctr, R, Color(0.02, 0.05, 0.08, 0.22))
+	for gi in range(3):
+		draw_arc(ctr, R + 3.0 + gi * 3.0, 0, TAU, 48, Color(S.CYAN.r, S.CYAN.g, S.CYAN.b, 0.10 - gi * 0.03), 4.0)
+	draw_arc(ctr, R, 0, TAU, 64, Color(S.CYAN.r, S.CYAN.g, S.CYAN.b, 0.95), 3.0)
+	# rotating sweep tick, keeps the map feeling live
+	var sa: float = tt * 1.4
+	draw_arc(ctr, R - 6.0, sa, sa + 0.55, 10, Color(S.CYAN.r, S.CYAN.g, S.CYAN.b, 0.55), 5.0)
 	if _pts.size() < 3:
 		return
 	var line: PoolVector2Array = PoolVector2Array()
@@ -82,5 +89,5 @@ func _draw() -> void:
 		var f: Vector3 = -player.global_transform.basis.z
 		var dir: Vector2 = Vector2(f.x, f.z).normalized()
 		var side: Vector2 = Vector2(-dir.y, dir.x)
-		draw_circle(pm, 12.0, Color(S.ORANGE.r, S.ORANGE.g, S.ORANGE.b, 0.25))
+		draw_circle(pm, 12.0 + 4.0 * sin(tt * 5.0), Color(S.ORANGE.r, S.ORANGE.g, S.ORANGE.b, 0.25))
 		draw_colored_polygon(PoolVector2Array([pm + dir * 11.0, pm - dir * 7.0 + side * 7.0, pm - dir * 3.0, pm - dir * 7.0 - side * 7.0]), S.ORANGE_HOT)

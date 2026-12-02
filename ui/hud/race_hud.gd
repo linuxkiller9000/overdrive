@@ -14,7 +14,82 @@ onready var stunt_popup: StuntPopup = $Root/Center/StuntPopup
 var _drift_chain: DriftChain = null
 var _drift_chain_label: Label = null
 
+const MirrorScript = preload("res://ui/hud/rear_mirror.gd")
+const S = preload("res://ui/components/ui_style.gd")
+var _mirror: Control = null
+var _timer: Label = null
+var _spd: Label = null
+var _spd_unit: Label = null
+var _sb_sel: StyleBoxFlat = null
+var _sb_idle: StyleBox = null
+var _fonts_ok: bool = false
+
+func _intro(c: Control, dx: float, dy: float, delay: float) -> void:
+	# fade in and slide in from an offset. Containers keep their layout, so only the fade applies to them.
+	c.modulate.a = 0.0
+	var t: SceneTreeTween = create_tween()
+	t.tween_interval(delay)
+	t.tween_property(c, "modulate:a", 1.0, 0.45)
+	if c.get_parent() == self and (dx != 0.0 or dy != 0.0):
+		var to: Vector2 = c.rect_position
+		t.parallel().tween_property(c, "rect_position", to, 0.55).from(to + Vector2(dx, dy)).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+func _style_floating() -> void:
+	_fonts_ok = VisualServer.get_video_adapter_name() != ""
+	if not _fonts_ok:
+		return
+	S.float_label(pos_label, 46, S.CYAN)
+	S.float_label(lap_label, 34, S.TEXT, false)
+	S.float_label(gear_label, 26, S.MUTED, false)
+	S.float_label(countdown_label, 150, S.ORANGE_HOT)
+	S.float_label(wrong_way_label, 64, S.RED)
+	S.float_label(stunt_popup, 48, S.CYAN)
+	time_label.visible = false
+	speed_label.visible = false
+	_timer = Label.new()
+	_timer.align = Label.ALIGN_CENTER
+	S.float_label(_timer, 58, S.TEXT)
+	_timer.set_anchors_and_margins_preset(Control.PRESET_CENTER_TOP)
+	_timer.margin_left = -200.0
+	_timer.margin_right = 200.0
+	_timer.margin_top = 176.0
+	_timer.margin_bottom = 236.0
+	add_child(_timer)
+	_spd = Label.new()
+	_spd.align = Label.ALIGN_CENTER
+	S.float_label(_spd, 84, S.TEXT)
+	_spd.set_anchors_and_margins_preset(Control.PRESET_TOP_RIGHT)
+	_spd.margin_left = -290.0
+	_spd.margin_right = -40.0
+	_spd.margin_top = 276.0
+	_spd.margin_bottom = 366.0
+	add_child(_spd)
+	_spd_unit = Label.new()
+	_spd_unit.text = "KM/H"
+	_spd_unit.align = Label.ALIGN_CENTER
+	S.float_label(_spd_unit, 26, S.ORANGE)
+	_spd_unit.set_anchors_and_margins_preset(Control.PRESET_TOP_RIGHT)
+	_spd_unit.margin_left = -290.0
+	_spd_unit.margin_right = -40.0
+	_spd_unit.margin_top = 362.0
+	_spd_unit.margin_bottom = 396.0
+	add_child(_spd_unit)
+	_mirror = MirrorScript.new()
+	_mirror.set_anchors_and_margins_preset(Control.PRESET_CENTER_TOP)
+	_mirror.margin_left = -280.0
+	_mirror.margin_right = 280.0
+	_mirror.margin_top = 14.0
+	_mirror.margin_bottom = 132.0
+	add_child(_mirror)
+	_intro(pos_label, 0, 0, 0.1)
+	_intro(lap_label, 0, 0, 0.2)
+	_intro(_mirror, 0, -160, 0.0)
+	_intro(_timer, 0, -60, 0.35)
+	_intro(_spd, 120, 0, 0.3)
+	_intro(_spd_unit, 120, 0, 0.4)
+
 func _ready() -> void:
+	_style_floating()
 	Events.connect("stunt", self, "_on_stunt")
 	Events.connect("takedown", self, "_on_takedown")
 	Events.connect("drift_chain_changed", self, "_on_drift_chain_changed")
@@ -74,9 +149,11 @@ func _build_powerup_bar() -> void:
 	_hull_pips.set_anchors_and_margins_preset(Control.PRESET_CENTER_TOP)
 	_hull_pips.margin_left = -150.0
 	_hull_pips.margin_right = 150.0
-	_hull_pips.margin_top = 20.0
-	_hull_pips.margin_bottom = 50.0
+	_hull_pips.margin_top = 136.0
+	_hull_pips.margin_bottom = 166.0
 	add_child(_hull_pips)
+	_intro(_hull_pips, 0, -80, 0.2)
+	_intro(box, 0, 80, 0.4)
 	for i in range(PowerUpInventory.MAX_SLOTS):
 		var pc: PanelContainer = PanelContainer.new()
 		pc.rect_min_size = Vector2(170, 54)
@@ -94,16 +171,22 @@ func _update_powerups(car: ArcadeVehicle) -> void:
 	if car.inventory == null:
 		return
 	_hull_pips.set_hull(car.inventory.health, car.inventory.max_health)
+	if _sb_sel == null:
+		_sb_sel = StyleBoxFlat.new()
+		_sb_sel.bg_color = Color(S.ORANGE.r, S.ORANGE.g, S.ORANGE.b, 0.10)
+		_sb_sel.border_color = S.ORANGE
+		_sb_sel.border_width_bottom = 4
+		_sb_idle = StyleBoxEmpty.new()
 	for i in range(_pu_panels.size()):
-		var sb: StyleBoxFlat = StyleBoxFlat.new()
-		sb.set_border_width_all(2)
-		sb.set_corner_radius_all(4)
 		var has: bool = i < car.inventory.slots.size()
 		var sel: bool = has and i == car.inventory.active_index
-		sb.bg_color = Color(0.10, 0.08, 0.04, 0.85) if sel else Color(0.05, 0.06, 0.09, 0.6)
-		sb.border_color = Color("#F2A33A") if sel else Color(0.3, 0.33, 0.4, 0.8)
-		_pu_panels[i].add_stylebox_override("panel", sb)
+		_pu_panels[i].add_stylebox_override("panel", _sb_sel if sel else _sb_idle)
 		var l: Label = _pu_labels[i]
+		if _fonts_ok and l.get_font("font") != null and not l.has_meta("styled"):
+			l.set_meta("styled", true)
+			l.add_font_override("font", S.glow_font(26, false))
+			l.add_color_override("font_color_shadow", Color(0, 0, 0, 0.6))
+			l.add_constant_override("shadow_offset_y", 2)
 		if has:
 			var id: String = str(car.inventory.slots[i])
 			l.text = str(PU_SHORT.get(id, id.to_upper()))
@@ -131,6 +214,10 @@ func update_hud(car: ArcadeVehicle, pos: int, total: int, laps: int, time_s: flo
 	speed_label.text = "%03d KM/H" % int(round(car.speed_kmh))
 	gear_label.text = "GEAR %d%s" % [car.simulated_gear, " | DRIFT" if car.drift.is_drifting else ""]
 	nitro_bar.visible = false
+	if _timer != null:
+		_timer.text = "%02d'%02d\"%02d" % [mins, int(secs), int(fmod(secs, 1.0) * 100.0)]
+		_spd.text = "%d" % int(round(car.speed_kmh))
+		_mirror.car = car
 	if _nitro_fx == null:
 		_nitro_fx = NitroBarScript.new()
 		nitro_bar.get_parent().add_child(_nitro_fx)
@@ -168,12 +255,13 @@ func _on_nitro_gain(car, amount: float, reason: String) -> void:
 func set_map_data(curve: Curve3D, racers: Array, player) -> void:
 	if _minimap == null:
 		_minimap = MiniMapScript.new()
-		_minimap.set_anchors_and_margins_preset(Control.PRESET_BOTTOM_LEFT)
-		_minimap.margin_left = 40.0
-		_minimap.margin_top = -320.0
-		_minimap.margin_right = 320.0
-		_minimap.margin_bottom = -40.0
+		_minimap.set_anchors_and_margins_preset(Control.PRESET_TOP_RIGHT)
+		_minimap.margin_left = -290.0
+		_minimap.margin_right = -40.0
+		_minimap.margin_top = 20.0
+		_minimap.margin_bottom = 270.0
 		add_child(_minimap)
+		_intro(_minimap, 140, 0, 0.15)
 		_threat = ThreatScript.new()
 		add_child(_threat)
 	_minimap.set_data(curve, racers, player)
