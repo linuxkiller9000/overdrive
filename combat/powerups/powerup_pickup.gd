@@ -16,10 +16,12 @@ func _ready() -> void:
 	var cm: CubeMesh = CubeMesh.new()
 	cm.size = Vector3(1.6, 1.6, 1.6)
 	var mat: SpatialMaterial = SpatialMaterial.new()
-	mat.albedo_color = Color("#00E5FF")
+	mat.albedo_color = Color("#F2A33A")
+	mat.metallic = 0.3
+	mat.roughness = 0.45
 	mat.emission_enabled = true
-	mat.emission = Color("#00E5FF")
-	mat.emission_energy = 1.6
+	mat.emission = Color("#F2A33A")
+	mat.emission_energy = 0.35
 	cm.material = mat
 	mi.mesh = cm
 	add_child(mi)
@@ -30,7 +32,7 @@ func _process(delta: float) -> void:
 		_respawn_timer -= delta
 		if _respawn_timer <= 0.0:
 			visible = true
-			monitoring = true
+			set_deferred("monitoring", true)
 
 func _on_body_entered(body: Node) -> void:
 	if not visible:
@@ -39,5 +41,5 @@ func _on_body_entered(body: Node) -> void:
 		var v: ArcadeVehicle = body as ArcadeVehicle
 		if v.pickup_powerup(powerup_id):
 			visible = false
-			monitoring = false
+			set_deferred("monitoring", false)
 			_respawn_timer = 6.0

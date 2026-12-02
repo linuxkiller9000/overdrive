@@ -17,6 +17,9 @@ const ACTIONS: Array = [
 	["camera_cycle", "CAMERA", 1],
 	["look_back", "LOOK BACK", 1],
 	["respawn", "RESPAWN", 1],
+	["fire", "FIRE POWER-UP", 0],
+	["fire_back", "FIRE BACKWARD", 0],
+	["cycle_powerup", "SWITCH POWER-UP", 0],
 	["pause", "PAUSE", 1],
 ]
 
@@ -44,14 +47,14 @@ func _ready() -> void:
 	Input.connect("joy_connection_changed", self, "_on_joy_changed")
 
 func _ensure_actions() -> void:
-	# respawn did not exist in project.godot: R on keyboard, Y on pad
+	# respawn did not exist in project.godot: R on keyboard, L3 on pad (Y is the power-up switch)
 	if not InputMap.has_action("respawn"):
 		InputMap.add_action("respawn")
 		var k: InputEventKey = InputEventKey.new()
 		k.scancode = KEY_R
 		InputMap.action_add_event("respawn", k)
 		var b: InputEventJoypadButton = InputEventJoypadButton.new()
-		b.button_index = 3
+		b.button_index = 8
 		InputMap.action_add_event("respawn", b)
 
 func _read_from_map(action: String) -> Dictionary:

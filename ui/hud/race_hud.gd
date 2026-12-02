@@ -40,6 +40,62 @@ func _ready() -> void:
 		else:
 			_drift_chain_label = br.get_node("DriftChainLabel") as Label
 
+var _pu_panels: Array = []
+var _pu_labels: Array = []
+const PU_SHORT: Dictionary = {
+	"homing_triple": "HOMING x3", "rapid_bolts": "RAPID BOLTS", "radial_shockwave": "SHOCKWAVE",
+	"leader_strike": "LEADER STRIKE", "mine": "MINE", "shield": "SHIELD", "repair": "REPAIR", "boost": "BOOST"
+}
+
+func _build_powerup_bar() -> void:
+	var root: Node = get_node_or_null("Root")
+	if root == null:
+		return
+	var box: HBoxContainer = HBoxContainer.new()
+	box.name = "PowerUpBar"
+	box.set_anchors_and_margins_preset(Control.PRESET_CENTER_BOTTOM)
+	box.margin_left = -270.0
+	box.margin_right = 270.0
+	box.margin_top = -90.0
+	box.margin_bottom = -24.0
+	box.alignment = BoxContainer.ALIGN_CENTER
+	box.add_constant_override("separation", 10)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(box)
+	for i in range(PowerUpInventory.MAX_SLOTS):
+		var pc: PanelContainer = PanelContainer.new()
+		pc.rect_min_size = Vector2(170, 54)
+		var l: Label = Label.new()
+		l.align = Label.ALIGN_CENTER
+		l.valign = Label.VALIGN_CENTER
+		pc.add_child(l)
+		box.add_child(pc)
+		_pu_panels.append(pc)
+		_pu_labels.append(l)
+
+func _update_powerups(car: ArcadeVehicle) -> void:
+	if _pu_panels.empty():
+		_build_powerup_bar()
+	if car.inventory == null:
+		return
+	for i in range(_pu_panels.size()):
+		var sb: StyleBoxFlat = StyleBoxFlat.new()
+		sb.set_border_width_all(2)
+		sb.set_corner_radius_all(4)
+		var has: bool = i < car.inventory.slots.size()
+		var sel: bool = has and i == car.inventory.active_index
+		sb.bg_color = Color(0.10, 0.08, 0.04, 0.85) if sel else Color(0.05, 0.06, 0.09, 0.6)
+		sb.border_color = Color("#F2A33A") if sel else Color(0.3, 0.33, 0.4, 0.8)
+		_pu_panels[i].add_stylebox_override("panel", sb)
+		var l: Label = _pu_labels[i]
+		if has:
+			var id: String = str(car.inventory.slots[i])
+			l.text = str(PU_SHORT.get(id, id.to_upper()))
+			l.add_color_override("font_color", Color("#FFD27A") if sel else Color(0.75, 0.78, 0.85))
+		else:
+			l.text = "EMPTY"
+			l.add_color_override("font_color", Color(0.4, 0.43, 0.5))
+
 func set_countdown(sec: int) -> void:
 	if sec > 0:
 		countdown_label.visible = true
@@ -61,6 +117,7 @@ func update_hud(car: ArcadeVehicle, pos: int, total: int, laps: int, time_s: flo
 	nitro_bar.max_value = car.nitro.capacity
 	nitro_bar.value = car.nitro.amount
 	wrong_way_label.visible = wrong_way
+	_update_powerups(car)
 	if _drift_chain != null:
 		_drift_chain.step(get_physics_process_delta_time(), car)
 

@@ -49,6 +49,7 @@ func _ready() -> void:
 	var td_cam: TakedownCam = TakedownCam.new()
 	add_child(td_cam)
 
+	_place_pickups()
 	_spawn_grid(ev.ai_count if ev != null else 7, ev.ai_skill if ev != null else 1)
 	Audio.play_music("res://audio/music/race_overdrive_rush.wav")
 	_start_countdown()
@@ -156,3 +157,35 @@ func _finish_race() -> void:
 		"rewards": rewards
 	}
 	SceneLoader.change_scene("res://ui/screens/Results.tscn")
+
+# Power-up pickups: groups of 3 across the road along the racing line, all 8 types cycled.
+func _place_pickups() -> void:
+	if track == null or not ("racing_path" in track) or track.racing_path == null:
+		return
+	var curve: Curve3D = track.racing_path.curve
+	var total: float = curve.get_baked_length()
+	if total < 400.0:
+		return
+	var ids: Array = PowerUpInventory.ALL_IDS
+	var spacing: float = 260.0
+	var off: float = 180.0
+	var n: int = 0
+	var xf: Transform = track.racing_path.global_transform
+	while off < total - 120.0:
+		var p0: Vector3 = curve.interpolate_baked(off, true)
+		var p1: Vector3 = curve.interpolate_baked(min(off + 6.0, total), true)
+		var fwd: Vector3 = (p1 - p0)
+		fwd.y = 0.0
+		if fwd.length() < 0.01:
+			off += spacing
+			continue
+		fwd = fwd.normalized()
+		var right: Vector3 = fwd.cross(Vector3.UP).normalized()
+		for k in range(-1, 2):
+			var pu: PowerUpPickup = PowerUpPickup.new()
+			pu.powerup_id = str(ids[(n * 3 + k + 1) % ids.size()])
+			add_child(pu)
+			pu.global_transform = Transform(Basis(), xf.xform(p0 + right * (float(k) * 3.4) + Vector3.UP * 1.1))
+		n += 1
+		off += spacing
+	print("[Pickups] placed ", n * 3, " in ", n, " groups over ", int(total), " m")

@@ -236,6 +236,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and event.pressed and event.scancode == KEY_F3 and _debug_label != null:
 		_debug_label.visible = not _debug_label.visible
+	if controls_enabled and event.is_action_pressed("fire"):
+		fire_active_powerup(true)
+	elif controls_enabled and event.is_action_pressed("fire_back"):
+		fire_active_powerup(false)
+	elif controls_enabled and event.is_action_pressed("cycle_powerup") and inventory != null:
+		inventory.cycle_slot()
 	if controls_enabled and event.is_action_pressed("nitro"):
 		var prev_state: int = nitro.state
 		var next_state: int = nitro.on_nitro_pressed()

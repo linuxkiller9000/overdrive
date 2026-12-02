@@ -23,7 +23,7 @@ func _ready() -> void:
 	m.size = Vector3(0.35, 0.35, 0.7)
 	var mat: SpatialMaterial = SpatialMaterial.new()
 	mat.flags_unshaded = true
-	mat.albedo_color = Color("#FF2E88") if powerup_id == "homing_triple" else Color("#00E5FF")
+	mat.albedo_color = Color("#FF6A2A") if powerup_id == "homing_triple" else Color("#FFD24A")
 	m.material = mat
 	p.mesh = m
 	add_child(p)
