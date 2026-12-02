@@ -66,6 +66,8 @@ func _build_circuit() -> void:
 			_add_collision_box(wpos, basis, Vector3(1.0, WALL_HEIGHT, seg_len + 0.5))
 			_push_box(wpos, basis, Vector3(1.0, WALL_HEIGHT, seg_len + 0.5), wall_col, false)
 
+		_add_track_furniture(i, mid, basis, neon_colors)
+
 		# Modular city skyline buildings (varied heights/colors to prevent repetition)
 		if i % 2 == 0:
 			for side in [-1.0, 1.0]:
@@ -90,6 +92,9 @@ func _build_circuit() -> void:
 				var sign_col: Color = neon_colors[(i * 3 + int(side > 0)) % neon_colors.size()]
 				var spos: Vector3 = b_pos + face_off + basis.z * -6.2 + Vector3(0, h * 0.22, 0)
 				_push_box(spos, basis, Vector3(0.16, h * 0.5, 1.5), sign_col, true)
+				# faint neon wash down the wall under the sign
+				var wash: Color = Color(sign_col.r * 0.07, sign_col.g * 0.07, sign_col.b * 0.07, 1.0)
+				_push_box(spos - Vector3(0, h * 0.26, 0), basis, Vector3(0.06, h * 0.34, 2.0), wash, true)
 
 		# Tunnel roof along segment 55%..68%
 		if i > int(count * 0.55) and i < int(count * 0.68):
@@ -202,6 +207,35 @@ func _push_box(pos: Vector3, basis: Basis, size: Vector3, color: Color, glow: bo
 					_lit_pos.append(v)
 					_lit_nrm.append(n)
 					_lit_col.append(color)
+
+
+func _add_track_furniture(i: int, mid: Vector3, basis: Basis, neon_colors: Array) -> void:
+	# Everything here is batched: no extra draw calls, no extra nodes.
+	var up: Vector3 = Vector3(0, 1, 0)
+	# centre lane dashes
+	if i % 2 == 0:
+		_push_box(mid + up * 0.02, basis, Vector3(0.30, 0.04, 2.6), Color("#CFC8B4"), true)
+	# start/finish checker band
+	if i == 0:
+		for c in range(18):
+			for r in range(2):
+				var x: float = -TRACK_WIDTH * 0.5 + 0.5 + c * 1.0
+				var col: Color = Color("#B9B4A6") if (c + r) % 2 == 0 else Color("#0B0C12")
+				_push_box(mid + basis.x * x + basis.z * (r * 0.55 - 0.28) + up * 0.03, basis,
+						Vector3(0.95, 0.04, 0.52), col, false)
+	# lamp posts, alternating sides, with a fake pool of light on the asphalt
+	if i % 3 == 0:
+		var side: float = 1.0 if int(i / 3) % 2 == 0 else -1.0
+		var base: Vector3 = mid + basis.x * side * (TRACK_WIDTH * 0.5 - 0.9) + up * 3.6
+		_push_box(base, basis, Vector3(0.20, 7.2, 0.20), Color("#0E1220"), false)
+		_push_box(base + up * 3.5 - basis.x * side * 0.8, basis, Vector3(2.2, 0.20, 0.55), Color("#FFE9B8"), true)
+	# gantry over the road every 240 m
+	if i % 12 == 4:
+		var half: float = TRACK_WIDTH * 0.5 + 0.9
+		for s in [-1.0, 1.0]:
+			_push_box(mid + basis.x * s * half + up * 4.2, basis, Vector3(0.5, 8.4, 0.5), Color("#141A2A"), false)
+		_push_box(mid + up * 8.2, basis, Vector3(half * 2.0, 0.9, 0.5), Color("#141A2A"), false)
+		_push_box(mid + up * 7.5, basis, Vector3(half * 1.8, 0.16, 0.62), neon_colors[i % neon_colors.size()], true)
 
 func _flush_batches() -> void:
 	_add_batch("CityLit", _lit_pos, _lit_nrm, _lit_col, false)

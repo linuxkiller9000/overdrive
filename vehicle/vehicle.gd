@@ -97,13 +97,13 @@ func _setup_lights() -> void:
 	head_mat.emission_enabled = true
 	head_mat.emission = Color("#9BE7FF")
 	head_mat.emission_energy = 2.4
-	for sx in [-0.62, 0.62]:
+	for sx in [-0.54, 0.54]:
 		var lamp: MeshInstance = MeshInstance.new()
 		var lmesh: CubeMesh = CubeMesh.new()
 		lmesh.size = Vector3(0.36, 0.13, 0.10)
 		lmesh.material = head_mat
 		lamp.mesh = lmesh
-		lamp.translation = Vector3(sx, 0.50, -2.27)
+		lamp.translation = Vector3(sx, 0.74, -2.26)
 		add_child(lamp)
 
 	_tail_mat = SpatialMaterial.new()
@@ -117,7 +117,7 @@ func _setup_lights() -> void:
 	bmesh.size = Vector3(1.30, 0.10, 0.08)
 	bmesh.material = _tail_mat
 	bar.mesh = bmesh
-	bar.translation = Vector3(0.0, 0.60, 2.30)
+	bar.translation = Vector3(0.0, 0.80, 2.31)
 	add_child(bar)
 
 func _setup_wheels() -> void:

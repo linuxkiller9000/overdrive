@@ -74,7 +74,7 @@ def body_sections(kind):
             ( 2.28, 0.76, 0.22, 0.58),
             ( 2.36, 0.58, 0.28, 0.50),
         ]
-    return [ring(z, w, yb, yt) for (z, w, yb, yt) in spec]
+    return [ring(z, w, yb + 0.20, yt + 0.20, corner=0.40) for (z, w, yb, yt) in spec]
 
 def cabin_sections(kind):
     if kind == "player":
@@ -95,7 +95,57 @@ def cabin_sections(kind):
             ( 1.00, 0.74, 0.60, 1.04),
             ( 1.40, 0.64, 0.60, 0.72),
         ]
-    return [ring(z, w, yb, yt, corner=0.42) for (z, w, yb, yt) in spec]
+    return [ring(z, w, yb + 0.20, yt + 0.20, corner=0.50) for (z, w, yb, yt) in spec]
+
+
+WHEEL_Z = (-1.42, 1.38)
+WHEEL_Y = 0.42
+ARCH_R = 0.34
+
+def arch(side, zc, half_w):
+    """A fender flare: a tube swept over the wheel opening, in body colour."""
+    x_in = half_w + 0.00
+    x_out = 0.99
+    segs = 12
+    a0, a1 = -0.10 * math.pi, 1.10 * math.pi
+    verts, faces = [], []
+    for i in range(segs + 1):
+        a = a0 + (a1 - a0) * i / segs
+        cy = math.sin(a)
+        cz = math.cos(a)
+        for r in (ARCH_R - 0.035, ARCH_R + 0.035):
+            y = WHEEL_Y + cy * r
+            z = zc + cz * r
+            verts.append((side * x_in, y, z))
+            verts.append((side * x_out, y, z))
+    for i in range(segs):
+        b = i * 4
+        c = (i + 1) * 4
+        # outer face, inner face, top rim, bottom rim
+        faces.append((b + 1, b + 3, c + 3, c + 1))
+        faces.append((b + 0, c + 0, c + 2, b + 2))
+        faces.append((b + 2, c + 2, c + 3, b + 3))
+        faces.append((b + 1, c + 1, c + 0, b + 0))
+    faces.append((0, 1, 3, 2))
+    last = segs * 4
+    faces.append((last + 2, last + 3, last + 1, last + 0))
+    return verts, faces
+
+def box(x0, x1, y0, y1, z0, z1):
+    v = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0),
+         (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]
+    f = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5),
+         (2, 3, 7, 6), (3, 0, 4, 7)]
+    return v, f
+
+def merge(parts):
+    verts, faces = [], []
+    for v, f in parts:
+        base = len(verts)
+        verts.extend(v)
+        for face in f:
+            faces.append(tuple(base + i for i in face))
+    return verts, faces
 
 def write_obj(path, groups):
     lines = ["# OVERDRIVE procedural car mesh (GPL-2.0)"]
@@ -116,16 +166,30 @@ def main():
     for kind in ("player", "rival"):
         bv, bf = loft(body_sections(kind))
         cv, cf = loft(cabin_sections(kind))
+        hw = 0.90 if kind == "player" else 0.98
+        parts = []
+        for zc in WHEEL_Z:
+            for side in (-1.0, 1.0):
+                parts.append(arch(side, zc, hw))
+        # side skirts between the arches, so the body does not float above the tyres
+        for side in (-1.0, 1.0):
+            x_in = side * (hw - 0.06)
+            x_out = side * (hw + 0.01)
+            parts.append(box(min(x_in, x_out), max(x_in, x_out), 0.22, 0.40, -1.02, 1.00))
+        # front splitter and rear diffuser: gives the nose and tail a defined edge
+        parts.append(box(-0.66, 0.66, 0.26, 0.38, -2.32, -2.14))
+        fv, ff = merge(parts)
         name = "vortex_rs" if kind == "player" else "vortex_rival"
         write_obj(os.path.join(out, "%s_lod0.obj" % name),
-                  [("%s_body" % name, (bv, bf)), ("%s_cabin" % name, (cv, cf))])
+                  [("%s_body" % name, (bv, bf)), ("%s_cabin" % name, (cv, cf)),
+                   ("%s_flares" % name, (fv, ff))])
         # LOD1: fewer profile steps
         bv1, bf1 = loft([ring(z, w, yb, yt, steps=8) for (z, w, yb, yt) in
                          [(s[0], s[1], s[2], s[3]) for s in
                           [(p[2], p[0], p[1], p[1]) for p in []]] ]) if False else (bv, bf)
         write_obj(os.path.join(out, "%s_lod1.obj" % name), [("%s_body" % name, (bv1, bf1))])
         write_obj(os.path.join(out, "%s_lod2.obj" % name), [("%s_body" % name, (bv1, bf1))])
-        print("wrote %s_lod{0,1,2}.obj  body verts=%d cabin verts=%d" % (name, len(bv), len(cv)))
+        print("wrote %s_lod{0,1,2}.obj  body=%d cabin=%d flares=%d" % (name, len(bv), len(cv), len(fv)))
 
 if __name__ == "__main__":
     main()

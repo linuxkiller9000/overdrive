@@ -27,7 +27,7 @@ lod0_path = NodePath("BodyLOD0")
 mesh = ExtResource( 4 )
 
 [node name="WheelFL" type="RayCast" parent="."]
-transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, -0.92, 0.42, -1.42 )
+transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, -0.88, 0.42, -1.42 )
 enabled = true
 cast_to = Vector3( 0, -0.88, 0 )
 script = ExtResource( 2 )
@@ -35,10 +35,11 @@ is_front = true
 mesh_path = NodePath("Mesh")
 
 [node name="Mesh" type="MeshInstance" parent="WheelFL"]
+transform = Transform( 0.86, 0, 0, 0, 0.86, 0, 0, 0, 0.86, 0, 0, 0 )
 mesh = ExtResource( 5 )
 
 [node name="WheelFR" type="RayCast" parent="."]
-transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, 0.92, 0.42, -1.42 )
+transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, 0.88, 0.42, -1.42 )
 enabled = true
 cast_to = Vector3( 0, -0.88, 0 )
 script = ExtResource( 2 )
@@ -46,24 +47,27 @@ is_front = true
 mesh_path = NodePath("Mesh")
 
 [node name="Mesh" type="MeshInstance" parent="WheelFR"]
+transform = Transform( 0.86, 0, 0, 0, 0.86, 0, 0, 0, 0.86, 0, 0, 0 )
 mesh = ExtResource( 5 )
 
 [node name="WheelRL" type="RayCast" parent="."]
-transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, -0.94, 0.42, 1.38 )
+transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, -0.90, 0.42, 1.38 )
 enabled = true
 cast_to = Vector3( 0, -0.88, 0 )
 script = ExtResource( 2 )
 mesh_path = NodePath("Mesh")
 
 [node name="Mesh" type="MeshInstance" parent="WheelRL"]
+transform = Transform( 0.86, 0, 0, 0, 0.86, 0, 0, 0, 0.86, 0, 0, 0 )
 mesh = ExtResource( 5 )
 
 [node name="WheelRR" type="RayCast" parent="."]
-transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, 0.94, 0.42, 1.38 )
+transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, 0.90, 0.42, 1.38 )
 enabled = true
 cast_to = Vector3( 0, -0.88, 0 )
 script = ExtResource( 2 )
 mesh_path = NodePath("Mesh")
 
 [node name="Mesh" type="MeshInstance" parent="WheelRR"]
+transform = Transform( 0.86, 0, 0, 0, 0.86, 0, 0, 0, 0.86, 0, 0, 0 )
 mesh = ExtResource( 5 )
