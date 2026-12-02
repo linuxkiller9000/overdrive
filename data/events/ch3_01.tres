@@ -1,0 +1,21 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/EventData.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+id = "ch3_01"
+title = "COASTAL SWEEP"
+mode = "Classic"
+laps = 3
+ai_count = 7
+ai_skill = 1
+recommended_rank = 2690
+track_resource_path = "res://data/tracks/coastal_sunset_a.tres"
+chapter = 3
+star_rules = PoolStringArray( "finish:1", "finish:2", "time:180" )
+reward_credits = 2370
+reward_xp = 900
+blueprint_car = ""
+car_class = ""
+desc = "Long sweepers with no runoff."

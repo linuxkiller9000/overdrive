@@ -1,0 +1,21 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/EventData.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+id = "ch3_02"
+title = "CANYON RUN"
+mode = "Time Attack"
+laps = 2
+ai_count = 4
+ai_skill = 1
+recommended_rank = 2780
+track_resource_path = "res://data/tracks/desert_canyon_b.tres"
+chapter = 3
+star_rules = PoolStringArray( "time:140", "time:155", "finish:1" )
+reward_credits = 2490
+reward_xp = 960
+blueprint_car = ""
+car_class = ""
+desc = "Rock walls, one racing line."

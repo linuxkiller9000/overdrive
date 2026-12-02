@@ -1,0 +1,21 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/EventData.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+id = "ch3_06"
+title = "RIVAL: VEGA"
+mode = "Duel"
+laps = 3
+ai_count = 1
+ai_skill = 2
+recommended_rank = 3140
+track_resource_path = "res://data/tracks/coastal_sunset_b.tres"
+chapter = 3
+star_rules = PoolStringArray( "finish:1", "time:175", "takedowns:1" )
+reward_credits = 2970
+reward_xp = 1200
+blueprint_car = ""
+car_class = ""
+desc = "Vega races the clock, not you."

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/EventData.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+id = "ch2_02"
+title = "NEON RAIN"
+mode = "Combat"
+laps = 3
+ai_count = 7
+ai_skill = 1
+recommended_rank = 2080
+track_resource_path = "res://data/tracks/rainy_downtown_b.tres"
+chapter = 2
+star_rules = PoolStringArray( "finish:1", "stunts:3", "finish:3" )
+reward_credits = 2040
+reward_xp = 780
+blueprint_car = ""
+car_class = ""
+desc = "The city never dries out."

@@ -66,18 +66,11 @@ func get_effective_rank(car: CarData) -> int:
 		total_stages += get_upgrade_stage(car.id, k)
 	return car.rank + total_stages * RANK_PER_STAGE
 
-func get_total_career_stars() -> int:
-	var stars_map: Dictionary = Save.data.get("career_stars", {})
-	var total: int = 0
-	for k in stars_map.keys():
-		total += int(stars_map[k])
-	return total
-
 func get_car_customization(car_id: String) -> Dictionary:
 	var cust: Dictionary = Save.data.get("customization", {})
 	var c: Dictionary = cust.get(car_id, {})
 	return {
-		"paint_hex": str(c.get("paint_hex", Save.data.get("car_paint", "#00E5FF"))),
+		"paint_hex": str(c.get("paint_hex", Save.data.get("car_paint", "#D4AF37"))),
 		"paint_type": int(c.get("paint_type", 0)),
 		"rim_style": int(c.get("rim_style", 0)),
 		"decal_style": int(c.get("decal_style", 0)),
@@ -89,7 +82,7 @@ func save_car_customization(car_id: String, cfg: Dictionary) -> void:
 	var cust: Dictionary = Save.data.get("customization", {})
 	cust[car_id] = cfg
 	Save.data["customization"] = cust
-	Save.data["car_paint"] = str(cfg.get("paint_hex", "#00E5FF"))
+	Save.data["car_paint"] = str(cfg.get("paint_hex", "#D4AF37"))
 	Save.save_game()
 
 func award_race_rewards(position: int, stunts_count: int, takedowns_count: int, event_id: String = "") -> Dictionary:
@@ -114,3 +107,80 @@ func award_race_rewards(position: int, stunts_count: int, takedowns_count: int, 
 		"stars": stars,
 		"new_level": Save.data["level"]
 	}
+
+
+# ---- career stars -----------------------------------------------------------
+
+func get_event_stars(event_id: String) -> int:
+	var cs: Dictionary = Save.data.get("career_stars", {})
+	return int(cs.get(event_id, 0))
+
+func set_event_stars(event_id: String, stars: int) -> bool:
+	var cs: Dictionary = Save.data.get("career_stars", {})
+	if int(cs.get(event_id, 0)) >= stars:
+		return false
+	cs[event_id] = stars
+	Save.data["career_stars"] = cs
+	Save.save_game()
+	return true
+
+func get_total_career_stars() -> int:
+	var stars_map: Dictionary = Save.data.get("career_stars", {})
+	var total: int = 0
+	for k in stars_map.keys():
+		total += int(stars_map[k])
+	return total
+
+func chapter_stars(chapter: int, events: Array) -> int:
+	var total: int = 0
+	for ev in events:
+		if ev != null and ev.chapter == chapter:
+			total += get_event_stars(ev.id)
+	return total
+
+# Chapter N opens once the player holds the stars the board asks for.
+func chapter_unlocked(chapter: int, events: Array, stars_needed: int) -> bool:
+	if chapter <= 1:
+		return true
+	var earned: int = 0
+	for ev in events:
+		if ev != null and ev.chapter < chapter:
+			earned += get_event_stars(ev.id)
+	return earned >= stars_needed
+
+# One rule per star, in order. Returns 0..3.
+func evaluate_stars(ev, result: Dictionary) -> int:
+	if ev == null:
+		return 0
+	var pos: int = int(result.get("position", 99))
+	var stunts: int = int(result.get("stunts", 0))
+	var takedowns: int = int(result.get("takedowns", 0))
+	var race_time: float = float(result.get("race_time", 99999.0))
+	var stars: int = 0
+	for rule in ev.star_rules:
+		var parts: PoolStringArray = str(rule).split(":")
+		if parts.size() != 2:
+			continue
+		var kind: String = parts[0]
+		var need: float = float(parts[1])
+		var ok: bool = false
+		match kind:
+			"finish":
+				ok = float(pos) <= need
+			"stunts":
+				ok = float(stunts) >= need
+			"takedowns":
+				ok = float(takedowns) >= need
+			"time":
+				ok = race_time <= need
+		if ok:
+			stars += 1
+	return int(min(3, stars))
+
+# Stars for the race just run, saved against its event.
+func score_event(ev, result: Dictionary) -> int:
+	if ev == null or ev.chapter <= 0:
+		return 0
+	var stars: int = evaluate_stars(ev, result)
+	set_event_stars(ev.id, stars)
+	return stars

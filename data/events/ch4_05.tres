@@ -1,0 +1,21 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/EventData.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+id = "ch4_05"
+title = "CIRCUIT BREAKER"
+mode = "Classic"
+laps = 3
+ai_count = 7
+ai_skill = 2
+recommended_rank = 3750
+track_resource_path = "res://data/tracks/rainy_downtown_a.tres"
+chapter = 4
+star_rules = PoolStringArray( "finish:1", "finish:2", "time:175" )
+reward_credits = 3300
+reward_xp = 1320
+blueprint_car = ""
+car_class = ""
+desc = "Break the circuit, not yourself."

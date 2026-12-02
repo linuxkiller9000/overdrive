@@ -1,0 +1,21 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/EventData.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+id = "ch1_02"
+title = "MIRROR RUN"
+mode = "Combat"
+laps = 3
+ai_count = 6
+ai_skill = 0
+recommended_rank = 1380
+track_resource_path = "res://data/tracks/neon_district_b.tres"
+chapter = 1
+star_rules = PoolStringArray( "finish:1", "stunts:2", "finish:3" )
+reward_credits = 1590
+reward_xp = 600
+blueprint_car = ""
+car_class = ""
+desc = "Traffic both ways. Keep your nose clean."

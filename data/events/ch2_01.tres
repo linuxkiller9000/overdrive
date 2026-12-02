@@ -1,0 +1,21 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/EventData.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+id = "ch2_01"
+title = "DOCKYARD DASH"
+mode = "Classic"
+laps = 3
+ai_count = 7
+ai_skill = 1
+recommended_rank = 1990
+track_resource_path = "res://data/tracks/industrial_docks_a.tres"
+chapter = 2
+star_rules = PoolStringArray( "finish:1", "finish:2", "time:170" )
+reward_credits = 1920
+reward_xp = 720
+blueprint_car = ""
+car_class = ""
+desc = "Container lines and blind corners."

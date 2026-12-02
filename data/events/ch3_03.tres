@@ -1,0 +1,21 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/EventData.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+id = "ch3_03"
+title = "DUST UP"
+mode = "Combat"
+laps = 3
+ai_count = 8
+ai_skill = 2
+recommended_rank = 2870
+track_resource_path = "res://data/tracks/desert_canyon_c.tres"
+chapter = 3
+star_rules = PoolStringArray( "finish:1", "takedowns:2", "finish:3" )
+reward_credits = 2610
+reward_xp = 1020
+blueprint_car = ""
+car_class = ""
+desc = "Visibility is a luxury."

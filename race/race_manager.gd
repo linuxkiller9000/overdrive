@@ -86,16 +86,20 @@ func _spawn_grid(ai_count: int, ai_skill: int) -> void:
 		v.racer_name = "YOU" if i == 0 else ai_names[(i - 1) % ai_names.size()]
 		v.controls_enabled = false
 		var roster: Array = _roster()
-		var cpath: String = Game.selected_car_path
+		# car and colour come from the slot table; unset slots fall back to the roster
+		var cpath: String = Game.slot_car(i)
 		for a in OS.get_cmdline_args():
 			if a.begins_with("--car=") and i == 0:
 				cpath = a.substr(6)
-		if i > 0 and roster.size() > 0:
-			cpath = roster[(i * 5 + 1) % roster.size()]
+		if (cpath == "" or not ResourceLoader.exists(cpath)) and roster.size() > 0:
+			cpath = roster[(i * 5 + 1) % roster.size()] if i > 0 else Game.selected_car_path
 		var cd: Resource = load(cpath)
 		if cd != null:
 			v.car_data = cd
 		add_child(v)
+		var slot_hex: String = Game.slot_paint(i)
+		if slot_hex != "":
+			v.set_paint_color(Color(slot_hex))
 		v.road_curve = track.racing_path.curve
 		if i < track.grid_transforms.size():
 			v.global_transform = track.grid_transforms[i]
@@ -150,15 +154,29 @@ func _finish_race() -> void:
 	phase = Phase.FINISHED
 	var ordered: Array = PositionTracker.sort_racers(racers)
 	var pos: int = ordered.find(player_car) + 1
-	var rewards: Dictionary = Progression.award_race_rewards(pos, player_car.stunts_count, player_car.takedowns_count)
-	Game.last_race_results = {
+	var ev: EventData = null
+	if Game.selected_event_path != "" and ResourceLoader.exists(Game.selected_event_path):
+		ev = load(Game.selected_event_path) as EventData
+	var result: Dictionary = {
 		"position": pos,
 		"total_racers": racers.size(),
 		"race_time": race_time,
 		"stunts": player_car.stunts_count,
 		"takedowns": player_car.takedowns_count,
-		"rewards": rewards
+		"event_id": ev.id if ev != null else ""
 	}
+	var career: bool = ev != null and int(ev.chapter) > 0
+	var event_stars: int = 0
+	if career:
+		event_stars = Progression.score_event(ev, result)
+	var rewards: Dictionary = Progression.award_race_rewards(pos, player_car.stunts_count, player_car.takedowns_count)
+	if career:
+		rewards["stars"] = event_stars
+		rewards["career"] = true
+		rewards["event_title"] = str(ev.title)
+		rewards["total_stars"] = Progression.get_total_career_stars()
+	result["rewards"] = rewards
+	Game.last_race_results = result
 	SceneLoader.change_scene("res://ui/screens/Results.tscn")
 
 # Power-up pickups: groups of 3 across the road along the racing line, all 8 types cycled.

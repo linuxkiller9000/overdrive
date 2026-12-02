@@ -1,0 +1,21 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/EventData.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+id = "ch2_03"
+title = "HEAVY TRAFFIC"
+mode = "Elimination"
+laps = 3
+ai_count = 8
+ai_skill = 1
+recommended_rank = 2170
+track_resource_path = "res://data/tracks/industrial_docks_c.tres"
+chapter = 2
+star_rules = PoolStringArray( "finish:1", "takedowns:2", "finish:2" )
+reward_credits = 2160
+reward_xp = 840
+blueprint_car = ""
+car_class = ""
+desc = "Eight cars, one line."

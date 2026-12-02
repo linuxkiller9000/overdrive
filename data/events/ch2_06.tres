@@ -1,0 +1,21 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/EventData.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+id = "ch2_06"
+title = "RIVAL: ASH"
+mode = "Duel"
+laps = 3
+ai_count = 1
+ai_skill = 2
+recommended_rank = 2440
+track_resource_path = "res://data/tracks/industrial_docks_b.tres"
+chapter = 2
+star_rules = PoolStringArray( "finish:1", "time:160", "stunts:2" )
+reward_credits = 2520
+reward_xp = 1020
+blueprint_car = ""
+car_class = ""
+desc = "Ash does not lift."

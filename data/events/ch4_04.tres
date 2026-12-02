@@ -1,0 +1,21 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/EventData.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+id = "ch4_04"
+title = "LAST LAP"
+mode = "Elimination"
+laps = 3
+ai_count = 8
+ai_skill = 2
+recommended_rank = 3660
+track_resource_path = "res://data/tracks/snowy_pass_d.tres"
+chapter = 4
+star_rules = PoolStringArray( "finish:1", "takedowns:2", "finish:2" )
+reward_credits = 3180
+reward_xp = 1260
+blueprint_car = ""
+car_class = ""
+desc = "Snow, night, and a shrinking field."

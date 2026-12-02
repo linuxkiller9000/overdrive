@@ -1,0 +1,21 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/EventData.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+id = "ch3_04"
+title = "LONG WAY DOWN"
+mode = "Classic"
+laps = 3
+ai_count = 7
+ai_skill = 2
+recommended_rank = 2960
+track_resource_path = "res://data/tracks/coastal_sunset_d.tres"
+chapter = 3
+star_rules = PoolStringArray( "finish:1", "finish:2", "finish:3" )
+reward_credits = 2730
+reward_xp = 1080
+blueprint_car = ""
+car_class = ""
+desc = "Downhill and committed."

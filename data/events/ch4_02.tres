@@ -1,0 +1,21 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/EventData.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+id = "ch4_02"
+title = "REDLINE"
+mode = "Time Attack"
+laps = 2
+ai_count = 4
+ai_skill = 2
+recommended_rank = 3480
+track_resource_path = "res://data/tracks/coastal_sunset_b.tres"
+chapter = 4
+star_rules = PoolStringArray( "time:150", "time:165", "finish:1" )
+reward_credits = 2940
+reward_xp = 1140
+blueprint_car = ""
+car_class = ""
+desc = "Hold the throttle past sense."

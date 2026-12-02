@@ -1,0 +1,21 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/EventData.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+id = "ch2_04"
+title = "COLD START"
+mode = "Time Attack"
+laps = 2
+ai_count = 4
+ai_skill = 1
+recommended_rank = 2260
+track_resource_path = "res://data/tracks/snowy_pass_d.tres"
+chapter = 2
+star_rules = PoolStringArray( "time:150", "time:165", "finish:1" )
+reward_credits = 2280
+reward_xp = 900
+blueprint_car = ""
+car_class = ""
+desc = "Low grip, lower patience."

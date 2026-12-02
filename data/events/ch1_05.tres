@@ -1,0 +1,21 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/EventData.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+id = "ch1_05"
+title = "NIGHT SHIFT"
+mode = "Time Attack"
+laps = 2
+ai_count = 3
+ai_skill = 0
+recommended_rank = 1650
+track_resource_path = "res://data/tracks/neon_district_a.tres"
+chapter = 1
+star_rules = PoolStringArray( "time:120", "time:135", "finish:1" )
+reward_credits = 1950
+reward_xp = 780
+blueprint_car = ""
+car_class = ""
+desc = "One clean lap after another."

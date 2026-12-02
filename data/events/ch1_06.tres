@@ -1,0 +1,21 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/EventData.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+id = "ch1_06"
+title = "GATE CRASHER"
+mode = "Elimination"
+laps = 3
+ai_count = 7
+ai_skill = 1
+recommended_rank = 1740
+track_resource_path = "res://data/tracks/rainy_downtown_b.tres"
+chapter = 1
+star_rules = PoolStringArray( "finish:1", "takedowns:1", "finish:2" )
+reward_credits = 2070
+reward_xp = 840
+blueprint_car = ""
+car_class = ""
+desc = "Last one running takes it."

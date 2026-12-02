@@ -1,0 +1,21 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/EventData.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+id = "ch1_03"
+title = "RUSH HOUR"
+mode = "Classic"
+laps = 2
+ai_count = 5
+ai_skill = 0
+recommended_rank = 1470
+track_resource_path = "res://data/tracks/rainy_downtown_c.tres"
+chapter = 1
+star_rules = PoolStringArray( "finish:1", "finish:2", "time:150" )
+reward_credits = 1710
+reward_xp = 660
+blueprint_car = ""
+car_class = ""
+desc = "Wet streets, cold tyres."

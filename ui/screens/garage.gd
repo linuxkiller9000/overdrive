@@ -271,19 +271,19 @@ func _build_ui() -> void:
 	var paint := Act.new()
 	add_child(paint)
 	paint.setup("PAINT", "ghost")
-	paint.rect_position = Vector2(1120, 900)
+	paint.rect_position = Vector2(1000, 900)
 	paint.connect("pressed", self, "_paint")
 
 	var act := Act.new()
 	add_child(act)
 	act.setup("SELECT", "primary")
-	act.rect_position = Vector2(1400, 900)
+	act.rect_position = Vector2(1300, 900)
 	act.connect("pressed", self, "_select")
 
 	var back := Act.new()
 	add_child(back)
 	back.setup("BACK", "ghost")
-	back.rect_position = Vector2(1700, 900)
+	back.rect_position = Vector2(1600, 900)
 	back.connect("pressed", self, "_back")
 
 func _draw_dots() -> void:
@@ -357,9 +357,11 @@ func _paint() -> void:
 	if car == null:
 		return
 	Audio.play_ui_click()
-	var palette: Array = [Color("#00E5FF"), Color("#FF2E88"), Color("#FFB800"), Color("#3DDC84"), Color("#A259FF"), Color("#E8ECF4")]
+	var palette: Array = [Color("#D4AF37"), Color("#14161A"), Color("#F2F2F2"), Color("#C81E1E"), Color("#F2A33A"), Color("#1E5AC8")]
 	var cur: Dictionary = Progression.get_car_customization(car.id)
-	var hex: String = str(cur.get("paint_hex", "#00E5FF"))
+	var hex: String = Game.slot_paint(Game.edit_slot)
+	if hex == "":
+		hex = str(cur.get("paint_hex", "#D4AF37"))
 	var at: int = 0
 	for i in range(palette.size()):
 		if palette[i].to_html(false) == hex.replace("#", "").to_lower():
@@ -367,6 +369,7 @@ func _paint() -> void:
 	var nextc: Color = palette[(at + 1) % palette.size()]
 	cur["paint_hex"] = "#" + nextc.to_html(false)
 	Progression.save_car_customization(car.id, cur)
+	Game.set_slot_paint(Game.edit_slot, "#" + nextc.to_html(false))
 	if _model != null and is_instance_valid(_model):
 		var mi := _find_mesh(_model)
 		if mi != null:
@@ -393,7 +396,7 @@ func _select() -> void:
 		Audio.play_ui_back()
 		return
 	Audio.play_ui_click()
-	Game.selected_car_path = car.resource_path
+	Game.set_slot_car(Game.edit_slot, car.resource_path)
 	_state_l.text = "SELECTED"
 	_state_l.add_color_override("font_color", S.CYAN)
 
