@@ -96,6 +96,7 @@ func _spawn_grid(ai_count: int, ai_skill: int) -> void:
 		if cd != null:
 			v.car_data = cd
 		add_child(v)
+		v.road_curve = track.racing_path.curve
 		if i < track.grid_transforms.size():
 			v.global_transform = track.grid_transforms[i]
 		racers.append(v)

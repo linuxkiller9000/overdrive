@@ -22,6 +22,10 @@ var stunts_count: int = 0
 var takedowns_count: int = 0
 var _wreck_timer: float = 0.0
 var _last_safe_transform: Transform = Transform.IDENTITY
+var road_curve: Curve3D = null   # set by the race manager; used to find a clear respawn point
+var _crash_cd: float = 0.0
+var _safe_check_t: float = 0.0
+const ROAD_HALF_WIDTH: float = 8.0
 
 var wheels: Array = []
 var nitro: NitroSystem
@@ -54,6 +58,7 @@ func _ready() -> void:
 		car_data = load("res://data/cars/vortex_rs.tres")
 	mass = car_data.mass_kg
 	contact_monitor = true
+	can_sleep = false   # a respawned car that falls asleep above the road never gets suspension forces again (the lap-249 wedge)
 	contacts_reported = 4
 	connect("body_entered", self, "_on_body_entered")
 
@@ -201,8 +206,11 @@ func _collision_damage(delta: float) -> void:
 		var dv: Vector3 = lv - _prev_lv
 		dv.y = 0.0
 		var d: float = dv.length()
-		if d > 3.0:
+		_crash_cd = max(0.0, _crash_cd - delta)
+		# one impact = one hit: a scrape along a wall at speed must not chain-kill tick after tick
+		if d > 3.0 and _crash_cd <= 0.0:
 			hurt(min((d - 3.0) * 2.0, 25.0))
+			_crash_cd = 0.4
 	_prev_lv = lv
 
 func _apply_fit() -> void:
@@ -381,8 +389,11 @@ func _physics_process(delta: float) -> void:
 		w.update_wheel_visual(car_data.suspension_rest_length, steer_rad, -fwd_speed * delta / 0.36)
 
 	var is_grounded: bool = grounded_count >= 2
-	if is_grounded and global_transform.basis.y.y > 0.7:
-		_last_safe_transform = global_transform
+	_safe_check_t -= delta
+	if is_grounded and global_transform.basis.y.y > 0.7 and _safe_check_t <= 0.0:
+		_safe_check_t = 0.25
+		if _on_road(global_transform.origin):
+			_last_safe_transform = global_transform
 
 	# Drift & Nitro
 	var slip_signed: float = atan2(linear_velocity.dot(right), max(fwd_speed, 1.0))
@@ -478,6 +489,8 @@ func _on_body_entered(body: Node) -> void:
 			if is_player:
 				Input.start_joy_vibration(0, 0.6, 0.8, 0.28)
 	elif body is StaticBody:
+		if OS.get_environment("DBGWALL") != "":
+			print("[wall] ", body.name, " ", body.get_path(), " kmh=", speed_kmh, " pos=", global_transform.origin)
 		# Shallow wall glance: preserve >= 85% speed with sparks
 		var n: Vector3 = (global_transform.origin - body.global_transform.origin).normalized()
 		n.y = 0.0
@@ -542,10 +555,58 @@ func _after_destroyed() -> void:
 	var yaw: float = atan2(-f.x, -f.z) if f.length() > 0.01 else 0.0
 	_destroyed = false
 	_set_smoke(false)
-	respawn_at(Transform(Basis().rotated(Vector3.UP, yaw), _wreck_xf.origin))
+	var spot: Transform = Transform(Basis().rotated(Vector3.UP, yaw), _wreck_xf.origin)
+	if not _spot_clear(spot):
+		spot = road_pose_near(_wreck_xf.origin, spot)
+	respawn_at(spot)
 	inventory.health = inventory.max_health * 0.4
 	inventory.shield_timer = 2.0
 	update_damage_visual()
+
+# A spot is clear when there is road below it and no static obstacle within 7 m straight ahead.
+func _on_road(pos: Vector3) -> bool:
+	if road_curve == null or road_curve.get_baked_length() < 10.0:
+		return true
+	var off: float = road_curve.get_closest_offset(pos)
+	var c: Vector3 = road_curve.interpolate_baked(off, true)
+	return Vector2(pos.x - c.x, pos.z - c.z).length() <= ROAD_HALF_WIDTH
+
+func _spot_clear(xf: Transform) -> bool:
+	if not is_inside_tree():
+		return true
+	if not _on_road(xf.origin):
+		return false
+	var space: PhysicsDirectSpaceState = get_world().direct_space_state
+	var down = space.intersect_ray(xf.origin + Vector3(0, 1.5, 0), xf.origin + Vector3(0, -4.0, 0), [self])
+	if down.empty() or down["normal"].y < 0.7:
+		return false
+	var ahead: Vector3 = -xf.basis.z
+	var hit = space.intersect_ray(xf.origin + Vector3(0, 0.8, 0), xf.origin + Vector3(0, 0.8, 0) + ahead * 7.0, [self])
+	if not hit.empty() and hit["collider"] is StaticBody:
+		return false
+	return true
+
+# Nearest centreline point to pos, facing along the road. Falls back to the given pose without a curve.
+func road_pose_near(pos: Vector3, fallback: Transform) -> Transform:
+	if road_curve == null or road_curve.get_baked_length() < 10.0:
+		return fallback
+	var rlen: float = road_curve.get_baked_length()
+	var off: float = road_curve.get_closest_offset(pos)
+	var p0: Vector3 = road_curve.interpolate_baked(off, true)
+	var p1: Vector3 = road_curve.interpolate_baked(fmod(off + 6.0, rlen), true)
+	var d: Vector3 = p1 - p0
+	d.y = 0.0
+	if d.length() < 0.01:
+		return fallback
+	var yaw: float = atan2(-d.x, -d.z)
+	return Transform(Basis().rotated(Vector3.UP, yaw), p0)
+
+# Used by the playtest bot and the respawn button when the car is stuck: the clear spot nearest to the last safe pose.
+func safe_respawn() -> void:
+	var spot: Transform = _last_safe_transform
+	if not _spot_clear(spot):
+		spot = road_pose_near(spot.origin, spot)
+	respawn_at(spot)
 
 func respawn_at(t: Transform) -> void:
 	is_wrecked = false
@@ -556,6 +617,7 @@ func respawn_at(t: Transform) -> void:
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	global_transform = Transform(t.basis.orthonormalized(), t.origin + Vector3(0.0, 0.6, 0.0))
+	sleeping = false
 
 
 func pickup_powerup(powerup_id: String) -> bool:

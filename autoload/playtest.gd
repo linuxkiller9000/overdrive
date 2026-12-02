@@ -87,7 +87,18 @@ func _physics_process(delta: float) -> void:
 			_stuck_t = 0.0
 			_respawns += 1
 			print("[Drive] STUCK respawn #%d at off=%.0f" % [_respawns, off])
-			car.respawn_at(car._last_safe_transform)
+			print("[Drive]   ctl=", car.controls_enabled, " thr=", car.throttle_input, " brk=", car.brake_input)
+			print("[Drive]   lv=", car.linear_velocity, " sleeping=", car.sleeping, " elim=", car.eliminated)
+			var gs: String = ""
+			for w in car.wheels:
+				gs += str(w.is_grounded) + " "
+			print("[Drive]   grounded=", gs, " y=", car.global_transform.origin.y, " nitro=", car.nitro.state)
+			for c in car.get_parent().get_children():
+				if c != car and ("race_progress" in c):
+					var dd: float = c.global_transform.origin.distance_to(car.global_transform.origin)
+					if dd < 25.0:
+						print("[Drive]   near car ", c.racer_name, " d=", dd, " kmh=", c.speed_kmh, " wrecked=", c.is_wrecked, " hull=", c.inventory.health)
+			car.safe_respawn()
 	else:
 		_stuck_t = 0.0
 	_drive_log_t += delta
