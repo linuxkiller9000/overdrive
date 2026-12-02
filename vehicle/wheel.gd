@@ -34,9 +34,13 @@ func compute_suspension(car: RigidBody, data: CarData, delta: float) -> Vector3:
 	var compression: float = clamp(1.0 - ((dist - 0.36) / max(0.1, data.suspension_rest_length)), 0.0, 1.0)
 	var spring_force: float = compression * data.suspension_stiffness
 	var damper_force: float = ((compression - previous_compression) / max(0.001, delta)) * data.suspension_damping
+	# Clamp the damper so a single hard frame (landing, spawn drop) cannot launch the car.
+	damper_force = clamp(damper_force, -data.suspension_stiffness * 0.35, data.suspension_stiffness * 0.35)
 	previous_compression = compression
 	current_compression = compression
-	var total_force: float = max(0.0, spring_force + damper_force)
+	# Never push harder than 2.2x the car's weight per wheel.
+	var max_force: float = car.mass * 9.8 * 2.2
+	var total_force: float = clamp(spring_force + damper_force, 0.0, max_force)
 	var up_dir: Vector3 = car.global_transform.basis.y
 	return up_dir * total_force
 

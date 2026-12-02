@@ -101,7 +101,7 @@ func _build_circuit() -> void:
 	for slot in range(8):
 		var row: int = slot / 2
 		var col: int = slot % 2
-		var d: float = fmod(total_len - 18.0 - row * 9.0, total_len)
+		var d: float = fmod(6.0 + row * 9.0, total_len)
 		var pos: Vector3 = curve.interpolate_baked(d)
 		var ahead: Vector3 = curve.interpolate_baked(fmod(d + 4.0, total_len))
 		var b: Basis = Utils.basis_looking_at((ahead - pos).normalized())
