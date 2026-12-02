@@ -40,6 +40,8 @@ func _ready() -> void:
 		else:
 			_drift_chain_label = br.get_node("DriftChainLabel") as Label
 
+const NitroBarScript = preload("res://ui/hud/nitro_bar.gd")
+var _nitro_fx: Control = null
 const HullPipsScript = preload("res://ui/hud/hull_pips.gd")
 var _hull_pips: Control = null
 var _pu_panels: Array = []
@@ -124,8 +126,13 @@ func update_hud(car: ArcadeVehicle, pos: int, total: int, laps: int, time_s: flo
 	time_label.text = "%02d:%05.2f" % [mins, secs]
 	speed_label.text = "%03d KM/H" % int(round(car.speed_kmh))
 	gear_label.text = "GEAR %d%s" % [car.simulated_gear, " | DRIFT" if car.drift.is_drifting else ""]
-	nitro_bar.max_value = car.nitro.capacity
-	nitro_bar.value = car.nitro.amount
+	nitro_bar.visible = false
+	if _nitro_fx == null:
+		_nitro_fx = NitroBarScript.new()
+		nitro_bar.get_parent().add_child(_nitro_fx)
+		nitro_bar.get_parent().move_child(_nitro_fx, nitro_bar.get_index() + 1)
+		Events.connect("nitro_gain", self, "_on_nitro_gain")
+	_nitro_fx.car = car
 	wrong_way_label.visible = wrong_way
 	_update_powerups(car)
 	if _drift_chain != null:
@@ -148,3 +155,8 @@ func _on_stunt(car, stunt_type: String, _val: int) -> void:
 func _on_takedown(attacker, _victim) -> void:
 	if attacker is ArcadeVehicle and attacker.is_player:
 		stunt_popup.show_popup("TAKEDOWN! +NITRO", Color("#FF2E88"))
+
+func _on_nitro_gain(car, amount: float, reason: String) -> void:
+	# stunts and takedowns already have their own popup; show the others here
+	if car is ArcadeVehicle and car.is_player and (reason == "NEAR MISS" or reason == "AIRTIME"):
+		stunt_popup.show_popup("%s +%d" % [reason, int(round(amount))], Color("#4DFF7A"))

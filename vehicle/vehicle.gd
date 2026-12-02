@@ -59,6 +59,8 @@ func _ready() -> void:
 
 	nitro = NitroSystem.new()
 	nitro.configure(car_data)
+	nitro.owner_car = self
+	nitro.connect("gained", self, "_on_nitro_gained")
 	add_child(nitro)
 	inventory = PowerUpInventory.new()
 	inventory.max_health = float(car_data.get("max_hull"))
@@ -383,9 +385,14 @@ func _physics_process(delta: float) -> void:
 		_last_safe_transform = global_transform
 
 	# Drift & Nitro
-	var drift_nitro: float = drift.update_drift(delta, speed_kmh, steer_input, handbrake_input, brake_just_pressed, is_grounded)
+	var slip_signed: float = atan2(linear_velocity.dot(right), max(fwd_speed, 1.0))
+	var drift_nitro: float = drift.update_drift(delta, speed_kmh, steer_input, handbrake_input, brake_just_pressed, is_grounded, slip_signed, throttle_input)
 	nitro.add_nitro(drift_nitro)
 	var nitro_mult: float = nitro.step(delta, car_data)
+	if nitro.shock_pending:
+		nitro.shock_pending = false
+		_shockwave_blast()
+	_nitro_sources(delta, is_grounded, fwd, right)
 	if paint_material != null:
 		paint_material.set_shader_param("nitro_glow", 1.5 if nitro.state != NitroSystem.State.IDLE else 0.0)
 
@@ -404,13 +411,16 @@ func _physics_process(delta: float) -> void:
 		var lat_speed: float = linear_velocity.dot(right)
 		var slip: float = clamp(abs(lat_speed) / max(4.0, abs(fwd_speed) + 1.0), 0.0, 1.0)
 		var grip_val: float = car_data.lateral_grip_curve.interpolate(slip) if car_data.lateral_grip_curve != null else 0.85
-		if drift.is_drifting:
-			grip_val *= car_data.drift_slip_factor
+		grip_val *= lerp(1.0, car_data.drift_slip_factor, drift.grip_blend)
+		if drift.is_drifting and throttle_input > 0.3:
+			add_central_force(fwd * mass * 5.0 * drift.grip_blend)   # keeps the slide from scrubbing all the speed
 		add_central_force(-right * lat_speed * mass * 6.5 * grip_val)
 
 		# Arcade yaw steering torque
 		var turn_authority: float = clamp(speed_kmh / 35.0, 0.0, 1.0)
-		var yaw_target: float = (-steer_input * 2.25 - drift.drift_angle * 0.9) * turn_authority
+		var yaw_target: float = -steer_input * 2.25 * turn_authority
+		if drift.is_drifting or drift.exiting:
+			yaw_target = drift.assist_yaw(steer_input) * turn_authority
 		add_torque(global_transform.basis.y * (yaw_target - angular_velocity.y) * mass * 3.8)
 	elif not is_grounded:
 		# Gentle air stabilization
@@ -424,7 +434,7 @@ func _physics_process(delta: float) -> void:
 	var stunts: Array = stunt_detector.step(delta, is_grounded, global_transform.origin.y, local_ang)
 	for st in stunts:
 		stunts_count += 1
-		nitro.add_nitro(float(st["nitro"]))
+		nitro.add_nitro(float(st["nitro"]), str(st["type"]))
 		Events.emit_signal("stunt", self, str(st["type"]), int(st["value"]))
 
 	# Gears, RPM, Audio, FX
@@ -461,7 +471,7 @@ func _on_body_entered(body: Node) -> void:
 		var rel_speed: float = (linear_velocity - other.linear_velocity).length() * 3.6
 		if rel_speed >= 42.0 and (speed_kmh > other.speed_kmh + 15.0 or nitro.state == NitroSystem.State.SHOCKWAVE):
 			takedowns_count += 1
-			nitro.add_nitro(45.0)
+			nitro.add_nitro(45.0, "TAKEDOWN")
 			other.trigger_wreck(self)
 			Events.emit_signal("takedown", self, other)
 			v_audio.play_oneshot("res://audio/sfx/takedown_boom.wav")
@@ -604,3 +614,61 @@ func _find_target(forward: bool, leader: bool) -> Node:
 
 func take_combat_hit(attacker, damage: float, _powerup_id: String) -> void:
 	hurt(damage, attacker)
+
+# --- nitro sources and shockwave ---
+var _air_t: float = 0.0
+var _air_gain: float = 0.0
+var _near_cd: Dictionary = {}
+
+func _nitro_sources(delta: float, grounded: bool, fwd: Vector3, right: Vector3) -> void:
+	if not grounded:
+		_air_t += delta
+		if _air_t > 0.35:
+			var g: float = 7.0 * delta
+			_air_gain += g
+			nitro.add_nitro(g)
+	else:
+		if _air_gain >= 3.0 and is_player:
+			Events.emit_signal("nitro_gain", self, _air_gain, "AIRTIME")
+		_air_t = 0.0
+		_air_gain = 0.0
+	for k in _near_cd.keys():
+		_near_cd[k] -= delta
+		if _near_cd[k] <= 0.0:
+			_near_cd.erase(k)
+	if speed_kmh < 100.0 or not grounded:
+		return
+	var par: Node = get_parent()
+	if par == null:
+		return
+	for c in par.get_children():
+		if c == self or not ("race_progress" in c) or c.is_wrecked or _near_cd.has(c):
+			continue
+		var to: Vector3 = c.global_transform.origin - global_transform.origin
+		var along: float = to.dot(fwd)
+		var lat: float = abs(to.dot(right))
+		if abs(along) < 4.0 and lat > 1.9 and lat < 3.4 and abs(to.y) < 1.5:
+			if (linear_velocity - c.linear_velocity).length() * 3.6 > 20.0:
+				_near_cd[c] = 2.5
+				nitro.add_nitro(12.0, "NEAR MISS")
+
+func _shockwave_blast() -> void:
+	var par: Node = get_parent()
+	if par == null:
+		return
+	for c in par.get_children():
+		if c == self or not ("race_progress" in c) or c.is_wrecked:
+			continue
+		var to: Vector3 = c.global_transform.origin - global_transform.origin
+		var d: float = to.length()
+		if d > 16.0 or d < 0.1:
+			continue
+		var push: Vector3 = (to.normalized() + Vector3.UP * 0.25).normalized()
+		c.apply_impulse(Vector3.ZERO, push * c.mass * lerp(14.0, 5.0, d / 16.0))
+		c.hurt(35.0, self)
+	Events.emit_signal("shockwave", self)
+	if is_player:
+		Input.start_joy_vibration(0, 0.8, 0.9, 0.35)
+
+func _on_nitro_gained(amount: float, reason: String) -> void:
+	Events.emit_signal("nitro_gain", self, amount, reason)
