@@ -15,6 +15,7 @@ var _drift_chain: DriftChain = null
 var _drift_chain_label: Label = null
 
 const MirrorScript = preload("res://ui/hud/rear_mirror.gd")
+var _duel_l: Label = null
 const S = preload("res://ui/components/ui_style.gd")
 var _mirror: Control = null
 var _timer: Label = null
@@ -242,3 +243,24 @@ func set_map_data(curve: Curve3D, racers: Array, player) -> void:
 		add_child(_threat)
 	_minimap.set_data(curve, racers, player)
 	_threat.car = player
+
+
+# Duel readout: who you are racing and how far apart you are, in metres.
+# Positive gap means you are ahead.
+func set_duel(name: String, gap_m: float) -> void:
+	if _duel_l == null:
+		_duel_l = Label.new()
+		_duel_l.align = Label.ALIGN_CENTER
+		S.float_label(_duel_l, 24, S.ORANGE)
+		_duel_l.set_anchors_and_margins_preset(Control.PRESET_CENTER_TOP)
+		_duel_l.margin_left = -300.0
+		_duel_l.margin_right = 300.0
+		_duel_l.margin_top = 238.0
+		_duel_l.margin_bottom = 270.0
+		add_child(_duel_l)
+		_intro(_duel_l, 0, -60, 0.35)
+	var d: int = int(round(abs(gap_m)))
+	var sign_txt: String = "+" if gap_m >= 0.0 else "-"
+	_duel_l.text = "DUEL  %s   %s%d m" % [name.to_upper(), sign_txt, d]
+	_duel_l.add_color_override("font_color", S.GREEN if gap_m >= 0.0 else S.RED)
+	_duel_l.visible = true

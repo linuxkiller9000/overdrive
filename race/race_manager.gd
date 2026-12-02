@@ -12,6 +12,9 @@ onready var post_fx: PostProcessStack = $PostProcess
 
 var phase: int = Phase.INTRO
 var racers: Array = []
+var duel_vehicle = null
+var duel_name: String = ""
+var _duel_curve_len: float = 1.0
 var player_car: ArcadeVehicle = null
 var lap_tracker: LapTracker
 var _timer: float = 0.0
@@ -51,6 +54,8 @@ func _ready() -> void:
 	var td_cam: TakedownCam = TakedownCam.new()
 	add_child(td_cam)
 
+	if track != null and ("racing_path" in track) and track.racing_path != null:
+		_duel_curve_len = max(1.0, track.racing_path.curve.get_baked_length())
 	_place_pickups()
 	Events.connect("car_eliminated", self, "_on_car_eliminated")
 	_spawn_grid(ev.ai_count if ev != null else 7, ev.ai_skill if ev != null else 1)
@@ -134,6 +139,8 @@ func _spawn_grid(ai_count: int, ai_skill: int) -> void:
 			var this_skill: int = ai_skill
 			if i == 1 and rival != null:
 				this_skill = int(rival.skill)
+				duel_vehicle = v
+				duel_name = str(rival.display_name)
 			ai.setup(v, track.racing_path.curve, this_skill, rand_range(-3.2, 3.2))
 			add_child(ai)
 			_ai_drivers.append(ai)
@@ -170,6 +177,13 @@ func _physics_process(delta: float) -> void:
 			ai.set_rubberband(player_car.race_progress - ai.vehicle.race_progress)
 		if hud != null:
 			hud.set_map_data(curve, racers, player_car)
+			if duel_vehicle != null and is_instance_valid(duel_vehicle):
+				# distance along the racing line, plus whole laps, in metres
+				var p_off: float = curve.get_closest_offset(player_car.global_transform.origin)
+				var r_off: float = curve.get_closest_offset(duel_vehicle.global_transform.origin)
+				var lap_gap: int = int(player_car.current_lap) - int(duel_vehicle.current_lap)
+				var gap_m: float = (p_off - r_off) + float(lap_gap) * _duel_curve_len
+				hud.set_duel(duel_name, gap_m)
 			hud.update_hud(player_car, player_pos, racers.size(), total_laps, race_time, RespawnHelper.is_wrong_way(player_car, curve))
 		if post_fx != null:
 			if is_instance_valid(post_fx):

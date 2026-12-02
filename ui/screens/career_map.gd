@@ -260,7 +260,14 @@ func _draw_footer(evs: Array) -> void:
 		return
 	var open_ch: bool = _chapter_open(_ch)
 	var desc_col: Color = S.TEXT if open_ch else Color(0.45, 0.49, 0.57)
-	_txt(_f_small, CX, 992, str(ev.desc), desc_col)
+	var desc_txt: String = str(ev.desc)
+	if str(ev.rival_id) != "":
+		var rv = _rival(ev)
+		if rv != null:
+			desc_txt = "%s  ·  %s" % [str(rv.display_name), str(rv.tagline)]
+			if str(ev.desc) != str(rv.tagline) and str(ev.desc) != "":
+				desc_txt += "  ·  " + str(ev.desc)
+	_txt(_f_small, CX, 992, desc_txt, desc_col)
 	_txt(_f_tiny, CX, 1026, "REWARD  %s CR  ·  %s XP  ·  RECOMMENDED RANK %s" % [
 		_commas(int(ev.reward_credits)), _commas(int(ev.reward_xp)), _commas(int(ev.recommended_rank))], S.MUTED)
 	# start button
@@ -288,6 +295,12 @@ func _draw_back() -> void:
 	var f: DynamicFont = _f_btn_sm
 	var lbl: String = "BACK"
 	draw_string(f, Vector2(_back_rect.position.x + (_back_rect.size.x - f.get_string_size(lbl).x) * 0.5, _back_rect.position.y + 35), lbl, S.MUTED)
+
+func _rival(ev):
+	var p: String = "res://data/rivals/%s.tres" % str(ev.rival_id)
+	if not ResourceLoader.exists(p):
+		return null
+	return load(p)
 
 func _track_label(path: String) -> String:
 	var base: String = path.get_file().get_basename()
