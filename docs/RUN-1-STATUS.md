@@ -37,3 +37,34 @@ Everything below was measured in a real environment, not read off the source.
     ~/run_od.sh /tmp/out 20 --auto-race-test --shots=user://shots
     ~/tools/Godot_v3.6.3-stable_linux_server.64 --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests/unit -ginclude_subdirs -gexit
 Screenshots land in ~/.local/share/godot/app_userdata/OVERDRIVE/shots/
+
+## Builds (end of run 1)
+- Linux: build/linux/overdrive.x86_64 (34,665,096 B) + overdrive.pck (4,613,312 B)
+  packaged: /downloads/OVERDRIVE-run1-linux-x86_64.zip (16,419,587 B)
+- Windows: build/windows/OVERDRIVE.exe (36,046,336 B) + OVERDRIVE.pck (4,613,312 B)
+  packaged: /downloads/OVERDRIVE-run1-windows-x86_64.zip (16,470,267 B)
+- Source snapshot: /downloads/OVERDRIVE-run1-source.zip (2,123,960 B)
+
+Export must use the x11 editor binary under Xvfb:
+  DISPLAY=:95 ~/tools/Godot_v3.6.3-stable_x11.64 --path . --export "Linux/X11" build/linux/overdrive.x86_64
+The server/headless binary hangs forever on --export (no output, no file); use x11.
+
+## GL 2.1 proof status
+- The exported Linux build boots to the main menu and reports
+  "OpenGL ES 2.0 Renderer: llvmpipe" and GLCheck VideoDriver=GLES2, GLES2: True.
+- MESA_GL_VERSION_OVERRIDE=2.1 with this Mesa 23.2 + Xvfb setup prints
+  "X Error: GLXBadFBConfig" before the context comes up. It is non-fatal (the game still
+  initialises GLES2), but it is not a clean proof. Next run: either fix the GLX fbconfig
+  request (Godot asks for a 3.x fbconfig even under GLES2) or prove the 2.1 floor with
+  MESA_GLES_VERSION_OVERRIDE=2.0 plus a real GL 2.1-era check.
+- Windows binary was exported but NOT launched: Wine is not installed in this environment.
+
+## Still open (ordered)
+1. Lap counting still reports LAP 2/3 seconds after the start even with the grid moved past
+   the finish line: curve.get_closest_offset() near the loop seam returns an end-of-curve
+   offset, so the wrap test fires. Fix by counting laps on checkpoints, not raw offsets.
+2. Player car does not accelerate in the harness because nothing presses the keys; add input
+   driving to tools/playtest.gd so screenshots show a moving race.
+3. 4-5 FPS on llvmpipe; profile before touching shaders (do not tune against software).
+4. Wine for the Windows launch check.
+5. Repo push (Stage 2), upgrades (Stage 3).

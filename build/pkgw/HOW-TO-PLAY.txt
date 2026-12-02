@@ -1,0 +1,25 @@
+OVERDRIVE — Phase 0 Foundation Build
+====================================
+
+MINIMUM REQUIREMENTS
+- OpenGL 2.1 compatible GPU (GLES2 renderer is primary and default).
+- Linux x86_64: extract ZIP and run `./overdrive.x86_64`
+- Windows x86_64: extract ZIP and double-click `OVERDRIVE.exe`
+
+CONTROLS (Pre-configured in Input Map)
+- Accelerate: W / Up Arrow / Right Trigger (RT)
+- Brake / Reverse: S / Down Arrow / Left Trigger (LT)
+- Steer: A, D / Left, Right Arrows / Left Stick
+- Handbrake (Drift): Space / X (Gamepad)
+- Nitro: Shift / A (Gamepad)
+- Fire Power-Up (Forward / Back): E / Q (RB / LB)
+- Cycle Power-Up: Tab / Y (Gamepad)
+- Look Back / Camera: B / C
+- Pause: Escape / Start
+
+QUALITY SETTINGS & SAVES
+- Presets: Low (720p GL 2.1 target), Medium (1080p), High (1080p).
+- Save location: Godot user data directory (`user://save.json` with `save.bak` backup).
+
+GL 2.1 NOTE
+- OVERDRIVE boots directly in GLES2 (OpenGL 2.1). If your system reports an OpenGL version below 2.1, an error dialog will appear on startup.
