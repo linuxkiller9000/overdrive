@@ -1,72 +1,152 @@
 extends Control
-# Results: position, stars earned against the event's own rules, rewards.
-# Career races score the event and show which rules were met.
+# Results, Blur style: the finishing position is the hero, stars and rewards sit
+# beside it, the event's own star rules are listed with what was met.
+# One draw pass for the graphics, labels on top, two action buttons at the bottom.
 
 const S = preload("res://ui/components/ui_style.gd")
-const StarStrip = preload("res://ui/components/star_strip.gd")
+const Act = preload("res://ui/components/od_action.gd")
 
-onready var header_label: Label = $Margin/VBox/Header
-onready var credits_counter: CurrencyCounter = $Margin/VBox/CreditsCounter
-onready var xp_counter: CurrencyCounter = $Margin/VBox/XpCounter
-onready var retry_btn: Button = $Margin/VBox/Actions/RetryButton
-onready var hub_btn: Button = $Margin/VBox/Actions/HubButton
-onready var vbox: VBoxContainer = $Margin/VBox
+var _f_pos: DynamicFont
+var _f_title: DynamicFont
+var _f_big: DynamicFont
+var _f_mid: DynamicFont
+var _f_small: DynamicFont
+var _f_tiny: DynamicFont
+var _time: float = 0.0
+var _credits_target: int = 0
+var _xp_target: int = 0
+var _credits_shown: float = 0.0
+var _xp_shown: float = 0.0
+var _credits_l: Label
+var _xp_l: Label
 
 func _ready() -> void:
+	_f_pos = S.font(190)
+	_f_title = S.font(58)
+	_f_big = S.font(64)
+	_f_mid = S.font(34)
+	_f_small = S.font(24, false)
+	_f_tiny = S.font(18, false)
+	_credits_l = Label.new()
+	_xp_l = Label.new()
+	set_process(true)
+	_build()
+
+func _build() -> void:
+	var res: Dictionary = Game.last_race_results
+	var rewards: Dictionary = res.get("rewards", {"credits": 1000, "xp": 500, "stars": 1})
+	_credits_target = int(rewards.get("credits", 0))
+	_xp_target = int(rewards.get("xp", 0))
+
+	var t := Label.new()
+	t.rect_position = Vector2(760, 96)
+	t.rect_size = Vector2(1080, 80)
+	S.float_label(t, 58, S.TEXT)
+	t.text = str(rewards.get("event_title", "RACE")).to_upper() if bool(rewards.get("career", false)) else "QUICK RACE"
+	add_child(t)
+
+	var sub := Label.new()
+	sub.rect_position = Vector2(762, 176)
+	sub.rect_size = Vector2(1080, 40)
+	S.float_label(sub, 26, S.MUTED)
+	var ev = _event(res)
+	sub.text = ("%s  ·  %d LAPS" % [str(ev.mode).to_upper(), int(ev.laps)]) if ev != null else "FREE RUN"
+	add_child(sub)
+
+	_credits_l.rect_position = Vector2(762, 300)
+	_credits_l.rect_size = Vector2(400, 60)
+	S.float_label(_credits_l, 44, S.ORANGE)
+	_credits_l.text = "+CR 0"
+	add_child(_credits_l)
+
+	_xp_l.rect_position = Vector2(762, 372)
+	_xp_l.rect_size = Vector2(400, 60)
+	S.float_label(_xp_l, 44, S.CYAN)
+	_xp_l.text = "+XP 0"
+	add_child(_xp_l)
+
+	# rules met / missed
+	var y: float = 496.0
+	if ev != null and int(ev.chapter) > 0:
+		var rs: Dictionary = {
+			"position": int(res.get("position", 99)),
+			"stunts": int(res.get("stunts", 0)),
+			"takedowns": int(res.get("takedowns", 0)),
+			"race_time": float(res.get("race_time", 9999.0))
+		}
+		var earned: int = Progression.evaluate_stars(ev, rs)
+		var head := Label.new()
+		head.rect_position = Vector2(762, y - 30)
+		head.rect_size = Vector2(700, 36)
+		S.float_label(head, 20, S.MUTED)
+		head.text = "EVENT OBJECTIVES"
+		add_child(head)
+		for i in range(ev.star_rules.size()):
+			var l := Label.new()
+			l.rect_position = Vector2(762, y + float(i) * 44.0)
+			l.rect_size = Vector2(760, 40)
+			S.float_label(l, 28, S.ORANGE if i < earned else Color(0.45, 0.49, 0.58))
+			l.text = "%s   %s" % ["MET " if i < earned else "MISS", _rule_text(str(ev.star_rules[i]))]
+			add_child(l)
+		y += float(ev.star_rules.size()) * 44.0 + 34.0
+
+	var total := Label.new()
+	total.rect_position = Vector2(762, y)
+	total.rect_size = Vector2(760, 40)
+	S.float_label(total, 26, S.CYAN)
+	total.text = ("CAREER STARS  %d" % int(rewards.get("total_stars", 0))) if bool(rewards.get("career", false)) else "QUICK RACE  ·  STARS ARE SCORED ON THE CAREER BOARD"
+	add_child(total)
+
+	# buttons, bottom right
+	var retry := Act.new()
+	add_child(retry)
+	retry.setup("RETRY RACE", "primary")
+	retry.rect_position = Vector2(1170, 880)
+	retry.connect("pressed", self, "_on_retry")
+
+	var hub := Act.new()
+	add_child(hub)
+	hub.setup("MAIN HUB", "ghost")
+	hub.rect_position = Vector2(1500, 880)
+	hub.connect("pressed", self, "_on_hub")
+	retry.grab_focus()
+
+func _process(d: float) -> void:
+	_time += d
+	_credits_shown = min(float(_credits_target), _credits_shown + max(400.0, float(_credits_target) * 1.6) * d)
+	_xp_shown = min(float(_xp_target), _xp_shown + max(120.0, float(_xp_target) * 1.6) * d)
+	_credits_l.text = "+CR %s" % _commas(int(_credits_shown))
+	_xp_l.text = "+XP %s" % _commas(int(_xp_shown))
+	update()
+
+func _draw() -> void:
+	var w: float = rect_size.x
+	var h: float = rect_size.y
+	draw_rect(Rect2(0, 0, w, h), Color("#080B14"))
+	var bands: int = 60
+	for i in range(bands):
+		var t01: float = float(i) / float(bands)
+		draw_rect(Rect2(0, float(i) * 9.0, w, 9.0), Color(0.95, 0.64, 0.23, 0.012 * pow(1.0 - t01, 1.8)))
+	# hero position
 	var res: Dictionary = Game.last_race_results
 	var pos: int = int(res.get("position", 1))
 	var total: int = int(res.get("total_racers", 8))
-	var rewards: Dictionary = res.get("rewards", {"credits": 1000, "xp": 500, "stars": 3})
-	var ev = _event(res)
-	var career: bool = bool(rewards.get("career", false)) and ev != null
-	var stars: int = int(rewards.get("stars", 1))
-
-	S.float_label(header_label, 56, S.ORANGE)
-	S.float_label(credits_counter, 34, S.CYAN)
-	S.float_label(xp_counter, 34, S.GREEN)
-
-	var title: String = str(ev.title) if ev != null else "RACE"
-	header_label.text = "%s   //   P%d OF %d   ·   %s" % [title.to_upper(), pos, total, _clock(float(res.get("race_time", 0.0)))]
-	credits_counter.animate_to(int(rewards.get("credits", 0)), "+CR ")
-	xp_counter.animate_to(int(rewards.get("xp", 0)), "+XP ")
-
-	# star strip
-	var strip = StarStrip.new()
-	strip.set_stars(stars)
-	vbox.add_child(strip)
-	vbox.move_child(strip, 3)
-
-	# rules met / missed
-	var rules_box: VBoxContainer = VBoxContainer.new()
-	rules_box.add_constant_override("separation", 6)
-	vbox.add_child(rules_box)
-	vbox.move_child(rules_box, 4)
-	if career:
-		var result_stars: Dictionary = {
-			"position": pos,
-			"stunts": int(res.get("stunts", 0)),
-			"takedowns": int(res.get("takedowns", 0)),
-			"race_time": float(res.get("race_time", 0.0))
-		}
-		var earned: int = Progression.evaluate_stars(ev, result_stars)
-		for i in range(ev.star_rules.size()):
-			var l: Label = Label.new()
-			S.float_label(l, 26, S.ORANGE if i < earned else S.MUTED)
-			l.text = "%s   %s" % ["MET  " if i < earned else "MISS ", _rule_text(str(ev.star_rules[i]))]
-			rules_box.add_child(l)
-		var tot: Label = Label.new()
-		S.float_label(tot, 24, S.CYAN)
-		tot.text = "CAREER STARS  %d" % int(rewards.get("total_stars", 0))
-		rules_box.add_child(tot)
-	else:
-		var l2: Label = Label.new()
-		S.float_label(l2, 26, S.MUTED)
-		l2.text = "QUICK RACE  ·  STARS ARE SCORED ON THE CAREER BOARD"
-		rules_box.add_child(l2)
-
-	retry_btn.setup("RETRY RACE", "primary")
-	hub_btn.setup("MAIN HUB", "ghost")
-	retry_btn.grab_focus()
+	draw_string(_f_pos, Vector2(96, 330), "P%d" % pos, S.ORANGE if pos <= 3 else S.TEXT)
+	draw_string(_f_mid, Vector2(112, 392), "OF %d" % total, S.MUTED)
+	draw_string(_f_mid, Vector2(112, 452), _clock(float(res.get("race_time", 0.0))), S.TEXT)
+	# stars
+	var stars: int = int(res.get("rewards", {}).get("stars", 0))
+	for i in range(3):
+		var c: Vector2 = Vector2(104.0 + float(i) * 86.0, 540.0)
+		var p: PoolVector2Array = PoolVector2Array([c + Vector2(0, -34), c + Vector2(34, 0), c + Vector2(0, 34), c + Vector2(-34, 0)])
+		if i < stars:
+			draw_colored_polygon(p, S.ORANGE)
+		else:
+			draw_polyline(PoolVector2Array([p[0], p[1], p[2], p[3], p[0]]), Color(0.4, 0.44, 0.53), 3.0)
+	draw_string(_f_tiny, Vector2(104, 606), "STARS THIS RACE", S.MUTED)
+	# divider
+	draw_rect(Rect2(700, 96, 2, 700), Color("#1E2637"))
+	draw_rect(Rect2(96, 812, w - 192, 2), Color("#1E2637"))
 
 func _event(res: Dictionary):
 	var id: String = str(res.get("event_id", ""))
@@ -108,8 +188,19 @@ func _clock(t: float) -> String:
 	var s: float = t - float(m * 60)
 	return "%d:%04.1f" % [m, s]
 
-func _on_RetryButton_pressed() -> void:
+func _commas(v: int) -> String:
+	var s: String = str(abs(v))
+	var out: String = ""
+	var c: int = 0
+	for i in range(s.length() - 1, -1, -1):
+		out = s[i] + out
+		c += 1
+		if c % 3 == 0 and i > 0:
+			out = "," + out
+	return out
+
+func _on_retry() -> void:
 	SceneLoader.change_scene("res://race/Race.tscn", true)
 
-func _on_HubButton_pressed() -> void:
+func _on_hub() -> void:
 	SceneLoader.change_scene("res://ui/screens/MainMenu.tscn")
