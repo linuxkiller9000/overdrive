@@ -17,7 +17,16 @@ func ensure_slots(n: int) -> void:
 	while player_slots.size() < n:
 		player_slots.append({"car_path": "", "paint_hex": ""})
 	if player_slots.size() > 0 and str(player_slots[0].get("car_path", "")) == "":
-		player_slots[0]["car_path"] = selected_car_path
+		# The old procedural stand-in lives in data/cars; never race it when a real
+		# roster car exists, the low-poly look is exactly what this game is not.
+		var start: String = selected_car_path
+		if start.find("res://data/cars/") >= 0:
+			var Roster = load("res://core/car_roster.gd")
+			var paths: Array = Roster.paths()
+			if paths.size() > 0:
+				start = str(paths[0])
+		player_slots[0]["car_path"] = start
+		selected_car_path = start
 
 func slot_car(i: int) -> String:
 	ensure_slots(i + 1)

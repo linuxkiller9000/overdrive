@@ -1,6 +1,8 @@
 class_name RaceManager
 extends Spatial
 
+const Roster = preload("res://core/car_roster.gd")
+
 enum Phase { INTRO, COUNTDOWN, RACING, FINISHED }
 
 onready var track = $NeonDistrict  # NeonDistrictBuilder or JaramaBuilder (same interface)
@@ -76,14 +78,28 @@ func _roster() -> Array:
 	_scan_roster("res://cars_branded", r)
 	return r
 
+func _rival_for_current_event():
+	if Game.selected_event_path == '' or not ResourceLoader.exists(Game.selected_event_path):
+		return null
+	var ev = load(Game.selected_event_path)
+	if ev == null or str(ev.get('rival_id')) == '':
+		return null
+	var p: String = 'res://data/rivals/%s.tres' % str(ev.get('rival_id'))
+	if not ResourceLoader.exists(p):
+		return null
+	return load(p)
+
 func _spawn_grid(ai_count: int, ai_skill: int) -> void:
 	var vehicle_scene: PackedScene = load("res://vehicle/Vehicle.tscn")
 	var ai_names: Array = ["Viper", "Kestrel", "Nova", "DriftKing", "Pulse", "Spectre", "Apex"]
 	var total_cars: int = min(8, ai_count + 1)
+	var rival = _rival_for_current_event()
 	for i in range(total_cars):
 		var v: ArcadeVehicle = vehicle_scene.instance() as ArcadeVehicle
 		v.is_player = (i == 0)
 		v.racer_name = "YOU" if i == 0 else ai_names[(i - 1) % ai_names.size()]
+		if i == 1 and rival != null:
+			v.racer_name = str(rival.display_name)
 		v.controls_enabled = false
 		var roster: Array = _roster()
 		# car and colour come from the slot table; unset slots fall back to the roster
@@ -93,6 +109,10 @@ func _spawn_grid(ai_count: int, ai_skill: int) -> void:
 				cpath = a.substr(6)
 		if (cpath == "" or not ResourceLoader.exists(cpath)) and roster.size() > 0:
 			cpath = roster[(i * 5 + 1) % roster.size()] if i > 0 else Game.selected_car_path
+		if i == 1 and rival != null:
+			var rc = Roster.find_by_id(str(rival.car_id))
+			if rc != null:
+				cpath = rc.resource_path
 		var cd: Resource = load(cpath)
 		if cd != null:
 			v.car_data = cd
@@ -100,6 +120,8 @@ func _spawn_grid(ai_count: int, ai_skill: int) -> void:
 		var slot_hex: String = Game.slot_paint(i)
 		if slot_hex != "":
 			v.set_paint_color(Color(slot_hex))
+		if i == 1 and rival != null:
+			v.set_paint_color(Color(str(rival.paint_hex)))
 		v.road_curve = track.racing_path.curve
 		if i < track.grid_transforms.size():
 			v.global_transform = track.grid_transforms[i]
@@ -109,7 +131,10 @@ func _spawn_grid(ai_count: int, ai_skill: int) -> void:
 			chase_cam.target = v
 		else:
 			var ai: AIDriver = AIDriver.new()
-			ai.setup(v, track.racing_path.curve, ai_skill, rand_range(-3.2, 3.2))
+			var this_skill: int = ai_skill
+			if i == 1 and rival != null:
+				this_skill = int(rival.skill)
+			ai.setup(v, track.racing_path.curve, this_skill, rand_range(-3.2, 3.2))
 			add_child(ai)
 			_ai_drivers.append(ai)
 
