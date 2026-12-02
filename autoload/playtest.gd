@@ -19,6 +19,8 @@ func _ready() -> void:
 			no_post = true
 		elif arg == "--drive":
 			drive = true
+		elif arg.begins_with("--timescale="):
+			Engine.time_scale = float(arg.split("=")[1])
 	if out_dir == "":
 		set_process(false)
 	else:
