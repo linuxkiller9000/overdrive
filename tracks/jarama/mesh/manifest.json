@@ -1,0 +1,249 @@
+{
+ "chunk_m": 300.0,
+ "tris": 41168,
+ "chunks": [
+  {
+   "name": "chunk_-1_-3",
+   "ix": -1,
+   "iz": -3,
+   "tris": 6,
+   "materials": 1
+  },
+  {
+   "name": "chunk_-1_-2",
+   "ix": -1,
+   "iz": -2,
+   "tris": 14,
+   "materials": 1
+  },
+  {
+   "name": "chunk_-1_-1",
+   "ix": -1,
+   "iz": -1,
+   "tris": 164,
+   "materials": 4
+  },
+  {
+   "name": "chunk_-1_0",
+   "ix": -1,
+   "iz": 0,
+   "tris": 8,
+   "materials": 1
+  },
+  {
+   "name": "chunk_0_-3",
+   "ix": 0,
+   "iz": -3,
+   "tris": 10,
+   "materials": 2
+  },
+  {
+   "name": "chunk_0_-2",
+   "ix": 0,
+   "iz": -2,
+   "tris": 5301,
+   "materials": 33
+  },
+  {
+   "name": "chunk_0_-1",
+   "ix": 0,
+   "iz": -1,
+   "tris": 6540,
+   "materials": 30
+  },
+  {
+   "name": "chunk_0_0",
+   "ix": 0,
+   "iz": 0,
+   "tris": 192,
+   "materials": 4
+  },
+  {
+   "name": "chunk_1_-3",
+   "ix": 1,
+   "iz": -3,
+   "tris": 12,
+   "materials": 1
+  },
+  {
+   "name": "chunk_1_-2",
+   "ix": 1,
+   "iz": -2,
+   "tris": 8535,
+   "materials": 51
+  },
+  {
+   "name": "chunk_1_-1",
+   "ix": 1,
+   "iz": -1,
+   "tris": 3118,
+   "materials": 18
+  },
+  {
+   "name": "chunk_1_0",
+   "ix": 1,
+   "iz": 0,
+   "tris": 7,
+   "materials": 1
+  },
+  {
+   "name": "chunk_2_-3",
+   "ix": 2,
+   "iz": -3,
+   "tris": 11,
+   "materials": 1
+  },
+  {
+   "name": "chunk_2_-2",
+   "ix": 2,
+   "iz": -2,
+   "tris": 10037,
+   "materials": 50
+  },
+  {
+   "name": "chunk_2_-1",
+   "ix": 2,
+   "iz": -1,
+   "tris": 265,
+   "materials": 5
+  },
+  {
+   "name": "chunk_2_0",
+   "ix": 2,
+   "iz": 0,
+   "tris": 4,
+   "materials": 1
+  },
+  {
+   "name": "chunk_3_-3",
+   "ix": 3,
+   "iz": -3,
+   "tris": 17,
+   "materials": 1
+  },
+  {
+   "name": "chunk_3_-2",
+   "ix": 3,
+   "iz": -2,
+   "tris": 6028,
+   "materials": 31
+  },
+  {
+   "name": "chunk_3_-1",
+   "ix": 3,
+   "iz": -1,
+   "tris": 61,
+   "materials": 3
+  },
+  {
+   "name": "chunk_3_0",
+   "ix": 3,
+   "iz": 0,
+   "tris": 10,
+   "materials": 1
+  },
+  {
+   "name": "chunk_4_-3",
+   "ix": 4,
+   "iz": -3,
+   "tris": 4,
+   "materials": 1
+  },
+  {
+   "name": "chunk_4_-2",
+   "ix": 4,
+   "iz": -2,
+   "tris": 796,
+   "materials": 13
+  },
+  {
+   "name": "chunk_4_-1",
+   "ix": 4,
+   "iz": -1,
+   "tris": 16,
+   "materials": 1
+  },
+  {
+   "name": "chunk_4_0",
+   "ix": 4,
+   "iz": 0,
+   "tris": 12,
+   "materials": 1
+  }
+ ],
+ "materials": {
+  "ja-grass": 8380,
+  "pc-tree3_n__2s": 1356,
+  "pc-tree5_n__2s": 924,
+  "pc-tree7_n__2s": 80,
+  "BrushedStainlessSteels2": 937,
+  "BrushedStainlessSteels2__2s": 192,
+  "BrushedStainlessSteels__2s": 2280,
+  "LOGO-Reles": 44,
+  "LOGOPANA": 40,
+  "LOGOTSUB": 30,
+  "LOGOVIERINGE": 24,
+  "LOGO_BULL_NRJ": 24,
+  "LOGO_SILBER": 12,
+  "LOGO_TONHO": 30,
+  "TENTG": 96,
+  "TENTH": 128,
+  "back-sign": 32,
+  "chm-metal__2s": 7896,
+  "grasssnd": 1052,
+  "hk-people_arbor__2s": 172,
+  "ja-asphalt": 1856,
+  "ja-asphalt-grass": 2494,
+  "poutre3_arbor_n__2s": 77,
+  "tr-bar-gr__2s": 2004,
+  "tr-barrier__2s": 1428,
+  "tr-concrete_blue": 530,
+  "tr-curb-l-by": 1168,
+  "tr-curb-r-by": 1338,
+  "tr-tirewall-blue": 1302,
+  "treeUGLIES01_n__2s": 272,
+  "treeUGLIES02_n__2s": 166,
+  "turn100R": 8,
+  "turn50R": 12,
+  "Ambulance": 376,
+  "LOGO_TORREON": 30,
+  "pc-tree2_n__2s": 68,
+  "218": 20,
+  "BRDGA": 720,
+  "FNCEB": 338,
+  "LOGO_CASERO": 6,
+  "LOGO_MURASAMA__2s": 12,
+  "OBJA24_arbor_n": 36,
+  "SEMA02": 639,
+  "chm-metal": 168,
+  "concrete": 324,
+  "dekk01": 144,
+  "dekk02": 72,
+  "hk-fence_arbor": 180,
+  "hk-people_arbor": 260,
+  "ja-asphalt-pit-entry": 122,
+  "new-stairs2": 40,
+  "pits-signal": 4,
+  "tr-road1": 206,
+  "truck_arbor_speedy_n": 72,
+  "truck_arbor_tita_n": 72,
+  "turn100L": 4,
+  "turn50L": 6,
+  "LOGO_TONHO__2s": 10,
+  "concrete2__2s": 8,
+  "concrete__2s": 148,
+  "ja-asphalt-finish": 6,
+  "poutre3_arbor_n": 3,
+  "pylon1": 16,
+  "pylon2": 18,
+  "pylon3": 8,
+  "tarmac-wall-2-g2": 350,
+  "towerWindow": 12,
+  "tr-road1-pit": 116,
+  "truck_arbor_ctd_n": 72,
+  "truck_arbor_cylos_n": 72,
+  "turn200R": 2,
+  "LOGOFSTN": 12,
+  "LOGO_OLIS_OIL": 12
+ }
+}

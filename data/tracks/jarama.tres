@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/TrackData.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+id = "jarama"
+display_name = "Circuito del Jarama"
+environment_name = "Jarama"
+length_meters = 3857.0
+default_laps = 3
+scene_path = "res://race/Race.tscn"
+tip_text = "Real layout, 3.86 km. Attack the hairpin, hold the long back straight."
+track_scene_path = "res://tracks/jarama/Jarama.tscn"

@@ -8,3 +8,4 @@ export(float) var length_meters: float = 2520.0
 export(int) var default_laps: int = 3
 export(String) var scene_path: String = "res://race/Race.tscn"
 export(String) var tip_text: String = "Tap Nitro again inside the cyan Perfect window for maximum speed."
+export(String) var track_scene_path: String = ""  # optional: a track scene to swap into Race.tscn

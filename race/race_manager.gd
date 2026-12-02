@@ -3,7 +3,7 @@ extends Spatial
 
 enum Phase { INTRO, COUNTDOWN, RACING, FINISHED }
 
-onready var track: NeonDistrictBuilder = $NeonDistrict
+onready var track = $NeonDistrict  # NeonDistrictBuilder or JaramaBuilder (same interface)
 onready var chase_cam: ChaseCamera = $ChaseCamera
 onready var hud = $RaceHUD
 onready var post_fx: PostProcessStack = $PostProcess
@@ -17,7 +17,28 @@ var race_time: float = 0.0
 var total_laps: int = 3
 var _ai_drivers: Array = []
 
+func _swap_track_if_needed() -> void:
+	var path: String = Game.selected_track_path
+	for arg in OS.get_cmdline_args():
+		if arg.begins_with("--track="):
+			path = arg.split("=")[1]
+	var td = load(path)
+	if td == null or not ("track_scene_path" in td) or td.track_scene_path == "":
+		return
+	var scn: PackedScene = load(td.track_scene_path) as PackedScene
+	if scn == null:
+		return
+	var old: Node = $NeonDistrict
+	remove_child(old)
+	old.queue_free()
+	var nt: Node = scn.instance()
+	nt.name = "NeonDistrict"
+	add_child(nt)
+	move_child(nt, 0)
+	track = nt
+
 func _ready() -> void:
+	_swap_track_if_needed()
 	lap_tracker = LapTracker.new()
 	var ev: EventData = load(Game.selected_event_path) as EventData
 	if ev != null:
