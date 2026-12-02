@@ -9,6 +9,7 @@ func _ready() -> void:
 	var l := DirectionalLight.new(); l.rotation_degrees = Vector3(-50, -35, 0); add_child(l)
 	var ids = ["branded/m3_e46", "branded/aventador", "branded/wrangler"]
 	var hp = [100.0, 60.0, 25.0]
+
 	var cam := Camera.new(); add_child(cam)
 	for r in range(3):
 		for c in range(3):
@@ -23,6 +24,7 @@ func _ready() -> void:
 	for i in range(_cars.size()):
 		if i >= 3: _cars[i].queue_free()
 	for i in range(3):
+		_cars[i].is_player = false
 		_cars[i].inventory.health = hp[i]
 		_cars[i]._dmg_shown = -1
 		_cars[i].update_damage_visual()

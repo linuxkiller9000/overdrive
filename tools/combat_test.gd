@@ -6,7 +6,7 @@ func _ready() -> void:
 	var a = ps.instance(); a.is_player = true
 	a.car_data = load("res://cars_branded/m3_e46/m3_e46.tres")
 	world.add_child(a)
-	var b = ps.instance(); b.car_data = load("res://cars_branded/aventador/aventador.tres")
+	var b = ps.instance(); b.is_player = false; b.car_data = load("res://cars_branded/aventador/aventador.tres")
 	world.add_child(b)
 	a.global_transform.origin = Vector3(0, 0, 0); b.global_transform.origin = Vector3(0, 0, -30)
 	a.controls_enabled = true
@@ -68,5 +68,11 @@ func _ready() -> void:
 	b.inventory.shield_timer = 0.0; b.inventory.health = 100.0; b.update_damage_visual()
 	print("[dmg] repaired -> overlay cleared: ", b._body_meshes[0].material_overlay == null)
 	ok = ok and b._body_meshes[0].material_overlay == null
+	b.inventory.health = 70.0; b.update_damage_visual()
+	var shown: bool = b._bar != null and b._bar.visible
+	print("[bar] AI bar visible at 70 hp: ", shown, "  hidden for player: ", a._bar == null)
+	b.inventory.health = 100.0; b.update_damage_visual()
+	print("[bar] hidden at full hp: ", not b._bar.visible)
+	ok = ok and shown and not b._bar.visible and a._bar == null
 	print("[combat] RESULT ", "PASS" if ok else "FAIL")
 	get_tree().quit()

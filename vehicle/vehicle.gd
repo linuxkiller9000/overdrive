@@ -31,6 +31,8 @@ var _dmg_mat: ShaderMaterial = null
 var _dmg_shown: int = 0
 var _prev_lv: Vector3 = Vector3.ZERO
 var _grace: float = 2.0
+var _bar: MeshInstance = null
+const BAR_SHADER: Shader = preload("res://shaders/hull_bar.shader")
 const DMG_SHADER: Shader = preload("res://shaders/car_damage.shader")
 var drift: DriftController
 var stunt_detector: StuntDetector
@@ -124,9 +126,12 @@ func _collect_meshes(n: Node) -> void:
 
 # Damage look: a shared scorch/soot overlay (material_overlay) on every body mesh, driven by missing hull.
 func update_damage_visual() -> void:
-	if _body_meshes.empty() or inventory == null:
+	if inventory == null:
 		return
 	var dmg: float = clamp(1.0 - inventory.health / 100.0, 0.0, 1.0)
+	_update_bar(dmg)
+	if _body_meshes.empty():
+		return
 	var step: int = int(round(dmg * 20.0))
 	if step == _dmg_shown:
 		return
@@ -141,6 +146,31 @@ func update_damage_visual() -> void:
 	_dmg_mat.set_shader_param("damage", dmg)
 	for m in _body_meshes:
 		m.material_overlay = _dmg_mat
+
+# Floating hull bar over AI cars, shown only while damaged (the player has the HUD readout).
+func _update_bar(dmg: float) -> void:
+	if is_player:
+		return
+	if dmg <= 0.001:
+		if _bar != null:
+			_bar.visible = false
+		return
+	if _bar == null:
+		_bar = MeshInstance.new()
+		var q: QuadMesh = QuadMesh.new()
+		q.size = Vector2(1.5, 0.2)
+		_bar.mesh = q
+		_bar.material_override = ShaderMaterial.new()
+		_bar.material_override.shader = BAR_SHADER
+		_bar.cast_shadow = GeometryInstance.SHADOW_CASTING_SETTING_OFF
+		var top: float = 1.3
+		var bs: Vector3 = car_data.get("body_box_size") if car_data != null else Vector3.ZERO
+		if bs.x > 0.0:
+			top = float(car_data.get("body_box_y")) + bs.y * 0.5 + 0.55
+		_bar.translation = Vector3(0.0, top, 0.0)
+		add_child(_bar)
+	_bar.visible = true
+	_bar.material_override.set_shader_param("hull", 1.0 - dmg)
 
 func hurt(amount: float, attacker = null) -> void:
 	if inventory == null or is_wrecked or amount <= 0.0:
