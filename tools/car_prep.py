@@ -11,6 +11,7 @@ ap.add_argument('src'); ap.add_argument('dst')
 ap.add_argument('--tris', type=int, default=60000)
 ap.add_argument('--tex', type=int, default=1024)
 ap.add_argument('--length', type=float, default=4.5)
+ap.add_argument('--flip', action='store_true', help='rotate 180 deg about Y (front faces -Z in Godot)')
 a = ap.parse_args()
 
 scene = trimesh.load(a.src, force='scene')
@@ -82,6 +83,8 @@ for k, g in enumerate(groups.values()):
     # rotate so length is along Z
     if length_axis == 0:
         vv = vv[:, [2, 1, 0]] * np.array([1, 1, -1])  # swap x/z, keep right-handed via sign flip
+    if a.flip:
+        vv = vv * np.array([-1, 1, -1])
     used = np.unique(f)
     remap = -np.ones(len(vv), dtype=np.int64); remap[used] = np.arange(len(used))
     mesh = trimesh.Trimesh(vertices=vv[used], faces=remap[f], process=False)

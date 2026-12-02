@@ -32,6 +32,7 @@ var fx: VehicleFX
 var v_audio: VehicleAudio
 var paint_material: ShaderMaterial
 var _debug_label: Label = null
+var _has_model: bool = false
 
 func _ready() -> void:
 	if car_data == null:
@@ -64,6 +65,7 @@ func _ready() -> void:
 			wheels.append(child)
 
 	_setup_paint_material()
+	_apply_model()
 	_setup_lights()
 	_setup_wheels()
 	_last_safe_transform = global_transform
@@ -76,6 +78,31 @@ func _ready() -> void:
 		cl.layer = 50
 		cl.add_child(_debug_label)
 		add_child(cl)
+
+func _apply_model() -> void:
+	var mp: String = str(car_data.get("model_path"))
+	if mp == "" or not ResourceLoader.exists(mp):
+		return
+	var ps: PackedScene = load(mp) as PackedScene
+	if ps == null:
+		return
+	var vis: Node = get_node_or_null("Visuals")
+	var body: Node = get_node_or_null("Visuals/BodyLOD0")
+	if vis == null:
+		return
+	if body != null:
+		(body as MeshInstance).mesh = null
+	_has_model = true
+	var inst: Spatial = ps.instance()
+	var sc: float = float(car_data.get("model_scale"))
+	inst.scale = Vector3(sc, sc, sc)
+	# the wheel raycast origins sit 0.42 above the tyre contact line at rest, body origin is at the car centre
+	inst.translation = Vector3(0.0, float(car_data.get("model_y")), 0.0)
+	vis.add_child(inst)
+	for w in wheels:
+		var mi: Spatial = w.get_node_or_null("Mesh") as Spatial
+		if mi != null:
+			mi.visible = false
 
 func _setup_paint_material() -> void:
 	paint_material = ShaderMaterial.new()
@@ -90,6 +117,8 @@ func _setup_paint_material() -> void:
 var _tail_mat: SpatialMaterial
 
 func _setup_lights() -> void:
+	if _has_model:
+		return
 	# Emissive lamps: cheap, unshaded, and they read at 150 km/h at night.
 	var housing_mat: SpatialMaterial = SpatialMaterial.new()
 	housing_mat.albedo_color = Color("#0B0E16")

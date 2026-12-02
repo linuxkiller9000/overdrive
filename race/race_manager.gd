@@ -53,6 +53,27 @@ func _ready() -> void:
 	Audio.play_music("res://audio/music/race_overdrive_rush.wav")
 	_start_countdown()
 
+func _scan_roster(dir: String, out: Array) -> void:
+	var d: Directory = Directory.new()
+	if d.open(dir) != OK:
+		return
+	d.list_dir_begin(true, true)
+	var n: String = d.get_next()
+	while n != "":
+		if d.current_is_dir():
+			var tres: String = dir + "/" + n + "/" + n + ".tres"
+			if ResourceLoader.exists(tres):
+				out.append(tres)
+		n = d.get_next()
+	out.sort()
+
+func _roster() -> Array:
+	# Real models live in cars_generic (default) and cars_branded (optional, removable). Missing folders just give a shorter list.
+	var r: Array = []
+	_scan_roster("res://cars_generic", r)
+	_scan_roster("res://cars_branded", r)
+	return r
+
 func _spawn_grid(ai_count: int, ai_skill: int) -> void:
 	var vehicle_scene: PackedScene = load("res://vehicle/Vehicle.tscn")
 	var ai_names: Array = ["Viper", "Kestrel", "Nova", "DriftKing", "Pulse", "Spectre", "Apex"]
@@ -62,6 +83,16 @@ func _spawn_grid(ai_count: int, ai_skill: int) -> void:
 		v.is_player = (i == 0)
 		v.racer_name = "YOU" if i == 0 else ai_names[(i - 1) % ai_names.size()]
 		v.controls_enabled = false
+		var roster: Array = _roster()
+		var cpath: String = Game.selected_car_path
+		for a in OS.get_cmdline_args():
+			if a.begins_with("--car=") and i == 0:
+				cpath = a.substr(6)
+		if i > 0 and roster.size() > 0:
+			cpath = roster[(i * 5 + 1) % roster.size()]
+		var cd: Resource = load(cpath)
+		if cd != null:
+			v.car_data = cd
 		add_child(v)
 		if i < track.grid_transforms.size():
 			v.global_transform = track.grid_transforms[i]
