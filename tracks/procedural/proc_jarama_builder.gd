@@ -45,7 +45,6 @@ func _ready() -> void:
 		dl.directional_shadow_mode = DirectionalLight.SHADOW_ORTHOGONAL
 		dl.directional_shadow_max_distance = 130.0
 		dl.shadow_bias = 0.08
-		VisualServer.directional_shadow_atlas_set_size(2048)
 	_build_path()
 	_build_meshes()
 	_build_sky(dl)
