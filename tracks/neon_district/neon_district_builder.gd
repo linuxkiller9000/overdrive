@@ -4,12 +4,41 @@ extends Spatial
 const TRACK_WIDTH: float = 18.0
 const WALL_HEIGHT: float = 2.4
 
+export(String) var look_name: String = "night"
+var look: TrackLook
+
 var racing_path: Path
 var checkpoints: Array = []
 var grid_transforms: Array = []
 
+func _init() -> void:
+	look = TrackLook.night()
+	add_to_group("track_look")
+
 func _ready() -> void:
+	look = TrackLook.by_name(look_name)
+	_apply_look()
 	_build_circuit()
+
+func _apply_look() -> void:
+	var we: WorldEnvironment = get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if we != null and we.environment != null:
+		var env: Environment = we.environment
+		env.background_color = look.background_color
+		env.ambient_light_color = look.ambient_color
+		env.ambient_light_energy = look.ambient_energy
+		env.fog_enabled = look.fog_enabled
+		env.fog_color = look.fog_color
+		env.fog_depth_begin = look.fog_begin
+		env.fog_depth_end = look.fog_end
+		env.glow_enabled = look.glow_enabled
+		env.glow_intensity = look.glow_intensity
+		env.glow_strength = look.glow_strength
+		env.glow_bloom = look.glow_bloom
+	var dl: DirectionalLight = get_node_or_null("DirectionalLight") as DirectionalLight
+	if dl != null:
+		dl.light_color = look.sun_color
+		dl.light_energy = look.sun_energy
 
 func _build_circuit() -> void:
 	racing_path = Path.new()
@@ -38,12 +67,15 @@ func _build_circuit() -> void:
 	var road_mat: ShaderMaterial = ShaderMaterial.new()
 	if ResourceLoader.exists("res://shaders/wet_asphalt_gles2.shader"):
 		road_mat.shader = load("res://shaders/wet_asphalt_gles2.shader")
+		road_mat.set_shader_param("asphalt_color", look.asphalt_color)
+		road_mat.set_shader_param("puddle_tint", look.puddle_tint)
+		road_mat.set_shader_param("wetness", look.wetness)
 
 	var total_len: float = curve.get_baked_length()
 	var step_m: float = 20.0
 	var count: int = int(total_len / step_m)
-	var bldg_colors: Array = [Color("#121A2E"), Color("#18223C"), Color("#0F172A"), Color("#1E1B3A")]
-	var neon_colors: Array = [Color("#00E5FF"), Color("#FF2E88"), Color("#A259FF"), Color("#FFB800")]
+	var bldg_colors: Array = look.bldg_colors
+	var neon_colors: Array = look.neon_colors
 
 	for i in range(count):
 		var d0: float = i * step_m
@@ -60,7 +92,7 @@ func _build_circuit() -> void:
 
 		# Smooth side barriers: collision only, visual goes into the lit batch
 		var right: Vector3 = basis.x
-		var wall_col: Color = Color("#1B263B")
+		var wall_col: Color = look.wall_color
 		for side_w in [-1.0, 1.0]:
 			var wpos: Vector3 = mid + right * side_w * (TRACK_WIDTH * 0.5 + 0.5) + Vector3(0, WALL_HEIGHT * 0.5, 0)
 			_add_collision_box(wpos, basis, Vector3(1.0, WALL_HEIGHT, seg_len + 0.5))
@@ -88,12 +120,12 @@ func _build_circuit() -> void:
 							continue
 						var wz: float = (float(colw) - 1.0) * 4.6
 						var wpos: Vector3 = b_pos + face_off + basis.z * wz + Vector3(0, wy - h * 0.5, 0)
-						_push_box(wpos, basis, Vector3(0.14, 1.7, 2.6), Color("#0A0E1A"), false)
+						_push_box(wpos, basis, Vector3(0.14, 1.7, 2.6), look.window_frame_color, false)
 						if row % 2 == 1:
-							_push_box(wpos + right * side * -0.5 + Vector3(0, -0.95, 0), basis, Vector3(0.9, 0.12, 2.6), Color("#0E1424"), false)
+							_push_box(wpos + right * side * -0.5 + Vector3(0, -0.95, 0), basis, Vector3(0.9, 0.12, 2.6), look.balcony_color, false)
 						var wcol: Color = neon_colors[(i + row) % neon_colors.size()]
 						if ((i * 5 + row * 11 + colw * 7 + int(side > 0) * 3) % 6) == 0:
-							wcol = Color("#FFE8C8")
+							wcol = look.window_warm_color
 						else:
 							wcol = wcol.linear_interpolate(Color(1, 1, 1), 0.45)
 						var bright: float = 0.5 + float((i * 13 + row * 7 + colw * 3) % 5) * 0.125
@@ -109,14 +141,14 @@ func _build_circuit() -> void:
 
 		# Tunnel roof along segment 55%..68%
 		if i > int(count * 0.55) and i < int(count * 0.68):
-			_push_box(mid + Vector3(0, 8.5, 0), basis, Vector3(TRACK_WIDTH + 2.0, 1.2, seg_len + 0.5), Color("#0D1321"), false)
+			_push_box(mid + Vector3(0, 8.5, 0), basis, Vector3(TRACK_WIDTH + 2.0, 1.2, seg_len + 0.5), look.tunnel_roof_color, false)
 
 		# Barrel-roll curved ramp at ~78% lap
 		if i == int(count * 0.78):
 			var ramp_mat: SpatialMaterial = SpatialMaterial.new()
-			ramp_mat.albedo_color = Color("#FF2E88")
+			ramp_mat.albedo_color = look.ramp_color
 			ramp_mat.emission_enabled = true
-			ramp_mat.emission = Color("#FF2E88")
+			ramp_mat.emission = look.ramp_color
 			ramp_mat.emission_energy = 1.4
 			var ramp_basis: Basis = basis.rotated(basis.x, deg2rad(18.0)).rotated(basis.z, deg2rad(22.0))
 			_add_box_static(mid + Vector3(0, 0.8, 0), ramp_basis, Vector3(5.5, 0.5, 14.0), ramp_mat)
@@ -148,7 +180,7 @@ func _build_circuit() -> void:
 		var outside_x: Vector3 = -t_basis.x * (TRACK_WIDTH * 0.5 + 0.2)
 		for b_idx in range(6):
 			var bz: float = (float(b_idx) - 2.5) * 3.0
-			var bcol: Color = Color("#FFB800") if b_idx % 2 == 0 else Color("#101018")
+			var bcol: Color = look.chevron_a if b_idx % 2 == 0 else look.chevron_b
 			_push_box(t_mid + outside_x + t_basis.z * bz + Vector3(0, 2.2, 0), t_basis, Vector3(0.12, 1.6, 2.4), bcol, false)
 
 	# Braking markers at 100/50/25 m before the hairpin
@@ -158,7 +190,7 @@ func _build_circuit() -> void:
 		var mp: Vector3 = curve.interpolate_baked(md)
 		var ma: Vector3 = curve.interpolate_baked(fmod(md + 2.0, total_len))
 		var mb: Basis = Utils.basis_looking_at((ma - mp).normalized())
-		_push_box(mp + Vector3(0, 0.03, 0), mb, Vector3(TRACK_WIDTH * 0.3, 0.03, 0.4), Color("#FFFFFF"), true)
+		_push_box(mp + Vector3(0, 0.03, 0), mb, Vector3(TRACK_WIDTH * 0.3, 0.03, 0.4), look.braking_marker_color, true)
 
 	_flush_batches()
 
@@ -252,37 +284,37 @@ func _add_track_furniture(i: int, mid: Vector3, basis: Basis, neon_colors: Array
 	var up: Vector3 = Vector3(0, 1, 0)
 	# centre lane dashes
 	if i % 2 == 0:
-		_push_box(mid + up * 0.02, basis, Vector3(0.30, 0.04, 2.6), Color("#CFC8B4"), true)
+		_push_box(mid + up * 0.02, basis, Vector3(0.30, 0.04, 2.6), look.lane_dash_color, true)
 	# start/finish checker band
 	if i == 0:
 		for c in range(18):
 			for r in range(2):
 				var x: float = -TRACK_WIDTH * 0.5 + 0.5 + c * 1.0
-				var col: Color = Color("#B9B4A6") if (c + r) % 2 == 0 else Color("#0B0C12")
+				var col: Color = look.checker_light if (c + r) % 2 == 0 else look.checker_dark
 				_push_box(mid + basis.x * x + basis.z * (r * 0.55 - 0.28) + up * 0.03, basis,
 						Vector3(0.95, 0.04, 0.52), col, false)
 	# lamp posts, alternating sides, with a fake pool of light on the asphalt
 	if i % 3 == 0:
 		var side: float = 1.0 if int(i / 3) % 2 == 0 else -1.0
 		var base: Vector3 = mid + basis.x * side * (TRACK_WIDTH * 0.5 - 0.9) + up * 3.6
-		_push_box(base, basis, Vector3(0.20, 7.2, 0.20), Color("#0E1220"), false)
-		_push_box(base + up * 3.5 - basis.x * side * 0.8, basis, Vector3(2.2, 0.20, 0.55), Color("#FFE9B8"), true)
+		_push_box(base, basis, Vector3(0.20, 7.2, 0.20), look.lamp_pole_color, false)
+		_push_box(base + up * 3.5 - basis.x * side * 0.8, basis, Vector3(2.2, 0.20, 0.55), look.lamp_head_color, true)
 	# gantry over the road every 240 m
 	if i % 12 == 4:
 		var half: float = TRACK_WIDTH * 0.5 + 0.9
 		var variant: int = (i / 12) % 3
 		var g_col: Color = neon_colors[i % neon_colors.size()]
 		if variant == 2:
-			_push_box(mid + basis.x * half + up * 4.2, basis, Vector3(0.5, 8.4, 0.5), Color("#141A2A"), false)
-			_push_box(mid + basis.x * (half * 0.25) + up * 8.0, basis, Vector3(half * 1.6, 0.7, 0.5), Color("#141A2A"), false)
+			_push_box(mid + basis.x * half + up * 4.2, basis, Vector3(0.5, 8.4, 0.5), look.gantry_color, false)
+			_push_box(mid + basis.x * (half * 0.25) + up * 8.0, basis, Vector3(half * 1.6, 0.7, 0.5), look.gantry_color, false)
 			_push_box(mid + basis.x * (half * 0.25) + up * 7.4, basis, Vector3(half * 1.4, 0.16, 0.62), g_col, true)
 		else:
 			for s in [-1.0, 1.0]:
-				_push_box(mid + basis.x * s * half + up * 4.2, basis, Vector3(0.5, 8.4, 0.5), Color("#141A2A"), false)
-			_push_box(mid + up * 8.2, basis, Vector3(half * 2.0, 0.9, 0.5), Color("#141A2A"), false)
+				_push_box(mid + basis.x * s * half + up * 4.2, basis, Vector3(0.5, 8.4, 0.5), look.gantry_color, false)
+			_push_box(mid + up * 8.2, basis, Vector3(half * 2.0, 0.9, 0.5), look.gantry_color, false)
 			_push_box(mid + up * 7.5, basis, Vector3(half * 1.8, 0.16, 0.62), g_col, true)
 			if variant == 1:
-				_push_box(mid + up * 6.95, basis, Vector3(half * 2.0, 0.35, 0.4), Color("#141A2A"), false)
+				_push_box(mid + up * 6.95, basis, Vector3(half * 2.0, 0.35, 0.4), look.gantry_color, false)
 				_push_box(mid + up * 6.68, basis, Vector3(half * 1.8, 0.14, 0.52), g_col, true)
 
 func _push_quad(pos: Vector3, basis: Basis, size_xz: Vector2, color: Color) -> void:
@@ -328,6 +360,7 @@ func _add_batch(node_name: String, pos: PoolVector3Array, nrm: PoolVector3Array,
 	if not glow and ResourceLoader.exists("res://shaders/city_lit_gles2.shader"):
 		var smat: ShaderMaterial = ShaderMaterial.new()
 		smat.shader = load("res://shaders/city_lit_gles2.shader")
+		smat.set_shader_param("spill_color", look.spill_color)
 		mat = smat
 	else:
 		var spmat: SpatialMaterial = SpatialMaterial.new()

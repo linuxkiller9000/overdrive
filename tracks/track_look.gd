@@ -1,0 +1,162 @@
+class_name TrackLook
+extends Reference
+
+# Sky and environment
+var sky_top: Color = Color(0.031, 0.047, 0.122, 1.0)
+var sky_horizon: Color = Color(0.376, 0.165, 0.392, 1.0)
+var sky_ground: Color = Color(0.020, 0.027, 0.063, 1.0)
+
+var background_color: Color = Color(0.0627451, 0.0509804, 0.121569, 1.0)
+var ambient_color: Color = Color(0.203922, 0.254902, 0.415686, 1.0)
+var ambient_energy: float = 0.26
+
+var fog_enabled: bool = true
+var fog_color: Color = Color(0.101961, 0.0745098, 0.203922, 1.0)
+var fog_begin: float = 110.0
+var fog_end: float = 620.0
+
+var glow_enabled: bool = true
+var glow_intensity: float = 0.95
+var glow_strength: float = 1.1
+var glow_bloom: float = 0.3
+
+var sun_color: Color = Color(0.65, 0.82, 1.0, 1.0)
+var sun_energy: float = 0.75
+
+# Materials
+var asphalt_color: Color = Color(0.035, 0.04, 0.055, 1.0)
+var puddle_tint: Color = Color(0.08, 0.16, 0.28, 1.0)
+var wetness: float = 0.55
+var spill_color: Color = Color(0.0, 0.898, 1.0, 1.0)
+
+# Post
+var lut_path: String = "res://post/lut/neon_night_lut.png"
+var lut_strength: float = 0.65
+var exposure: float = 1.08
+
+# Builder palette
+var bldg_colors: Array = [Color("#121A2E"), Color("#18223C"), Color("#0F172A"), Color("#1E1B3A")]
+var neon_colors: Array = [Color("#00E5FF"), Color("#FF2E88"), Color("#A259FF"), Color("#FFB800")]
+var wall_color: Color = Color("#1B263B")
+var window_frame_color: Color = Color("#0A0E1A")
+var balcony_color: Color = Color("#0E1424")
+var window_warm_color: Color = Color("#FFE8C8")
+var tunnel_roof_color: Color = Color("#0D1321")
+var ramp_color: Color = Color("#FF2E88")
+var chevron_a: Color = Color("#FFB800")
+var chevron_b: Color = Color("#101018")
+var braking_marker_color: Color = Color("#FFFFFF")
+var lane_dash_color: Color = Color("#CFC8B4")
+var checker_light: Color = Color("#B9B4A6")
+var checker_dark: Color = Color("#0B0C12")
+var lamp_pole_color: Color = Color("#0E1220")
+var lamp_head_color: Color = Color("#FFE9B8")
+var gantry_color: Color = Color("#141A2A")
+
+static func night() -> TrackLook:
+	var t: TrackLook = load("res://tracks/track_look.gd").new()
+	t.sky_top = Color(0.031, 0.047, 0.122, 1.0)
+	t.sky_horizon = Color(0.376, 0.165, 0.392, 1.0)
+	t.sky_ground = Color(0.020, 0.027, 0.063, 1.0)
+
+	t.background_color = Color(0.0627451, 0.0509804, 0.121569, 1.0)
+	t.ambient_color = Color(0.203922, 0.254902, 0.415686, 1.0)
+	t.ambient_energy = 0.26
+
+	t.fog_enabled = true
+	t.fog_color = Color(0.101961, 0.0745098, 0.203922, 1.0)
+	t.fog_begin = 110.0
+	t.fog_end = 620.0
+
+	t.glow_enabled = true
+	t.glow_intensity = 0.95
+	t.glow_strength = 1.1
+	t.glow_bloom = 0.3
+
+	t.sun_color = Color(0.65, 0.82, 1.0, 1.0)
+	t.sun_energy = 0.75
+
+	t.asphalt_color = Color(0.035, 0.04, 0.055, 1.0)
+	t.puddle_tint = Color(0.08, 0.16, 0.28, 1.0)
+	t.wetness = 0.55
+	t.spill_color = Color(0.0, 0.898, 1.0, 1.0)
+
+	t.lut_path = "res://post/lut/neon_night_lut.png"
+	t.lut_strength = 0.65
+	t.exposure = 1.08
+
+	t.bldg_colors = [Color("#121A2E"), Color("#18223C"), Color("#0F172A"), Color("#1E1B3A")]
+	t.neon_colors = [Color("#00E5FF"), Color("#FF2E88"), Color("#A259FF"), Color("#FFB800")]
+	t.wall_color = Color("#1B263B")
+	t.window_frame_color = Color("#0A0E1A")
+	t.balcony_color = Color("#0E1424")
+	t.window_warm_color = Color("#FFE8C8")
+	t.tunnel_roof_color = Color("#0D1321")
+	t.ramp_color = Color("#FF2E88")
+	t.chevron_a = Color("#FFB800")
+	t.chevron_b = Color("#101018")
+	t.braking_marker_color = Color("#FFFFFF")
+	t.lane_dash_color = Color("#CFC8B4")
+	t.checker_light = Color("#B9B4A6")
+	t.checker_dark = Color("#0B0C12")
+	t.lamp_pole_color = Color("#0E1220")
+	t.lamp_head_color = Color("#FFE9B8")
+	t.gantry_color = Color("#141A2A")
+	return t
+
+static func day() -> TrackLook:
+	# UNVERIFIED, values are a first guess to be tuned by eye
+	var t: TrackLook = load("res://tracks/track_look.gd").new()
+	t.sky_top = Color(0.18, 0.45, 0.85, 1.0)
+	t.sky_horizon = Color(0.68, 0.83, 0.96, 1.0)
+	t.sky_ground = Color(0.28, 0.30, 0.32, 1.0)
+
+	t.background_color = Color(0.55, 0.74, 0.92, 1.0)
+	t.ambient_color = Color(0.75, 0.82, 0.92, 1.0)
+	t.ambient_energy = 0.72
+
+	t.fog_enabled = true
+	t.fog_color = Color(0.68, 0.82, 0.95, 1.0)
+	t.fog_begin = 240.0
+	t.fog_end = 1100.0
+
+	t.glow_enabled = false
+	t.glow_intensity = 0.25
+	t.glow_strength = 0.6
+	t.glow_bloom = 0.08
+
+	t.sun_color = Color(1.0, 0.95, 0.85, 1.0)
+	t.sun_energy = 1.45
+
+	t.asphalt_color = Color(0.14, 0.145, 0.155, 1.0)
+	t.puddle_tint = Color(0.20, 0.24, 0.28, 1.0)
+	t.wetness = 0.0
+	t.spill_color = Color(0.85, 0.90, 0.96, 1.0)
+
+	t.lut_path = "res://post/lut/neon_night_lut.png"
+	t.lut_strength = 0.0
+	t.exposure = 1.0
+
+	t.bldg_colors = [Color("#6A7482"), Color("#7B8490"), Color("#5B6572"), Color("#8A9099")]
+	t.neon_colors = [Color("#2B7CA8"), Color("#B84A5E"), Color("#6C5B8E"), Color("#C48A2C")]
+	t.wall_color = Color("#5A6270")
+	t.window_frame_color = Color("#2A303A")
+	t.balcony_color = Color("#464D58")
+	t.window_warm_color = Color("#D8E4EE")
+	t.tunnel_roof_color = Color("#262B34")
+	t.ramp_color = Color("#D9534F")
+	t.chevron_a = Color("#F0AD4E")
+	t.chevron_b = Color("#1F232A")
+	t.braking_marker_color = Color("#FFFFFF")
+	t.lane_dash_color = Color("#E8E4D8")
+	t.checker_light = Color("#E0DDD2")
+	t.checker_dark = Color("#1A1C22")
+	t.lamp_pole_color = Color("#3A404A")
+	t.lamp_head_color = Color("#FFF4D6")
+	t.gantry_color = Color("#434A54")
+	return t
+
+static func by_name(n: String) -> TrackLook:
+	if n.to_lower() == "day":
+		return day()
+	return night()

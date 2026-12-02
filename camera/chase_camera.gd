@@ -39,6 +39,23 @@ func _setup_sky() -> void:
 	mat.shader = load("res://shaders/sky_gradient_gles2.shader")
 	dome.material_override = mat
 	add_child(dome)
+	_refresh_sky()
+	call_deferred("_refresh_sky")
+
+func _refresh_sky() -> void:
+	var dome: MeshInstance = get_node_or_null("SkyDome") as MeshInstance
+	if dome == null or not (dome.material_override is ShaderMaterial):
+		return
+	var nodes: Array = get_tree().get_nodes_in_group("track_look")
+	if nodes.empty():
+		return
+	var lk = nodes[0].get("look")
+	if lk == null:
+		return
+	var mat: ShaderMaterial = dome.material_override as ShaderMaterial
+	mat.set_shader_param("top_color", lk.sky_top)
+	mat.set_shader_param("horizon_color", lk.sky_horizon)
+	mat.set_shader_param("ground_color", lk.sky_ground)
 
 func add_shake(amount: float) -> void:
 	if Settings.camera_shake:

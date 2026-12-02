@@ -10,8 +10,24 @@ func _ready() -> void:
 	if ResourceLoader.exists("res://post/lut/neon_night_lut.png"):
 		mat.set_shader_param("lut_texture", load("res://post/lut/neon_night_lut.png"))
 	rect.material = mat
+	_refresh_look()
+	call_deferred("_refresh_look")
 	Settings.connect("settings_changed", self, "_apply_preset")
 	_apply_preset()
+
+func _refresh_look() -> void:
+	if mat == null:
+		return
+	var nodes: Array = get_tree().get_nodes_in_group("track_look")
+	if nodes.empty():
+		return
+	var lk = nodes[0].get("look")
+	if lk == null:
+		return
+	if lk.lut_path != "" and ResourceLoader.exists(lk.lut_path):
+		mat.set_shader_param("lut_texture", load(lk.lut_path))
+	mat.set_shader_param("lut_strength", lk.lut_strength)
+	mat.set_shader_param("exposure", lk.exposure)
 
 func _apply_preset() -> void:
 	visible = true
