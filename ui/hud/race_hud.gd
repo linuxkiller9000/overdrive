@@ -121,6 +121,7 @@ const MiniMapScript = preload("res://ui/hud/minimap.gd")
 const ThreatScript = preload("res://ui/hud/threat_warning.gd")
 var _minimap: Control = null
 var _threat: Control = null
+const ChipScript = preload("res://ui/hud/powerup_chip.gd")
 const HullPipsScript = preload("res://ui/hud/hull_pips.gd")
 var _hull_pips: Control = null
 var _pu_panels: Array = []
@@ -139,7 +140,7 @@ func _build_powerup_bar() -> void:
 	box.set_anchors_and_margins_preset(Control.PRESET_CENTER_BOTTOM)
 	box.margin_left = -270.0
 	box.margin_right = 270.0
-	box.margin_top = -90.0
+	box.margin_top = -136.0
 	box.margin_bottom = -24.0
 	box.alignment = BoxContainer.ALIGN_CENTER
 	box.add_constant_override("separation", 10)
@@ -155,15 +156,9 @@ func _build_powerup_bar() -> void:
 	_intro(_hull_pips, 0, -80, 0.2)
 	_intro(box, 0, 80, 0.4)
 	for i in range(PowerUpInventory.MAX_SLOTS):
-		var pc: PanelContainer = PanelContainer.new()
-		pc.rect_min_size = Vector2(170, 54)
-		var l: Label = Label.new()
-		l.align = Label.ALIGN_CENTER
-		l.valign = Label.VALIGN_CENTER
-		pc.add_child(l)
-		box.add_child(pc)
-		_pu_panels.append(pc)
-		_pu_labels.append(l)
+		var chip: Control = ChipScript.new()
+		box.add_child(chip)
+		_pu_panels.append(chip)
 
 func _update_powerups(car: ArcadeVehicle) -> void:
 	if _pu_panels.empty():
@@ -171,29 +166,10 @@ func _update_powerups(car: ArcadeVehicle) -> void:
 	if car.inventory == null:
 		return
 	_hull_pips.set_hull(car.inventory.health, car.inventory.max_health)
-	if _sb_sel == null:
-		_sb_sel = StyleBoxFlat.new()
-		_sb_sel.bg_color = Color(S.ORANGE.r, S.ORANGE.g, S.ORANGE.b, 0.10)
-		_sb_sel.border_color = S.ORANGE
-		_sb_sel.border_width_bottom = 4
-		_sb_idle = StyleBoxEmpty.new()
 	for i in range(_pu_panels.size()):
 		var has: bool = i < car.inventory.slots.size()
 		var sel: bool = has and i == car.inventory.active_index
-		_pu_panels[i].add_stylebox_override("panel", _sb_sel if sel else _sb_idle)
-		var l: Label = _pu_labels[i]
-		if _fonts_ok and l.get_font("font") != null and not l.has_meta("styled"):
-			l.set_meta("styled", true)
-			l.add_font_override("font", S.glow_font(26, false))
-			l.add_color_override("font_color_shadow", Color(0, 0, 0, 0.6))
-			l.add_constant_override("shadow_offset_y", 2)
-		if has:
-			var id: String = str(car.inventory.slots[i])
-			l.text = str(PU_SHORT.get(id, id.to_upper()))
-			l.add_color_override("font_color", Color("#FFD27A") if sel else Color(0.75, 0.78, 0.85))
-		else:
-			l.text = "EMPTY"
-			l.add_color_override("font_color", Color(0.4, 0.43, 0.5))
+		_pu_panels[i].set_state(str(car.inventory.slots[i]) if has else "", sel)
 
 func set_countdown(sec: int) -> void:
 	if sec > 0:
