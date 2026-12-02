@@ -35,7 +35,8 @@ float hash12(vec2 p) {
 }
 
 void fragment() {
-	vec2 uv = UV;
+	// GLES2 delivers SCREEN_TEXTURE bottom-up relative to canvas UVs, so sample it flipped.
+	vec2 uv = vec2(UV.x, 1.0 - UV.y);
 	vec2 dir = uv - vec2(0.5);
 	float dist = length(dir);
 

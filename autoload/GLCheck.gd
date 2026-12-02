@@ -15,6 +15,8 @@ func _ready() -> void:
 	driver_name = OS.get_video_driver_name(driver_id)
 	adapter_name = VisualServer.get_video_adapter_name()
 	adapter_vendor = VisualServer.get_video_adapter_vendor()
+	if VisualServer.has_method("get_video_adapter_api_version"):
+		print("[GLCheck] GL API version string: %s" % str(VisualServer.get_video_adapter_api_version()))
 
 	var gl_override: String = OS.get_environment("MESA_GL_VERSION_OVERRIDE")
 	if gl_override != "":

@@ -7,6 +7,8 @@ var interval: float = 2.0
 var elapsed: float = 0.0
 var index: int = 0
 var no_post: bool = false
+var drive: bool = false
+var _drive_log_t: float = 0.0
 var _post_removed: bool = false
 
 func _ready() -> void:
@@ -15,6 +17,8 @@ func _ready() -> void:
 			out_dir = arg.split("=")[1]
 		elif arg == "--no-post":
 			no_post = true
+		elif arg == "--drive":
+			drive = true
 	if out_dir == "":
 		set_process(false)
 	else:
@@ -27,6 +31,45 @@ func _process(delta: float) -> void:
 	if elapsed >= interval:
 		elapsed = 0.0
 		_capture()
+
+func _physics_process(delta: float) -> void:
+	if not drive:
+		return
+	var scene: Node = get_tree().current_scene
+	if scene == null:
+		return
+	var car = scene.get("player_car")
+	if car == null or not is_instance_valid(car):
+		return
+	var track: Node = scene.get_node_or_null("NeonDistrict")
+	if track == null:
+		return
+	var curve: Curve3D = track.racing_path.curve
+	var pos: Vector3 = car.global_transform.origin
+	var length: float = curve.get_baked_length()
+	var off: float = curve.get_closest_offset(pos)
+	var ahead: Vector3 = curve.interpolate_baked(fmod(off + 14.0, length))
+	var to_target: Vector3 = (ahead - pos).normalized()
+	var fwd: Vector3 = -car.global_transform.basis.z
+	var side: float = fwd.cross(to_target).dot(Vector3.UP)
+	var steer: float = clamp(-side * 3.0, -1.0, 1.0)
+	Input.action_press("accelerate", 1.0)
+	if steer > 0.08:
+		Input.action_press("steer_right", clamp(steer, 0.0, 1.0))
+		Input.action_release("steer_left")
+	elif steer < -0.08:
+		Input.action_press("steer_left", clamp(-steer, 0.0, 1.0))
+		Input.action_release("steer_right")
+	else:
+		Input.action_release("steer_left")
+		Input.action_release("steer_right")
+	_drive_log_t += delta
+	if _drive_log_t >= 2.0:
+		_drive_log_t = 0.0
+		var cam: Camera = get_viewport().get_camera()
+		var cam_up: float = cam.global_transform.basis.y.y if cam != null else 0.0
+		var cam_fwd_y: float = cam.global_transform.basis.z.y if cam != null else 0.0
+		print("[Drive] kmh=%.0f off=%.0f/%.0f lap=%d car_up=%.2f cam_up=%.2f cam_fwd_y=%.2f pos=%s" % [car.speed_kmh, off, length, car.current_lap, car.global_transform.basis.y.y, cam_up, cam_fwd_y, str(pos)])
 
 func _diag() -> void:
 	var scene: Node = get_tree().current_scene

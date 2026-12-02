@@ -76,7 +76,7 @@ func _physics_process(delta: float) -> void:
 		race_time += delta
 		var curve: Curve3D = track.racing_path.curve
 		for r in racers:
-			var finished: bool = lap_tracker.update_racer(r, curve)
+			var finished: bool = lap_tracker.update_racer(r, track.checkpoints)
 			if finished and r == player_car:
 				_finish_race()
 				return

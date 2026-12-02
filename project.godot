@@ -375,7 +375,7 @@ OfflineEvents="*res://autoload/OfflineEvents.gd"
 EnhancedRenderer="*res://autoload/EnhancedRenderer.gd"
 Net="*res://net/network_manager.gd"
 Game="*res://autoload/Game.gd"
-Playtest="*res://tools/playtest.gd"
+Playtest="*res://autoload/playtest.gd"
 
 [display]
 
