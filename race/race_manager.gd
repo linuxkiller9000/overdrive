@@ -170,6 +170,10 @@ func _finish_race() -> void:
 	if career:
 		event_stars = Progression.score_event(ev, result)
 	var rewards: Dictionary = Progression.award_race_rewards(pos, player_car.stunts_count, player_car.takedowns_count)
+	var fans: int = Progression.fans_for_result(result, event_stars)
+	Progression.add_fans(fans)
+	rewards["fans"] = fans
+	rewards["reputation"] = Progression.reputation_name()
 	if career:
 		rewards["stars"] = event_stars
 		rewards["career"] = true

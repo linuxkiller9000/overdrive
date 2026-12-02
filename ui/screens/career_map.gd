@@ -170,7 +170,8 @@ func _draw() -> void:
 	var total: int = Progression.get_total_career_stars()
 	_txt_r(_f_big, CX + CW, 112, str(total), S.ORANGE)
 	_txt_r(_f_tiny, CX + CW, 140, "CAREER STARS", S.MUTED)
-	_txt_r(_f_small, CX + CW, 172, "%s CR" % _commas(int(Save.data.get("credits", 0))), S.MUTED)
+	_txt_r(_f_small, CX + CW, 172, "%s CR   ·   %s FANS   ·   %s" % [
+		_commas(int(Save.data.get("credits", 0))), _commas(Progression.get_fans()), Progression.reputation_name()], S.MUTED)
 	draw_rect(Rect2(CX, 196, CW, 2), Color("#1E2637"))
 	# rows
 	var open_ch: bool = _chapter_open(_ch)

@@ -53,20 +53,27 @@ func _build() -> void:
 	sub.text = ("%s  ·  %d LAPS" % [str(ev.mode).to_upper(), int(ev.laps)]) if ev != null else "FREE RUN"
 	add_child(sub)
 
-	_credits_l.rect_position = Vector2(762, 300)
+	_credits_l.rect_position = Vector2(762, 288)
 	_credits_l.rect_size = Vector2(400, 60)
 	S.float_label(_credits_l, 44, S.ORANGE)
 	_credits_l.text = "+CR 0"
 	add_child(_credits_l)
 
-	_xp_l.rect_position = Vector2(762, 372)
+	_xp_l.rect_position = Vector2(762, 356)
 	_xp_l.rect_size = Vector2(400, 60)
 	S.float_label(_xp_l, 44, S.CYAN)
 	_xp_l.text = "+XP 0"
 	add_child(_xp_l)
 
+	var fans := Label.new()
+	fans.rect_position = Vector2(762, 424)
+	fans.rect_size = Vector2(900, 44)
+	S.float_label(fans, 30, S.GREEN)
+	fans.text = "+FANS %s   ·   %s" % [_commas(int(rewards.get("fans", 0))), str(rewards.get("reputation", Progression.reputation_name()))]
+	add_child(fans)
+
 	# rules met / missed
-	var y: float = 496.0
+	var y: float = 520.0
 	if ev != null and int(ev.chapter) > 0:
 		var rs: Dictionary = {
 			"position": int(res.get("position", 99)),

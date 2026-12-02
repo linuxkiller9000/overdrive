@@ -23,7 +23,8 @@ static func create_default_data() -> Dictionary:
 		"upgrades": {},
 		"customization": {},
 		"best_times": {},
-		"career_stars": {}
+		"career_stars": {},
+		"fans": 0
 	}
 
 static func migrate_data(raw: Dictionary) -> Dictionary:

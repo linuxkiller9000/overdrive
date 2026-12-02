@@ -184,3 +184,53 @@ func score_event(ev, result: Dictionary) -> int:
 	var stars: int = evaluate_stars(ev, result)
 	set_event_stars(ev.id, stars)
 	return stars
+
+
+# ---- fans and reputation ----------------------------------------------------
+# Fans are the crowd you pull in. They only go up, they come from what you did
+# on track, and the reputation tier they buy you is what the career board and
+# the rival duels read.
+
+const REP_TIERS: Array = [0, 5000, 20000, 60000, 150000]
+const REP_NAMES: Array = ["ROOKIE", "CONTENDER", "NAME", "STAR", "LEGEND"]
+
+func get_fans() -> int:
+	return int(Save.data.get("fans", 0))
+
+func reputation_tier() -> int:
+	var f: int = get_fans()
+	var tier: int = 0
+	for i in range(REP_TIERS.size()):
+		if f >= int(REP_TIERS[i]):
+			tier = i
+	return tier
+
+func reputation_name() -> String:
+	return str(REP_NAMES[reputation_tier()])
+
+func next_tier_fans() -> int:
+	var tier: int = reputation_tier()
+	if tier >= REP_TIERS.size() - 1:
+		return int(REP_TIERS[REP_TIERS.size() - 1])
+	return int(REP_TIERS[tier + 1])
+
+# What a finished race is worth in fans. Stars count most, then contact, then place.
+func fans_for_result(result: Dictionary, stars: int = 0) -> int:
+	var pos: int = int(result.get("position", 99))
+	var total: int = int(result.get("total_racers", 8))
+	var stunts: int = int(result.get("stunts", 0))
+	var takedowns: int = int(result.get("takedowns", 0))
+	var gained: int = 120 * stars + 40 * stunts + 60 * takedowns + 15 * max(0, total - pos)
+	if pos == 1:
+		gained += 250
+	return int(max(0, gained))
+
+func add_fans(n: int) -> void:
+	if n <= 0:
+		return
+	Save.data["fans"] = get_fans() + n
+	Save.save_game()
+
+# Credits multiplier from reputation: 5 percent per tier, capped at 1.2x.
+func reputation_multiplier() -> float:
+	return min(1.2, 1.0 + 0.05 * float(reputation_tier()))

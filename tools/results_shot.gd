@@ -30,6 +30,9 @@ func _ready() -> void:
 		"stunts": 3, "takedowns": 1, "event_id": ev.id if ev != null else ""
 	}
 	var rewards: Dictionary = {"credits": 4200, "xp": 1150, "stars": 1}
+	var fans: int = Progression.fans_for_result(result, 3)
+	rewards["fans"] = fans
+	rewards["reputation"] = Progression.reputation_name()
 	if ev != null:
 		var stars: int = Progression.evaluate_stars(ev, result)
 		rewards["stars"] = stars
