@@ -15,6 +15,24 @@ func _ready() -> void:
 	if target_path != NodePath(""):
 		target = get_node_or_null(target_path) as ArcadeVehicle
 	Events.connect("takedown", self, "_on_takedown")
+	_setup_sky()
+
+func _setup_sky() -> void:
+	# GLES2 has no Sky resource, so the gradient lives on a dome parented to the camera.
+	if not ResourceLoader.exists("res://shaders/sky_gradient_gles2.shader"):
+		return
+	var dome: MeshInstance = MeshInstance.new()
+	dome.name = "SkyDome"
+	var sphere: SphereMesh = SphereMesh.new()
+	sphere.radius = 480.0
+	sphere.height = 960.0
+	sphere.radial_segments = 24
+	sphere.rings = 12
+	dome.mesh = sphere
+	var mat: ShaderMaterial = ShaderMaterial.new()
+	mat.shader = load("res://shaders/sky_gradient_gles2.shader")
+	dome.material_override = mat
+	add_child(dome)
 
 func add_shake(amount: float) -> void:
 	if Settings.camera_shake:

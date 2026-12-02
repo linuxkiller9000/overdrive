@@ -64,6 +64,8 @@ func _ready() -> void:
 			wheels.append(child)
 
 	_setup_paint_material()
+	_setup_lights()
+	_setup_wheels()
 	_last_safe_transform = global_transform
 
 	if is_player:
@@ -84,6 +86,50 @@ func _setup_paint_material() -> void:
 	var body_mesh: MeshInstance = get_node_or_null("Visuals/BodyLOD0") as MeshInstance
 	if body_mesh != null:
 		body_mesh.material_override = paint_material
+
+var _tail_mat: SpatialMaterial
+
+func _setup_lights() -> void:
+	# Emissive lamps: cheap, unshaded, and they read at 150 km/h at night.
+	var head_mat: SpatialMaterial = SpatialMaterial.new()
+	head_mat.flags_unshaded = true
+	head_mat.albedo_color = Color("#CFEFFF")
+	head_mat.emission_enabled = true
+	head_mat.emission = Color("#9BE7FF")
+	head_mat.emission_energy = 2.4
+	for sx in [-0.62, 0.62]:
+		var lamp: MeshInstance = MeshInstance.new()
+		var lmesh: CubeMesh = CubeMesh.new()
+		lmesh.size = Vector3(0.36, 0.13, 0.10)
+		lmesh.material = head_mat
+		lamp.mesh = lmesh
+		lamp.translation = Vector3(sx, 0.50, -2.27)
+		add_child(lamp)
+
+	_tail_mat = SpatialMaterial.new()
+	_tail_mat.flags_unshaded = true
+	_tail_mat.albedo_color = Color("#FF2E88")
+	_tail_mat.emission_enabled = true
+	_tail_mat.emission = Color("#FF2E88")
+	_tail_mat.emission_energy = 1.2
+	var bar: MeshInstance = MeshInstance.new()
+	var bmesh: CubeMesh = CubeMesh.new()
+	bmesh.size = Vector3(1.30, 0.10, 0.08)
+	bmesh.material = _tail_mat
+	bar.mesh = bmesh
+	bar.translation = Vector3(0.0, 0.60, 2.30)
+	add_child(bar)
+
+func _setup_wheels() -> void:
+	# Dark rubber tyres instead of untextured white cylinders.
+	var tyre: SpatialMaterial = SpatialMaterial.new()
+	tyre.albedo_color = Color("#0B0E16")
+	tyre.roughness = 0.95
+	tyre.metallic = 0.0
+	for w in wheels:
+		var mi: MeshInstance = w.get_node_or_null("Mesh") as MeshInstance
+		if mi != null:
+			mi.material_override = tyre
 
 func set_paint_color(col: Color) -> void:
 	if paint_material != null:
@@ -169,6 +215,9 @@ func _physics_process(delta: float) -> void:
 	elif not is_grounded:
 		# Gentle air stabilization
 		angular_velocity.x = lerp(angular_velocity.x, 0.0, delta * 1.4)
+
+	if _tail_mat != null:
+		_tail_mat.emission_energy = 3.0 if brake_input > 0.05 else 1.2
 
 	# Stunts
 	var local_ang: Vector3 = global_transform.basis.xform_inv(angular_velocity)

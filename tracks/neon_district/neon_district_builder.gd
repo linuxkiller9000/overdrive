@@ -58,30 +58,42 @@ func _build_circuit() -> void:
 		# Road deck + collision
 		_add_box_static(mid - Vector3(0, 0.5, 0), basis, Vector3(TRACK_WIDTH, 1.0, seg_len + 0.5), road_mat)
 
-		# Smooth side barriers
+		# Smooth side barriers: collision only, visual goes into the lit batch
 		var right: Vector3 = basis.x
-		var wall_mat: SpatialMaterial = SpatialMaterial.new()
-		wall_mat.albedo_color = Color("#1B263B")
-		_add_box_static(mid + right * (TRACK_WIDTH * 0.5 + 0.5) + Vector3(0, WALL_HEIGHT * 0.5, 0), basis, Vector3(1.0, WALL_HEIGHT, seg_len + 0.5), wall_mat)
-		_add_box_static(mid - right * (TRACK_WIDTH * 0.5 + 0.5) + Vector3(0, WALL_HEIGHT * 0.5, 0), basis, Vector3(1.0, WALL_HEIGHT, seg_len + 0.5), wall_mat)
+		var wall_col: Color = Color("#1B263B")
+		for side_w in [-1.0, 1.0]:
+			var wpos: Vector3 = mid + right * side_w * (TRACK_WIDTH * 0.5 + 0.5) + Vector3(0, WALL_HEIGHT * 0.5, 0)
+			_add_collision_box(wpos, basis, Vector3(1.0, WALL_HEIGHT, seg_len + 0.5))
+			_push_box(wpos, basis, Vector3(1.0, WALL_HEIGHT, seg_len + 0.5), wall_col, false)
 
 		# Modular city skyline buildings (varied heights/colors to prevent repetition)
 		if i % 2 == 0:
 			for side in [-1.0, 1.0]:
 				var h: float = 18.0 + float((i * 17 + int(side + 2) * 13) % 44)
 				var b_pos: Vector3 = mid + right * side * (TRACK_WIDTH * 0.5 + 14.0) + Vector3(0, h * 0.5, 0)
-				var b_mat: SpatialMaterial = SpatialMaterial.new()
-				b_mat.albedo_color = bldg_colors[(i + int(side > 0)) % bldg_colors.size()]
-				b_mat.emission_enabled = true
-				b_mat.emission = neon_colors[i % neon_colors.size()]
-				b_mat.emission_energy = 0.25
-				_add_visual_box(b_pos, basis, Vector3(16.0, h, 16.0), b_mat)
+				var b_col: Color = bldg_colors[(i + int(side > 0)) % bldg_colors.size()]
+				_push_box(b_pos, basis, Vector3(16.0, h, 16.0), b_col, false)
+				var face_off: Vector3 = right * side * -8.05
+				for row in range(5):
+					for colw in range(3):
+						if ((i * 7 + row * 3 + colw * 5 + int(side > 0) * 11) % 4) == 0:
+							continue
+						var wy: float = 3.0 + row * 3.4
+						if wy > h - 2.0:
+							continue
+						var wz: float = (float(colw) - 1.0) * 4.6
+						var wpos: Vector3 = b_pos + face_off + basis.z * wz + Vector3(0, wy - h * 0.5, 0)
+						var wcol: Color = neon_colors[(i + row) % neon_colors.size()]
+						wcol = wcol.linear_interpolate(Color(1, 1, 1), 0.45)
+						wcol.a = 1.0
+						_push_box(wpos, basis, Vector3(0.12, 1.5, 2.4), wcol, true)
+				var sign_col: Color = neon_colors[(i * 3 + int(side > 0)) % neon_colors.size()]
+				var spos: Vector3 = b_pos + face_off + basis.z * -6.2 + Vector3(0, h * 0.22, 0)
+				_push_box(spos, basis, Vector3(0.16, h * 0.5, 1.5), sign_col, true)
 
 		# Tunnel roof along segment 55%..68%
 		if i > int(count * 0.55) and i < int(count * 0.68):
-			var roof_mat: SpatialMaterial = SpatialMaterial.new()
-			roof_mat.albedo_color = Color("#0D1321")
-			_add_visual_box(mid + Vector3(0, 8.5, 0), basis, Vector3(TRACK_WIDTH + 2.0, 1.2, seg_len + 0.5), roof_mat)
+			_push_box(mid + Vector3(0, 8.5, 0), basis, Vector3(TRACK_WIDTH + 2.0, 1.2, seg_len + 0.5), Color("#0D1321"), false)
 
 		# Barrel-roll curved ramp at ~78% lap
 		if i == int(count * 0.78):
@@ -108,6 +120,8 @@ func _build_circuit() -> void:
 		var lateral: float = -3.4 if col == 0 else 3.4
 		grid_transforms.append(Transform(b, pos + b.x * lateral + Vector3(0, 0.45, 0)))
 
+	_flush_batches()
+
 func _add_box_static(pos: Vector3, basis: Basis, size: Vector3, mat: Material) -> void:
 	var sb: StaticBody = StaticBody.new()
 	sb.transform = Transform(basis, pos)
@@ -124,6 +138,16 @@ func _add_box_static(pos: Vector3, basis: Basis, size: Vector3, mat: Material) -
 	sb.add_child(mi)
 	add_child(sb)
 
+func _add_collision_box(pos: Vector3, basis: Basis, size: Vector3) -> void:
+	var sb: StaticBody = StaticBody.new()
+	sb.transform = Transform(basis, pos)
+	var cs: CollisionShape = CollisionShape.new()
+	var box: BoxShape = BoxShape.new()
+	box.extents = size * 0.5
+	cs.shape = box
+	sb.add_child(cs)
+	add_child(sb)
+
 func _add_visual_box(pos: Vector3, basis: Basis, size: Vector3, mat: Material) -> void:
 	var mi: MeshInstance = MeshInstance.new()
 	mi.transform = Transform(basis, pos)
@@ -132,3 +156,79 @@ func _add_visual_box(pos: Vector3, basis: Basis, size: Vector3, mat: Material) -
 	mi.mesh = cm
 	mi.material_override = mat
 	add_child(mi)
+
+# ---------------------------------------------------------------------------
+# Batched city geometry: every wall, building, window and neon sign is merged
+# into two ArrayMeshes (one lit, one unshaded), so the district costs two draw
+# calls instead of hundreds of separate MeshInstance nodes.
+# ---------------------------------------------------------------------------
+var _lit_pos: PoolVector3Array = PoolVector3Array()
+var _lit_nrm: PoolVector3Array = PoolVector3Array()
+var _lit_col: PoolColorArray = PoolColorArray()
+var _glow_pos: PoolVector3Array = PoolVector3Array()
+var _glow_nrm: PoolVector3Array = PoolVector3Array()
+var _glow_col: PoolColorArray = PoolColorArray()
+
+const FACE_CORNERS: Array = [
+	[Vector3(1, -1, -1), Vector3(1, 1, -1), Vector3(1, 1, 1), Vector3(1, -1, 1)],
+	[Vector3(-1, -1, 1), Vector3(-1, 1, 1), Vector3(-1, 1, -1), Vector3(-1, -1, -1)],
+	[Vector3(-1, 1, -1), Vector3(1, 1, -1), Vector3(1, 1, 1), Vector3(-1, 1, 1)],
+	[Vector3(-1, -1, 1), Vector3(1, -1, 1), Vector3(1, -1, -1), Vector3(-1, -1, -1)],
+	[Vector3(-1, -1, 1), Vector3(-1, 1, 1), Vector3(1, 1, 1), Vector3(1, -1, 1)],
+	[Vector3(1, -1, -1), Vector3(1, 1, -1), Vector3(-1, 1, -1), Vector3(-1, -1, -1)],
+]
+const FACE_NORMALS: Array = [
+	Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(0, 1, 0),
+	Vector3(0, -1, 0), Vector3(0, 0, 1), Vector3(0, 0, -1),
+]
+
+func _push_box(pos: Vector3, basis: Basis, size: Vector3, color: Color, glow: bool) -> void:
+	var t: Transform = Transform(basis, pos)
+	var half: Vector3 = size * 0.5
+	for f in range(6):
+		var n: Vector3 = basis.xform(FACE_NORMALS[f]).normalized()
+		var corners: Array = FACE_CORNERS[f]
+		var a: Vector3 = t.xform(Vector3(corners[0].x * half.x, corners[0].y * half.y, corners[0].z * half.z))
+		var b: Vector3 = t.xform(Vector3(corners[1].x * half.x, corners[1].y * half.y, corners[1].z * half.z))
+		var c: Vector3 = t.xform(Vector3(corners[2].x * half.x, corners[2].y * half.y, corners[2].z * half.z))
+		var d: Vector3 = t.xform(Vector3(corners[3].x * half.x, corners[3].y * half.y, corners[3].z * half.z))
+		for tri in [[a, b, c], [a, c, d]]:
+			for v in tri:
+				if glow:
+					_glow_pos.append(v)
+					_glow_nrm.append(n)
+					_glow_col.append(color)
+				else:
+					_lit_pos.append(v)
+					_lit_nrm.append(n)
+					_lit_col.append(color)
+
+func _flush_batches() -> void:
+	_add_batch("CityLit", _lit_pos, _lit_nrm, _lit_col, false)
+	_add_batch("CityNeon", _glow_pos, _glow_nrm, _glow_col, true)
+	_lit_pos = PoolVector3Array(); _lit_nrm = PoolVector3Array(); _lit_col = PoolColorArray()
+	_glow_pos = PoolVector3Array(); _glow_nrm = PoolVector3Array(); _glow_col = PoolColorArray()
+
+func _add_batch(node_name: String, pos: PoolVector3Array, nrm: PoolVector3Array, col: PoolColorArray, glow: bool) -> void:
+	if pos.size() == 0:
+		return
+	var arrays: Array = []
+	arrays.resize(ArrayMesh.ARRAY_MAX)
+	arrays[ArrayMesh.ARRAY_VERTEX] = pos
+	arrays[ArrayMesh.ARRAY_NORMAL] = nrm
+	arrays[ArrayMesh.ARRAY_COLOR] = col
+	var mesh: ArrayMesh = ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var mat: SpatialMaterial = SpatialMaterial.new()
+	mat.vertex_color_use_as_albedo = true
+	if glow:
+		mat.flags_unshaded = true
+	else:
+		mat.roughness = 0.92
+		mat.metallic = 0.05
+	var mi: MeshInstance = MeshInstance.new()
+	mi.name = node_name
+	mi.mesh = mesh
+	mi.material_override = mat
+	add_child(mi)
+	print("[NeonDistrict] %s batch: %d verts, 1 draw call" % [node_name, pos.size()])
