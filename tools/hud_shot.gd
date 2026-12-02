@@ -9,7 +9,7 @@ func _ready() -> void:
 	_car.is_player = true
 	add_child(_car)
 	_car.pickup_powerup("homing_triple"); _car.pickup_powerup("shield")
-	_car.inventory.cycle_slot()
+	_car.inventory.cycle_slot(); _car.inventory.health = 72.0
 func _process(_d: float) -> void:
 	_n += 1
 	_hud.update_hud(_car, 3, 8, 3, 61.2, false)
