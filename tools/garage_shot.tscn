@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=2]
+
+[ext_resource path="res://tools/garage_shot.gd" type="Script" id=1]
+
+[node name="GarageShot" type="Node"]
+script = ExtResource( 1 )

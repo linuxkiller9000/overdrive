@@ -82,8 +82,8 @@ func _build_stage() -> void:
 	var e := Environment.new()
 	e.background_mode = Environment.BG_COLOR
 	e.background_color = Color("#07090F")
-	e.ambient_light_color = Color("#1A2333")
-	e.ambient_light_energy = 0.55
+	e.ambient_light_color = Color("#22303F")
+	e.ambient_light_energy = 0.85
 	e.glow_enabled = true
 	e.glow_intensity = 0.9
 	env.environment = e
@@ -91,24 +91,47 @@ func _build_stage() -> void:
 
 	var key := DirectionalLight.new()
 	key.light_color = Color("#B8E8FF")
-	key.light_energy = 1.15
+	key.light_energy = 1.55
 	key.rotation_degrees = Vector3(-38.0, -34.0, 0.0)
 	_stage_root.add_child(key)
 
 	var rim := OmniLight.new()
 	rim.light_color = Color("#F2A33A")
-	rim.light_energy = 2.2
-	rim.omni_range = 14.0
-	rim.translation = Vector3(3.4, 2.4, -3.6)
+	rim.light_energy = 0.65
+	rim.omni_range = 10.0
+	rim.translation = Vector3(5.2, 2.6, -6.5)
 	_stage_root.add_child(rim)
+
+	var rim2 := OmniLight.new()
+	rim2.light_color = Color("#00E5FF")
+	rim2.light_energy = 0.28
+	rim2.omni_range = 10.0
+	rim2.translation = Vector3(-5.2, 2.4, -6.0)
+	_stage_root.add_child(rim2)
+
+	var fill := OmniLight.new()
+	fill.light_color = Color("#DCE8FF")
+	fill.light_energy = 0.75
+	fill.omni_range = 14.0
+	fill.translation = Vector3(0.0, 2.2, 6.0)
+	_stage_root.add_child(fill)
+
+	var spot := SpotLight.new()
+	spot.light_color = Color("#FFFFFF")
+	spot.light_energy = 3.4
+	spot.spot_range = 16.0
+	spot.spot_angle = 44.0
+	spot.translation = Vector3(0.6, 6.4, 0.0)
+	spot.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+	_stage_root.add_child(spot)
 
 	# dark floor with a lit turntable disc
 	var floor_mi := MeshInstance.new()
 	var pm := PlaneMesh.new()
-	pm.size = Vector2(40.0, 40.0)
+	pm.size = Vector2(300.0, 300.0)
 	floor_mi.mesh = pm
 	var fm := SpatialMaterial.new()
-	fm.albedo_color = Color("#0B0E16")
+	fm.albedo_color = Color("#080A11")
 	fm.roughness = 0.35
 	fm.metallic = 0.2
 	floor_mi.material_override = fm
@@ -116,42 +139,41 @@ func _build_stage() -> void:
 
 	var disc := MeshInstance.new()
 	var cm := CylinderMesh.new()
-	cm.top_radius = 3.3
-	cm.bottom_radius = 3.3
+	cm.top_radius = 4.4
+	cm.bottom_radius = 4.4
 	cm.height = 0.12
 	cm.radial_segments = 48
 	disc.mesh = cm
 	var dm := SpatialMaterial.new()
-	dm.albedo_color = Color("#12161F")
-	dm.metallic = 0.65
-	dm.roughness = 0.28
+	dm.albedo_color = Color("#202838")
+	dm.metallic = 0.5
+	dm.roughness = 0.34
+	dm.emission_enabled = true
+	dm.emission = Color("#123044")
+	dm.emission_energy = 0.12
 	disc.material_override = dm
 	disc.translation = Vector3(0.0, 0.06, 0.0)
 	_stage_root.add_child(disc)
 
-	var glow := MeshInstance.new()
-	var tm := TorusMesh.new()
-	tm.inner_radius = 3.2
-	tm.outer_radius = 3.32
-	tm.rings = 64
-	glow.mesh = tm
-	var gm := SpatialMaterial.new()
-	gm.albedo_color = S.CYAN
-	gm.emission_enabled = true
-	gm.emission = S.CYAN
-	gm.emission_energy = 1.6
-	glow.material_override = gm
-	glow.translation = Vector3(0.0, 0.13, 0.0)
-	_stage_root.add_child(glow)
+	var wall := MeshInstance.new()
+	var wb := CubeMesh.new()
+	wb.size = Vector3(60.0, 16.0, 0.5)
+	wall.mesh = wb
+	var wm := SpatialMaterial.new()
+	wm.albedo_color = Color("#0A0D15")
+	wm.roughness = 0.9
+	wall.material_override = wm
+	wall.translation = Vector3(0.0, 8.0, -12.0)
+	_stage_root.add_child(wall)
 
 	_pivot = Spatial.new()
 	_pivot.translation = Vector3(0.0, 0.13, 0.0)
 	_stage_root.add_child(_pivot)
 
 	_cam = Camera.new()
-	_cam.translation = Vector3(0.0, 1.55, 7.4)
-	_cam.rotation_degrees = Vector3(-7.0, 0.0, 0.0)
-	_cam.fov = 42.0
+	_cam.translation = Vector3(-1.25, 1.45, 7.35)
+	_cam.rotation_degrees = Vector3(-4.0, 0.0, 0.0)
+	_cam.fov = 40.0
 	_cam.current = true
 	_stage_root.add_child(_cam)
 
@@ -220,8 +242,8 @@ func _build_ui() -> void:
 	# right column: floating bars
 	for i in range(4):
 		var b := _Bar.new()
-		b.rect_position = Vector2(1080, 560 + i * 74)
-		b.rect_size = Vector2(760, 58)
+		b.rect_position = Vector2(1180, 548 + i * 76)
+		b.rect_size = Vector2(680, 58)
 		b.accent = [S.CYAN, S.ORANGE, S.GREEN, S.RED][i]
 		add_child(b)
 		_bars.append(b)
@@ -249,7 +271,7 @@ func _build_ui() -> void:
 	var paint := Act.new()
 	add_child(paint)
 	paint.setup("PAINT", "ghost")
-	paint.rect_position = Vector2(1080, 900)
+	paint.rect_position = Vector2(1120, 900)
 	paint.connect("pressed", self, "_paint")
 
 	var act := Act.new()
@@ -297,9 +319,10 @@ func _apply_car() -> void:
 				_pivot.add_child(_model)
 	if not _can_draw:
 		return
-	var unlocked: bool = Progression.is_car_unlocked(car.id)
+	var unlocked: bool = Progression.is_car_unlocked(car.id) or car.blueprints_required <= 0
 	_name_l.text = car.display_name.to_upper()
-	_maker_l.text = car.manufacturer.to_upper()
+	var maker: String = car.manufacturer.to_upper()
+	_maker_l.text = "" if maker.find("REAL") >= 0 else maker
 	_class_l.text = "CLASS %s" % car.car_class
 	_rank_l.text = "%d" % Progression.get_effective_rank(car)
 	if unlocked:
@@ -366,7 +389,7 @@ func _find_mesh(n: Node) -> MeshInstance:
 func _select() -> void:
 	if car == null:
 		return
-	if not Progression.is_car_unlocked(car.id):
+	if not (Progression.is_car_unlocked(car.id) or car.blueprints_required <= 0):
 		Audio.play_ui_back()
 		return
 	Audio.play_ui_click()
@@ -385,8 +408,8 @@ func _process(delta: float) -> void:
 	_pivot.rotate_y(delta * 0.28)
 	var breathe: float = sin(_spin * 0.7) * 0.06
 	if _cam != null:
-		_cam.translation.y = 1.55 + breathe
-		_cam.look_at(_pivot.global_transform.origin + Vector3(0.0, 0.55, 0.0), Vector3.UP)
+		_cam.translation.y = 1.45 + breathe
+		_cam.look_at(_pivot.global_transform.origin + Vector3(1.1, 0.62, 0.0), Vector3.UP)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_left") or event.is_action_pressed("steer_left"):
