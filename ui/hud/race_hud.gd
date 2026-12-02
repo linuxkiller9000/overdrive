@@ -42,6 +42,10 @@ func _ready() -> void:
 
 const NitroBarScript = preload("res://ui/hud/nitro_bar.gd")
 var _nitro_fx: Control = null
+const MiniMapScript = preload("res://ui/hud/minimap.gd")
+const ThreatScript = preload("res://ui/hud/threat_warning.gd")
+var _minimap: Control = null
+var _threat: Control = null
 const HullPipsScript = preload("res://ui/hud/hull_pips.gd")
 var _hull_pips: Control = null
 var _pu_panels: Array = []
@@ -160,3 +164,17 @@ func _on_nitro_gain(car, amount: float, reason: String) -> void:
 	# stunts and takedowns already have their own popup; show the others here
 	if car is ArcadeVehicle and car.is_player and (reason == "NEAR MISS" or reason == "AIRTIME"):
 		stunt_popup.show_popup("%s +%d" % [reason, int(round(amount))], Color("#4DFF7A"))
+
+func set_map_data(curve: Curve3D, racers: Array, player) -> void:
+	if _minimap == null:
+		_minimap = MiniMapScript.new()
+		_minimap.set_anchors_and_margins_preset(Control.PRESET_BOTTOM_LEFT)
+		_minimap.margin_left = 40.0
+		_minimap.margin_top = -320.0
+		_minimap.margin_right = 320.0
+		_minimap.margin_bottom = -40.0
+		add_child(_minimap)
+		_threat = ThreatScript.new()
+		add_child(_threat)
+	_minimap.set_data(curve, racers, player)
+	_threat.car = player

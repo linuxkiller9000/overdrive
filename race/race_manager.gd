@@ -140,6 +140,7 @@ func _physics_process(delta: float) -> void:
 		for ai in _ai_drivers:
 			ai.set_rubberband(player_car.race_progress - ai.vehicle.race_progress)
 		if hud != null:
+			hud.set_map_data(curve, racers, player_car)
 			hud.update_hud(player_car, player_pos, racers.size(), total_laps, race_time, RespawnHelper.is_wrong_way(player_car, curve))
 		if post_fx != null:
 			if is_instance_valid(post_fx):
