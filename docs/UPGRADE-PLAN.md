@@ -95,6 +95,26 @@ Frame budget status first, because it gates everything below.
 16. **Loading screen.** Add car art and a tip line (`ui/screens/LoadingScreen.tscn`).
     Size: **S**.
 
+
+## Multiplayer: full garage for everyone (his requirement)
+
+In multiplayer every car is unlocked and free for every player. No purchases, no
+blueprint unlocks, no progression gate, no rank requirement. Single-player career keeps
+its progression; multiplayer ignores it.
+
+Where this lands in the code:
+- `net/network_manager.gd` + `ui/screens/MultiplayerLobby.tscn`: the lobby builds its car
+  list from all 32 `data/cars/*.tres` instead of the unlocked subset, and the selected car
+  is sent to the server as part of the player state.
+- `autoload/Progression.gd`: add an explicit "unlock checks do not apply in multiplayer"
+  path rather than special-casing it at each call site, so career and multiplayer cannot
+  drift apart.
+- `autoload/Save.gd`: nothing changes; multiplayer must not write unlocks.
+- Guard: a test that the multiplayer car list size equals the total car count, so a later
+  content pack cannot quietly re-gate it.
+
+Size: **S** for the lobby and the progression switch, **S** for the test.
+
 ## What I would not do yet
 
 - No GLES3 "Enhanced" mode, no GPU particles, no SSR/SSAO: the floor is OpenGL 2.1 and

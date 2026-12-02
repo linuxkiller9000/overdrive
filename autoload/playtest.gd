@@ -99,7 +99,11 @@ func _capture() -> void:
 	var scene_path: String = "?"
 	if get_tree().current_scene != null:
 		scene_path = get_tree().current_scene.filename
-	print("[Playtest] %s scene=%s fps=%d err=%d" % [path, scene_path, Engine.get_frames_per_second(), err])
+	var car = get_tree().current_scene.get("player_car") if get_tree().current_scene != null else null
+	var car_info: String = ""
+	if car != null and is_instance_valid(car):
+		car_info = " speed=%.0f lap=%d pos=%d/%d" % [car.speed_kmh, car.current_lap, int(car.race_progress * 0) + 0, 0]
+	print("[Playtest] %s scene=%s fps=%d err=%d%s" % [path, scene_path, Engine.get_frames_per_second(), err, car_info])
 	_diag()
 	if no_post and not _post_removed and get_tree().current_scene != null:
 		var pp: Node = get_tree().current_scene.get_node_or_null("PostProcess")
