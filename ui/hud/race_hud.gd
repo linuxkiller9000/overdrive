@@ -40,9 +40,8 @@ func _ready() -> void:
 		else:
 			_drift_chain_label = br.get_node("DriftChainLabel") as Label
 
-var _hull_label: Label = null
-var _hull_bar: ProgressBar = null
-var _hull_fill: StyleBoxFlat = null
+const HullPipsScript = preload("res://ui/hud/hull_pips.gd")
+var _hull_pips: Control = null
 var _pu_panels: Array = []
 var _pu_labels: Array = []
 const PU_SHORT: Dictionary = {
@@ -65,29 +64,13 @@ func _build_powerup_bar() -> void:
 	box.add_constant_override("separation", 10)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(box)
-	_hull_bar = ProgressBar.new()
-	_hull_bar.set_anchors_and_margins_preset(Control.PRESET_CENTER_TOP)
-	_hull_bar.margin_left = -230.0
-	_hull_bar.margin_right = 230.0
-	_hull_bar.margin_top = 22.0
-	_hull_bar.margin_bottom = 46.0
-	_hull_bar.min_value = 0.0
-	_hull_bar.max_value = 100.0
-	_hull_bar.percent_visible = false
-	var bg: StyleBoxFlat = StyleBoxFlat.new()
-	bg.bg_color = Color(0.04, 0.05, 0.07, 0.75)
-	bg.set_border_width_all(2)
-	bg.border_color = Color(0.02, 0.02, 0.03, 0.95)
-	_hull_bar.add_stylebox_override("bg", bg)
-	_hull_fill = StyleBoxFlat.new()
-	_hull_fill.bg_color = Color("#5CCB61")
-	_hull_bar.add_stylebox_override("fg", _hull_fill)
-	add_child(_hull_bar)
-	_hull_label = Label.new()
-	_hull_label.align = Label.ALIGN_CENTER
-	_hull_label.valign = Label.VALIGN_CENTER
-	_hull_label.set_anchors_and_margins_preset(Control.PRESET_WIDE)
-	_hull_bar.add_child(_hull_label)
+	_hull_pips = HullPipsScript.new()
+	_hull_pips.set_anchors_and_margins_preset(Control.PRESET_CENTER_TOP)
+	_hull_pips.margin_left = -150.0
+	_hull_pips.margin_right = 150.0
+	_hull_pips.margin_top = 20.0
+	_hull_pips.margin_bottom = 50.0
+	add_child(_hull_pips)
 	for i in range(PowerUpInventory.MAX_SLOTS):
 		var pc: PanelContainer = PanelContainer.new()
 		pc.rect_min_size = Vector2(170, 54)
@@ -104,10 +87,7 @@ func _update_powerups(car: ArcadeVehicle) -> void:
 		_build_powerup_bar()
 	if car.inventory == null:
 		return
-	var hp: int = int(round(car.inventory.health))
-	_hull_bar.value = car.inventory.health
-	_hull_label.text = "HULL %d%%" % hp
-	_hull_fill.bg_color = Color("#FF4D38") if hp < 30 else (Color("#FFB84A") if hp < 60 else Color("#5CCB61"))
+	_hull_pips.set_hull(car.inventory.health)
 	for i in range(_pu_panels.size()):
 		var sb: StyleBoxFlat = StyleBoxFlat.new()
 		sb.set_border_width_all(2)
