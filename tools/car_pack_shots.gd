@@ -49,7 +49,7 @@ func _ready() -> void:
 			var sp: Vector3 = p + fw * float(slots[k][0]) + right * float(slots[k][1])
 			sp.y = p.y + (sp.y - p.y) * 0.0
 			add_child(c)
-			c.global_transform = Transform(Basis(Vector3.UP, atan2(-fw.x, -fw.z)), sp + Vector3(0, 0.05, 0))
+			c.global_transform = Transform(Basis(Vector3.UP, atan2(-fw.x, -fw.z)), sp)
 		_poses.append([p - fw * 14.0 + right * 5.0 + Vector3(0, 2.2, 0), p + fw * 26.0 + Vector3(0, 0.6, 0)])
 	_cam = Camera.new()
 	_cam.far = 650.0

@@ -57,6 +57,8 @@ horiz = [0, 2]
 length_axis = horiz[int(np.argmax(ext[horiz]))]
 width_axis = 2 if length_axis == 0 else 0
 scale = a.length / ext[length_axis]
+# tyre contact line: tiny stray geometry (underbody bits) sits below the tyres on many models, so use a low quantile, not the min
+yq = float(np.quantile((allv[:, 1] - mn[1]) * scale, 0.002))
 total_in = sum(len(np.concatenate(g['f'])) for g in groups.values())
 report = {'src': a.src.split('/')[-1], 'groups': len(groups), 'meshes': len(meshes), 'tris_in': total_in,
           'extents_in': [round(float(x), 3) for x in ext], 'length_axis': 'xyz'[length_axis], 'scale': float(scale)}
@@ -83,6 +85,7 @@ for k, g in enumerate(groups.values()):
     # rotate so length is along Z
     if length_axis == 0:
         vv = vv[:, [2, 1, 0]] * np.array([1, 1, -1])  # swap x/z, keep right-handed via sign flip
+    vv[:, 1] -= yq
     if a.flip:
         vv = vv * np.array([-1, 1, -1])
     used = np.unique(f)
