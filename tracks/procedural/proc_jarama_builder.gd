@@ -134,8 +134,8 @@ func _build_meshes() -> void:
 	# ---- materials ----
 	var m_asph: SpatialMaterial = TrackGen.mat_tex(TrackGen.road_tex(), Vector3(1, 1.0 / 24.0, 1), 0.78, true, true)
 	var m_sh: SpatialMaterial = TrackGen.mat_tex(TrackGen.ground_tex(21, 256, Color(0.20, 0.20, 0.205), Color(0.31, 0.31, 0.31), Color(0.36, 0.34, 0.30), 0.35, 0.16), Vector3(1, 1.0 / 6.0, 1), 0.9, true, true)
-	var m_grass: SpatialMaterial = TrackGen.mat_tex(TrackGen.ground_tex(31, 256, Color(0.17, 0.30, 0.09), Color(0.33, 0.45, 0.15), Color(0.52, 0.47, 0.24), 0.9, 0.22, true), Vector3(1, 1.0 / 8.0, 1), 1.0, true, true)
-	var m_gravel: SpatialMaterial = TrackGen.mat_tex(TrackGen.ground_tex(41, 256, Color(0.50, 0.44, 0.34), Color(0.78, 0.71, 0.57), Color(0.62, 0.55, 0.42), 0.4, 0.55), Vector3(1, 1.0 / 3.0, 1), 1.0, true, true)
+	var m_grass: SpatialMaterial = TrackGen.mat_tex(TrackGen.ground_tex(33, 256, Color(0.14, 0.27, 0.08), Color(0.34, 0.47, 0.16), Color(0.47, 0.46, 0.22), 0.6, 0.22, true), Vector3(1, 1.0 / 8.0, 1), 1.0, true, true)
+	var m_gravel: SpatialMaterial = TrackGen.mat_tex(TrackGen.ground_tex(42, 256, Color(0.44, 0.42, 0.38), Color(0.72, 0.69, 0.62), Color(0.56, 0.50, 0.40), 0.5, 0.6), Vector3(1, 1.0 / 3.0, 1), 1.0, true, true)
 	var m_kerb: SpatialMaterial = TrackGen.mat_tex(TrackGen.kerb_tex(), Vector3(1, 1.0 / 5.0, 1), 0.5, true, true)
 	var m_line: SpatialMaterial = TrackGen.mat_color(Color(1, 1, 1), 0.65, 0.0, true)
 	var m_wall: SpatialMaterial = TrackGen.mat_color(Color(1, 1, 1), 0.35, 0.55, true)
@@ -146,6 +146,7 @@ func _build_meshes() -> void:
 	m_leaf.params_use_alpha_scissor = true
 	m_leaf.params_alpha_scissor_threshold = 0.5
 	var m_crowd: SpatialMaterial = TrackGen.mat_tex(TrackGen.crowd_tex(9), Vector3(1, 1.0 / 8.0, 1), 0.95, true, true)
+	var m_sign: SpatialMaterial = TrackGen.mat_tex(load("res://tracks/procedural/tex/signs.png"), Vector3(1, 1, 1), 0.7, true, false)
 	var m_skid: SpatialMaterial = TrackGen.mat_color(Color(1, 1, 1), 1.0, 0.0, true)
 	m_skid.flags_transparent = true
 	m_skid.params_depth_draw_mode = SpatialMaterial.DEPTH_DRAW_ALPHA_OPAQUE_PREPASS
@@ -163,6 +164,7 @@ func _build_meshes() -> void:
 	var b_leaf: TrackGen.Buf = TrackGen.Buf.new()
 	var b_crowd: TrackGen.Buf = TrackGen.Buf.new()
 	var b_skid: TrackGen.Buf = TrackGen.Buf.new()
+	var b_sign: TrackGen.Buf = TrackGen.Buf.new()
 	var b_col: TrackGen.Buf = TrackGen.Buf.new()
 
 	# ---- road surface ----
@@ -215,15 +217,15 @@ func _build_meshes() -> void:
 		TrackGen.wall_col(b_col, pts, fwd, ts, te, tside, BARRIER_LAT - 1.0, 0.0, 1.1)
 		var last: float = -10.0
 		for i in range(ts, te):
-			if dist[i] - last < 1.0:
+			if dist[i] - last < 0.95:
 				continue
 			last = dist[i]
 			var rr: Vector3 = Vector3(-fwd[i].z, 0, fwd[i].x) * tside
 			var base: Vector3 = pts[i] + rr * (BARRIER_LAT - 1.55) + Vector3(0, -0.13, 0)
 			var white: bool = int(dist[i] / 8.0) % 3 == 0
-			TrackGen.tyre_stack(b_prop, base, 0.5, 1.05, Color(0.05, 0.05, 0.055), Color(0.9, 0.9, 0.9) if white else Color(0.08, 0.08, 0.085))
+			TrackGen.tyre_stack(b_prop, base, 0.56, 1.0, Color(0.09, 0.09, 0.1), Color(0.85, 0.85, 0.85) if white else Color(0.12, 0.12, 0.13))
 			var base2: Vector3 = pts[i] + rr * (BARRIER_LAT - 0.8) + Vector3(0, -0.13, 0)
-			TrackGen.tyre_stack(b_prop, base2, 0.5, 1.05, Color(0.05, 0.05, 0.055), Color(0.08, 0.08, 0.085))
+			TrackGen.tyre_stack(b_prop, base2, 0.56, 0.7, Color(0.09, 0.09, 0.1), Color(0.11, 0.11, 0.12))
 
 	# ---- advertising boards behind the barrier on the straights ----
 	var board_cols: Array = [Color(0.10, 0.20, 0.50), Color(0.88, 0.72, 0.10), Color(0.75, 0.10, 0.10), Color(0.92, 0.92, 0.9), Color(0.10, 0.10, 0.12), Color(0.10, 0.45, 0.28)]
@@ -242,10 +244,13 @@ func _build_meshes() -> void:
 		for sd in [-1.0, 1.0]:
 			if sd < 0.0 and dist[i] > 100.0 and dist[i] < 440.0:
 				continue
-			var ca: Color = board_cols[(bn + (0 if sd < 0.0 else 3)) % board_cols.size()]
-			var cb: Color = board_cols[(bn * 2 + 1) % board_cols.size()]
-			TrackGen.strip(b_prop, pts, fwd, dist, i, jend, sd, BARRIER_LAT + 1.6, 0.55, BARRIER_LAT + 1.6, 1.0, cb)
-			TrackGen.strip(b_prop, pts, fwd, dist, i, jend, sd, BARRIER_LAT + 1.6, 1.0, BARRIER_LAT + 1.6, 1.9, ca)
+			var rowi: int = (bn + (0 if sd < 0.0 else 2)) % 5
+			var q0: Vector3 = pts[i] + Vector3(-fwd[i].z, 0, fwd[i].x) * sd * (BARRIER_LAT + 1.6)
+			var q1: Vector3 = pts[jend] + Vector3(-fwd[jend].z, 0, fwd[jend].x) * sd * (BARRIER_LAT + 1.6)
+			if sd > 0.0:
+				TrackGen.board(b_sign, q1, q0, 0.55, 1.9, rowi, 6)
+			else:
+				TrackGen.board(b_sign, q0, q1, 0.55, 1.9, rowi, 6)
 			var rr2: Vector3 = Vector3(-fwd[i].z, 0, fwd[i].x) * sd
 			var bb: Basis = Basis(Vector3(-fwd[i].z, 0, fwd[i].x), Vector3.UP, -fwd[i])
 			TrackGen.box(b_prop, pts[i] + rr2 * (BARRIER_LAT + 1.8) + Vector3(0, 0.6, 0), bb, Vector3(0.12, 1.3, 0.12), Color(0.2, 0.2, 0.22))
@@ -319,7 +324,9 @@ func _build_meshes() -> void:
 	TrackGen.strip(b_conc, pts, fwd, dist, g0, g1, -1.0, 18.2, 0.0, 18.2, 1.3, Color(0.70, 0.70, 0.68))
 	TrackGen.strip(b_conc, pts, fwd, dist, g0, g1, -1.0, 18.2, 1.3, 19.0, 1.3, Color(0.78, 0.78, 0.76))
 	TrackGen.strip(b_conc, pts, fwd, dist, g0, g1, -1.0, 34.0, 0.0, 34.0, 12.0, Color(0.30, 0.31, 0.33))
-	TrackGen.strip(b_prop, pts, fwd, dist, g0, g1, -1.0, 18.2, 0.35, 18.2, 1.1, Color(0.10, 0.22, 0.55))
+	var gs0: Vector3 = pts[_idx(150.0)] + Vector3(-fwd[_idx(150.0)].z, 0, fwd[_idx(150.0)].x) * -18.15
+	var gs1: Vector3 = pts[_idx(250.0)] + Vector3(-fwd[_idx(250.0)].z, 0, fwd[_idx(250.0)].x) * -18.15
+	TrackGen.board(b_sign, gs1, gs0, 0.2, 1.25, 5, 6)
 	TrackGen.strip(b_conc, pts, fwd, dist, g0, g1, -1.0, 17.0, 11.0, 36.0, 12.6, Color(0.80, 0.81, 0.83))
 	TrackGen.strip(b_conc, pts, fwd, dist, g0, g1, -1.0, 17.0, 10.5, 17.0, 11.0, Color(0.85, 0.86, 0.88))
 	var lastc: float = -100.0
@@ -343,6 +350,12 @@ func _build_meshes() -> void:
 	TrackGen.strip(b_conc, pts, fwd, dist, p0, p1, 1.0, 24.0, 4.6, 24.0, 6.4, Color(0.88, 0.88, 0.86))
 	TrackGen.strip(b_conc, pts, fwd, dist, p0, p1, 1.0, 23.4, 6.4, 33.0, 6.7, Color(0.55, 0.57, 0.6))
 	TrackGen.strip(b_conc, pts, fwd, dist, p0, p1, 1.0, 23.4, 6.0, 23.4, 6.4, Color(0.8, 0.12, 0.1))
+	for pd in [70.0, 170.0, 270.0]:
+		var pi: int = _idx(pd)
+		var pj: int = _idx(pd + 40.0)
+		var w0: Vector3 = pts[pi] + Vector3(-fwd[pi].z, 0, fwd[pi].x) * 23.95
+		var w1: Vector3 = pts[pj] + Vector3(-fwd[pj].z, 0, fwd[pj].x) * 23.95
+		TrackGen.board(b_sign, w1, w0, 4.7, 6.3, int(pd / 100.0) % 5, 6)
 	var lastw: float = -100.0
 	for i in range(p0, p1):
 		if dist[i] - lastw < 9.0:
@@ -383,7 +396,7 @@ func _build_meshes() -> void:
 	add_child(root)
 	var faces: PoolVector3Array = PoolVector3Array()
 	var tris: int = 0
-	for pair in [[b_asph, m_asph, true], [b_sh, m_sh, true], [b_grass, m_grass, true], [b_gravel, m_gravel, true], [b_kerb, m_kerb, true], [b_line, m_line, false], [b_wall, m_wall, false], [b_conc, m_conc, false], [b_prop, m_prop, false], [b_leaf, m_leaf, false], [b_crowd, m_crowd, false], [b_skid, m_skid, false]]:
+	for pair in [[b_asph, m_asph, true], [b_sh, m_sh, true], [b_grass, m_grass, true], [b_gravel, m_gravel, true], [b_kerb, m_kerb, true], [b_line, m_line, false], [b_wall, m_wall, false], [b_conc, m_conc, false], [b_prop, m_prop, false], [b_leaf, m_leaf, false], [b_crowd, m_crowd, false], [b_skid, m_skid, false], [b_sign, m_sign, false]]:
 		var bf: TrackGen.Buf = pair[0]
 		if bf.v.size() == 0:
 			continue
@@ -440,15 +453,15 @@ func _skid(buf: TrackGen.Buf, ia: int, ib: int, lat0: float, drift: float) -> vo
 	for k in range(n):
 		var i: int = ia + k
 		var t0: float = float(k) / float(n); var t1: float = float(k + 1) / float(n)
-		var l0: float = lat0 + drift * t0; var l1: float = lat0 + drift * t1
+		var l0: float = lat0 + drift * t0 + sin(float(k) * 0.9 + lat0) * 0.12; var l1: float = lat0 + drift * t1 + sin(float(k + 1) * 0.9 + lat0) * 0.12
 		var r0: Vector3 = Vector3(-_fwd[i].z, 0, _fwd[i].x); var r1: Vector3 = Vector3(-_fwd[i + 1].z, 0, _fwd[i + 1].x)
 		var a0: Vector3 = _pts[i] + r0 * (l0 - 0.17) + Vector3(0, 0.02, 0)
 		var b0: Vector3 = _pts[i] + r0 * (l0 + 0.17) + Vector3(0, 0.02, 0)
 		var a1: Vector3 = _pts[i + 1] + r1 * (l1 - 0.17) + Vector3(0, 0.02, 0)
 		var b1: Vector3 = _pts[i + 1] + r1 * (l1 + 0.17) + Vector3(0, 0.02, 0)
-		var al0: float = sin(PI * t0) * 0.55
-		var al1: float = sin(PI * t1) * 0.55
-		var c0: Color = Color(0.02, 0.02, 0.02, al0); var c1: Color = Color(0.02, 0.02, 0.02, al1)
+		var al0: float = sin(PI * t0) * 0.26 * (0.55 + 0.45 * TrackGen.hash1(i, 3))
+		var al1: float = sin(PI * t1) * 0.26 * (0.55 + 0.45 * TrackGen.hash1(i + 1, 3))
+		var c0: Color = Color(0.05, 0.05, 0.05, al0); var c1: Color = Color(0.05, 0.05, 0.05, al1)
 		var z: Vector2 = Vector2()
 		if (b0 - a0).cross(a1 - a0).y > 0.0:
 			buf.tri_c(a0, b0, a1, z, z, z, c0, c0, c1)

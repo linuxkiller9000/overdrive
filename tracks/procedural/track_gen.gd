@@ -224,7 +224,7 @@ static func leaf_tex(seed_i: int) -> ImageTexture:
 # Grandstand crowd: u across = 8 rake rows (rows run along the track), v along = 16 seats. People are
 # coloured blobs with a head; seats and gaps are dark.
 static func crowd_tex(seed_i: int) -> ImageTexture:
-	var cached: ImageTexture = _cache_load("crowd" + str(seed_i))
+	var cached: ImageTexture = _cache_load("crowdv2" + str(seed_i))
 	if cached != null:
 		return cached
 	var W: int = 256; var H: int = 256
@@ -232,9 +232,9 @@ static func crowd_tex(seed_i: int) -> ImageTexture:
 	rng.seed = seed_i
 	var img: Image = Image.new()
 	img.create(W, H, true, Image.FORMAT_RGB8)
-	img.fill(Color(0.30, 0.31, 0.33))
+	img.fill(Color(0.17, 0.17, 0.19))
 	img.lock()
-	var shirts: Array = [Color(0.8, 0.12, 0.1), Color(0.15, 0.3, 0.7), Color(0.9, 0.9, 0.88), Color(0.95, 0.75, 0.15), Color(0.1, 0.1, 0.12), Color(0.2, 0.55, 0.25), Color(0.85, 0.4, 0.1), Color(0.5, 0.5, 0.55)]
+	var shirts: Array = [Color(0.55, 0.16, 0.14), Color(0.20, 0.27, 0.45), Color(0.62, 0.62, 0.60), Color(0.62, 0.52, 0.22), Color(0.14, 0.14, 0.16), Color(0.24, 0.38, 0.26), Color(0.55, 0.34, 0.2), Color(0.38, 0.38, 0.42), Color(0.30, 0.30, 0.33)]
 	var skins: Array = [Color(0.85, 0.65, 0.5), Color(0.65, 0.45, 0.32), Color(0.45, 0.30, 0.22), Color(0.92, 0.75, 0.62)]
 	var rows: int = 8; var seats: int = 16
 	var rh: int = W / rows; var sw: int = H / seats
@@ -246,7 +246,7 @@ static func crowd_tex(seed_i: int) -> ImageTexture:
 			var x0: int = r * rh; var y0: int = s * sw
 			var shirt: Color = shirts[rng.randi() % shirts.size()]
 			var skin: Color = skins[rng.randi() % skins.size()]
-			var shade: float = 0.8 + rng.randf() * 0.3
+			var shade: float = 0.55 + rng.randf() * 0.3
 			for dx in range(rh):
 				for dy in range(sw):
 					var px: int = x0 + dx; var py: int = y0 + dy
@@ -260,7 +260,7 @@ static func crowd_tex(seed_i: int) -> ImageTexture:
 						col = shirt * shade
 					img.set_pixel(px, py, Color(col.r, col.g, col.b))
 	img.unlock()
-	_cache_save("crowd" + str(seed_i), img)
+	_cache_save("crowdv2" + str(seed_i), img)
 	img.generate_mipmaps()
 	return _finish(img)
 
@@ -310,7 +310,7 @@ static func strip(buf: Buf, pts: Array, fwd: Array, dist: Array, i0: int, i1: in
 			ub = lat_b * side * uscale + uoff
 		var cc: Color = col
 		if jit > 0.0:
-			var k: float = 1.0 + (hash1(i / 3, 7) - 0.5) * 2.0 * jit
+			var k: float = 1.0 + (hash1(i / 5, 7) - 0.5) * 2.0 * jit
 			cc = Color(col.r * k, col.g * k, col.b * k, col.a)
 		buf.tri(a0, b0, a1, Vector2(ua, d0), Vector2(ub, d0), Vector2(ua, d1), cc)
 		buf.tri(b0, b1, a1, Vector2(ub, d0), Vector2(ub, d1), Vector2(ua, d1), cc)
@@ -429,21 +429,40 @@ static func box(buf: Buf, centre: Vector3, basis: Basis, size: Vector3, col: Col
 		buf.tri(a, b, d, Vector2(), Vector2(), Vector2(), col)
 		buf.tri(a, d, e, Vector2(), Vector2(), Vector2(), col)
 
-# upright prism (tyre stack): 5 sides, bottom band + top band colours
+# Stack of 3 tyres (each a bulged 7-sided ring: groove, sidewall bulge, groove). White band tyre optional on top.
 static func tyre_stack(buf: Buf, pos: Vector3, r: float, h: float, col_a: Color, col_b: Color) -> void:
-	var seg: int = 5
-	var mid: float = h * 0.72
-	for k in range(seg):
-		var a0: float = TAU * float(k) / float(seg) + 0.3; var a1: float = TAU * float(k + 1) / float(seg) + 0.3
-		var p0: Vector3 = pos + Vector3(cos(a0) * r, 0, sin(a0) * r)
-		var p1: Vector3 = pos + Vector3(cos(a1) * r, 0, sin(a1) * r)
-		var m0: Vector3 = p0 + Vector3(0, mid, 0); var m1: Vector3 = p1 + Vector3(0, mid, 0)
-		var t0: Vector3 = p0 + Vector3(0, h, 0); var t1: Vector3 = p1 + Vector3(0, h, 0)
-		buf.tri(p0, p1, m0, Vector2(), Vector2(), Vector2(), col_a)
-		buf.tri(p1, m1, m0, Vector2(), Vector2(), Vector2(), col_a)
-		buf.tri(m0, m1, t0, Vector2(), Vector2(), Vector2(), col_b)
-		buf.tri(m1, t1, t0, Vector2(), Vector2(), Vector2(), col_b)
-		buf.tri(pos + Vector3(0, h, 0), t0, t1, Vector2(), Vector2(), Vector2(), col_a)
+	var seg: int = 7
+	var th: float = h / 3.0
+	for t in range(3):
+		var y0: float = float(t) * th
+		var col: Color = col_a
+		if t == 2:
+			col = col_b
+		var shade: float = 1.0 - 0.1 * float(t % 2)
+		var c2: Color = Color(col.r * shade, col.g * shade, col.b * shade)
+		for k in range(seg):
+			var a0: float = TAU * float(k) / float(seg) + 0.4 * float(t); var a1: float = TAU * float(k + 1) / float(seg) + 0.4 * float(t)
+			var d0: Vector3 = Vector3(cos(a0), 0, sin(a0)); var d1: Vector3 = Vector3(cos(a1), 0, sin(a1))
+			var lo0: Vector3 = pos + d0 * r * 0.88 + Vector3(0, y0, 0); var lo1: Vector3 = pos + d1 * r * 0.88 + Vector3(0, y0, 0)
+			var mi0: Vector3 = pos + d0 * r + Vector3(0, y0 + th * 0.5, 0); var mi1: Vector3 = pos + d1 * r + Vector3(0, y0 + th * 0.5, 0)
+			var hi0: Vector3 = pos + d0 * r * 0.88 + Vector3(0, y0 + th, 0); var hi1: Vector3 = pos + d1 * r * 0.88 + Vector3(0, y0 + th, 0)
+			buf.tri(lo0, lo1, mi0, Vector2(), Vector2(), Vector2(), Color(c2.r * 0.6, c2.g * 0.6, c2.b * 0.6))
+			buf.tri(lo1, mi1, mi0, Vector2(), Vector2(), Vector2(), Color(c2.r * 0.6, c2.g * 0.6, c2.b * 0.6))
+			buf.tri(mi0, mi1, hi0, Vector2(), Vector2(), Vector2(), c2)
+			buf.tri(mi1, hi1, hi0, Vector2(), Vector2(), Vector2(), c2)
+		if t == 2:
+			for k in range(seg):
+				var a0: float = TAU * float(k) / float(seg) + 0.8; var a1: float = TAU * float(k + 1) / float(seg) + 0.8
+				buf.tri(pos + Vector3(0, h, 0), pos + Vector3(cos(a0), 0, sin(a0)) * r * 0.88 + Vector3(0, h, 0), pos + Vector3(cos(a1), 0, sin(a1)) * r * 0.88 + Vector3(0, h, 0), Vector2(), Vector2(), Vector2(), Color(0.03, 0.03, 0.03))
+
+# Vertical signboard between two track points: u runs along the board (u0..u1 of the atlas row), v up.
+static func board(buf: Buf, p0: Vector3, p1: Vector3, h0: float, h1: float, row: int, rows: int) -> void:
+	var v0: float = float(row) / float(rows); var v1: float = float(row + 1) / float(rows)
+	var a: Vector3 = p0 + Vector3(0, h1, 0); var b: Vector3 = p1 + Vector3(0, h1, 0)
+	var c: Vector3 = p1 + Vector3(0, h0, 0); var d: Vector3 = p0 + Vector3(0, h0, 0)
+	var w: Color = Color(1, 1, 1)
+	buf.tri_c(a, b, c, Vector2(0, v0), Vector2(1, v0), Vector2(1, v1), w, w, w)
+	buf.tri_c(a, c, d, Vector2(0, v0), Vector2(1, v1), Vector2(0, v1), w, w, w)
 
 # flat painted rectangle lying on the ground (normal up)
 static func rect(buf: Buf, c: Vector3, f: Vector3, r: Vector3, hl: float, hw: float, h: float, col: Color) -> void:
