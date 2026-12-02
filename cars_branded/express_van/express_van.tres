@@ -12,6 +12,7 @@ _data = [ Vector2( 0, 1 ), 0.0, 0.0, 0, 0, Vector2( 0.35, 0.92 ), -0.3, -0.3, 0,
 script = ExtResource( 1 )
 id = "express_van"
 model_path = "res://cars_branded/express_van/express_van.glb"
+model_path_hi = "res://cars_branded/express_van/express_van_hi.glb"
 model_y = -0.45
 display_name = "Express Van"
 manufacturer = "Real (branded)"

@@ -10,6 +10,8 @@ export(int) var blueprints_required: int = 0
 export(String) var mesh_lod0_path: String = "res://vehicle/meshes/vortex_rs_lod0.obj"
 # Optional real model (glb, Y-up, front = -Z, ~4.5 m long, wheels bottom at y=0). Empty = old procedural body.
 export(String) var model_path: String = ""
+# Rich tier (2048 px textures, up to 200k tris). Used ONLY for the player car. Empty = use model_path.
+export(String) var model_path_hi: String = ""
 export(float) var model_y: float = 0.0
 export(float) var model_scale: float = 1.0
 export(Color) var default_paint: Color = Color("#00E5FF")

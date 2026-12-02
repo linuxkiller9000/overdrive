@@ -81,8 +81,12 @@ func _ready() -> void:
 
 func _apply_model() -> void:
 	var mp: String = str(car_data.get("model_path"))
+	var hp: String = str(car_data.get("model_path_hi"))
+	if is_player and hp != "" and ResourceLoader.exists(hp):
+		mp = hp
 	if mp == "" or not ResourceLoader.exists(mp):
 		return
+	print("[Car] ", racer_name, " model ", mp)
 	var ps: PackedScene = load(mp) as PackedScene
 	if ps == null:
 		return

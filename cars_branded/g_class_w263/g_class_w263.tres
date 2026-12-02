@@ -12,6 +12,7 @@ _data = [ Vector2( 0, 1 ), 0.0, 0.0, 0, 0, Vector2( 0.35, 0.92 ), -0.3, -0.3, 0,
 script = ExtResource( 1 )
 id = "g_class_w263"
 model_path = "res://cars_branded/g_class_w263/g_class_w263.glb"
+model_path_hi = "res://cars_branded/g_class_w263/g_class_w263_hi.glb"
 model_y = -0.45
 display_name = "G-Class W263"
 manufacturer = "Real (branded)"

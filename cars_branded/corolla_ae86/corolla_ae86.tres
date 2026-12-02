@@ -12,6 +12,7 @@ _data = [ Vector2( 0, 1 ), 0.0, 0.0, 0, 0, Vector2( 0.35, 0.92 ), -0.3, -0.3, 0,
 script = ExtResource( 1 )
 id = "corolla_ae86"
 model_path = "res://cars_branded/corolla_ae86/corolla_ae86.glb"
+model_path_hi = "res://cars_branded/corolla_ae86/corolla_ae86_hi.glb"
 model_y = -0.45
 display_name = "Corolla AE86"
 manufacturer = "Real (branded)"

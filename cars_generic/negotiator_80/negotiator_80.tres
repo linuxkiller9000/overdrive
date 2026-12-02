@@ -12,6 +12,7 @@ _data = [ Vector2( 0, 1 ), 0.0, 0.0, 0, 0, Vector2( 0.35, 0.92 ), -0.3, -0.3, 0,
 script = ExtResource( 1 )
 id = "negotiator_80"
 model_path = "res://cars_generic/negotiator_80/negotiator_80.glb"
+model_path_hi = "res://cars_generic/negotiator_80/negotiator_80_hi.glb"
 model_y = -0.45
 display_name = "Negotiator 80"
 manufacturer = "Generic"

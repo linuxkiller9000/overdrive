@@ -12,6 +12,7 @@ _data = [ Vector2( 0, 1 ), 0.0, 0.0, 0, 0, Vector2( 0.35, 0.92 ), -0.3, -0.3, 0,
 script = ExtResource( 1 )
 id = "one1"
 model_path = "res://cars_branded/one1/one1.glb"
+model_path_hi = "res://cars_branded/one1/one1_hi.glb"
 model_y = -0.45
 display_name = "One:1"
 manufacturer = "Real (branded)"
