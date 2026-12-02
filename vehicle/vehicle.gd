@@ -103,10 +103,31 @@ func _apply_model() -> void:
 	# the wheel raycast origins sit 0.42 above the tyre contact line at rest, body origin is at the car centre
 	inst.translation = Vector3(0.0, float(car_data.get("model_y")), 0.0)
 	vis.add_child(inst)
+	_apply_fit()
 	for w in wheels:
 		var mi: Spatial = w.get_node_or_null("Mesh") as Spatial
 		if mi != null:
 			mi.visible = false
+
+func _apply_fit() -> void:
+	var xf: float = float(car_data.get("wheel_x_f"))
+	if xf <= 0.0:
+		return
+	var xr: float = float(car_data.get("wheel_x_r"))
+	var zf: float = float(car_data.get("wheel_z_f"))
+	var zr: float = float(car_data.get("wheel_z_r"))
+	for w in wheels:
+		var t: Vector3 = w.translation
+		var left: bool = t.x < 0.0
+		var front: bool = t.z < 0.0
+		w.translation = Vector3((-1.0 if left else 1.0) * (xf if front else xr), t.y, zf if front else zr)
+	var bs: Vector3 = car_data.get("body_box_size")
+	var cs: CollisionShape = get_node_or_null("CollisionShape") as CollisionShape
+	if cs != null and bs.x > 0.0:
+		var box: BoxShape = BoxShape.new()
+		box.extents = bs * 0.5
+		cs.shape = box
+		cs.translation = Vector3(0.0, float(car_data.get("body_box_y")), 0.0)
 
 func _setup_paint_material() -> void:
 	paint_material = ShaderMaterial.new()
