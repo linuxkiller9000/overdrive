@@ -14,7 +14,6 @@ fog_depth_end = 1100.0
 
 [node name="ProcJarama" type="Spatial"]
 script = ExtResource( 1 )
-d_end = 900.0
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource( 1 )

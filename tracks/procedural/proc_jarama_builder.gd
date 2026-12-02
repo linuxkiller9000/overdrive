@@ -45,8 +45,8 @@ func _ready() -> void:
 		dl.directional_shadow_mode = DirectionalLight.SHADOW_ORTHOGONAL
 		dl.directional_shadow_max_distance = 130.0
 		dl.shadow_bias = 0.08
-	_build_path()
-	_build_meshes()
+	# NOTE: JaramaBuilder._ready already ran _build_path() and (our override of) _build_meshes().
+	# Godot 3 calls _ready of every script in the chain, so do not build again here.
 	_build_sky(dl)
 
 var _sky: MeshInstance
