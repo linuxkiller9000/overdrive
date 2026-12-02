@@ -16,7 +16,7 @@ func _scan(dir: String) -> void:
 	while n != "":
 		if d.current_is_dir():
 			_scan(dir + "/" + n)
-		elif n.ends_with(".glb"):
+		elif n.ends_with(".glb") and not n.ends_with("_hi.glb"):
 			_list.append(dir + "/" + n)
 		n = d.get_next()
 

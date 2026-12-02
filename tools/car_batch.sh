@@ -1,7 +1,7 @@
 #!/bin/bash
 # kind id file tris
 cd /downloads
-FLIP="aventador beetle camaro_gs corolla_ae86 estoque express_van ford_gt_mkii g_class_w263 golf_gti_mk1 m3_e46 mini_cooper_s one1 silvia_s14 skyline_r32 wrangler"
+FLIP="aventador beetle camaro_gs corolla_ae86 estoque express_van ford_gt_mkii g_class_w263 golf_gti_mk1 m3_e46 mini_cooper_s one1 silvia_s14 skyline_r32 wrangler bolide carrera_gt e30 g63_amg gt3_touring m4_widebody maybach_s mustang_gtd nsx_lb p72 r34_cwest ram_trx roma supra_a90_lb tourbillon"
 while read kind id f tris; do
   out=~/od/cars_$kind/$id; mkdir -p $out
   fl=""; case " $FLIP " in *" $id "*) fl="--flip";; esac
