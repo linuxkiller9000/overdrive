@@ -10,12 +10,16 @@ var _gain_txt: String = ""
 var _gain_t: float = 0.0
 var _f_small: DynamicFont
 var _f_big: DynamicFont
+var _can_draw: bool = false
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rect_min_size = Vector2(380, 92)
-	_f_small = S.font(22)
-	_f_big = S.font(26)
+	# the headless server binary has no usable font/raster backend: drawing text there crashes the engine
+	_can_draw = VisualServer.get_video_adapter_name() != ""
+	if _can_draw:
+		_f_small = S.font(22)
+		_f_big = S.font(26)
 	Events.connect("nitro_state_changed", self, "_on_state")
 	Events.connect("nitro_gain", self, "_on_gain")
 
@@ -34,7 +38,7 @@ func _process(d: float) -> void:
 	update()
 
 func _draw() -> void:
-	if car == null or car.nitro == null:
+	if not _can_draw or car == null or car.nitro == null:
 		return
 	var n = car.nitro
 	var r: float = n.ratio()

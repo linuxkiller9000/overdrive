@@ -96,6 +96,7 @@ func _physics_process(delta: float) -> void:
 		var cam: Camera = get_viewport().get_camera()
 		var cam_up: float = cam.global_transform.basis.y.y if cam != null else 0.0
 		var cam_fwd_y: float = cam.global_transform.basis.z.y if cam != null else 0.0
+		print("[Drive] hull=%.0f wr=%s ds=%s grd=%.1f" % [car.inventory.health, str(car.is_wrecked), str(car._destroyed), car._grace])
 		print("[Drive] kmh=%.0f off=%.0f/%.0f lap=%d car_up=%.2f cam_up=%.2f cam_fwd_y=%.2f pos=%s" % [car.speed_kmh, off, length, car.current_lap, car.global_transform.basis.y.y, cam_up, cam_fwd_y, str(pos)])
 
 func _diag() -> void:
