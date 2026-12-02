@@ -1,90 +1,427 @@
 extends Control
+# Blur-style garage: a dark showroom, one car on a lit turntable, floating type
+# and floating bars. No boxed panels. Reads the same roster the race grid reads
+# (CarRoster), so the garage can never show a car the grid does not have.
 
-const CAR_LIST: Array = [
-	"res://data/cars/stratos_gt.tres",
-	"res://data/cars/cobalt_zx.tres",
-	"res://data/cars/lynx_coupe.tres",
-	"res://data/cars/mirage_v6.tres",
-	"res://data/cars/vortex_rs.tres",
-	"res://data/cars/talon_r.tres",
-	"res://data/cars/zenith_gt3.tres"
-]
-const PAINT_SWATCHES: Array = ["#00E5FF", "#FF2E88", "#FFB800", "#3DDC84", "#A259FF", "#FFFFFF"]
-const PAINT_TYPE_NAMES: Array = ["Metallic", "Matte", "Chrome", "Pearl"]
-const DECAL_NAMES: Array = ["None", "Dual Stripe", "Cyber Chevron", "Apex Side"]
-const LIGHT_PRESETS: Array = [
-	{"name": "Neon Night", "color": Color("#44D9FF"), "energy": 1.35},
-	{"name": "Studio Cool", "color": Color("#E0F0FF"), "energy": 1.65},
-	{"name": "Sunset Warm", "color": Color("#FF944D"), "energy": 1.45}
-]
+const S = preload("res://ui/components/ui_style.gd")
+const Act = preload("res://ui/components/od_action.gd")
+const CarRoster = preload("res://core/car_roster.gd")
 
-onready var car_mesh: MeshInstance = $Stage/Viewport/GarageRoot/CarPivot/VortexMesh
-onready var car_pivot: Spatial = $Stage/Viewport/GarageRoot/CarPivot
-onready var cam: Camera = $Stage/Viewport/GarageRoot/Camera
-onready var key_light: DirectionalLight = $Stage/Viewport/GarageRoot/KeyLight
-onready var info_label: Label = $Overlay/VBox/CarInfo
-onready var back_btn: Button = $Overlay/VBox/Actions/BackButton
+var cars: Array = []
+var idx: int = 0
+var car: CarData = null
 
-var _car_idx: int = 4
-var _paint_idx: int = 0
-var _paint_type: int = 0
-var _decal_idx: int = 0
-var _light_idx: int = 0
-var _paint_mat: ShaderMaterial
+var _stage_root: Spatial
+var _pivot: Spatial
+var _cam: Camera
+var _model: Spatial = null
+var _model_for: String = ""
+var _spin: float = 0.0
+var _can_draw: bool = false
+
+var _name_l: Label
+var _maker_l: Label
+var _class_l: Label
+var _rank_l: Label
+var _rank_caption: Label
+var _state_l: Label
+var _credits_l: Label
+var _bp_l: Label
+var _bars: Array = []
+var _dots: Control
 
 func _ready() -> void:
-	_paint_mat = ShaderMaterial.new()
-	if ResourceLoader.exists("res://shaders/car_paint_gles2.shader"):
-		_paint_mat.shader = load("res://shaders/car_paint_gles2.shader")
-	car_mesh.material_override = _paint_mat
-	_load_selected_car()
-	back_btn.grab_focus()
+	_can_draw = VisualServer.get_video_adapter_name() != ""
+	_build_stage()
+	cars = CarRoster.all()
+	if cars.empty():
+		# data/cars fallback so the screen is never empty
+		var d := Directory.new()
+		if d.open("res://data/cars") == OK:
+			d.list_dir_begin(true, true)
+			var f: String = d.get_next()
+			while f != "":
+				if f.ends_with(".tres"):
+					var c: CarData = load("res://data/cars/" + f) as CarData
+					if c != null:
+						cars.append(c)
+				f = d.get_next()
+			d.list_dir_end()
+	idx = _index_of_selected()
+	if _can_draw:
+		_build_ui()
+	_apply_car()
+	Audio.play_music("res://audio/music/menu_neon_pulse.wav")
 
-func _load_selected_car() -> void:
-	var path: String = CAR_LIST[_car_idx]
-	Game.selected_car_path = path
-	var data: CarData = load(path) as CarData
-	if data == null:
+func _index_of_selected() -> int:
+	for i in range(cars.size()):
+		var c: CarData = cars[i]
+		if c == null:
+			continue
+		if c.resource_path == Game.selected_car_path or c.model_path == Game.selected_car_path:
+			return i
+	return 0
+
+# ---------------------------------------------------------------- showroom
+
+func _build_stage() -> void:
+	var vc := ViewportContainer.new()
+	vc.anchor_right = 1.0
+	vc.anchor_bottom = 1.0
+	vc.stretch = true
+	vc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(vc)
+	var vp := Viewport.new()
+	vp.size = Vector2(1920, 1080)
+	vp.render_target_update_mode = Viewport.UPDATE_ALWAYS
+	vc.add_child(vp)
+	_stage_root = Spatial.new()
+	vp.add_child(_stage_root)
+
+	var env := WorldEnvironment.new()
+	var e := Environment.new()
+	e.background_mode = Environment.BG_COLOR
+	e.background_color = Color("#07090F")
+	e.ambient_light_color = Color("#1A2333")
+	e.ambient_light_energy = 0.55
+	e.glow_enabled = true
+	e.glow_intensity = 0.9
+	env.environment = e
+	_stage_root.add_child(env)
+
+	var key := DirectionalLight.new()
+	key.light_color = Color("#B8E8FF")
+	key.light_energy = 1.15
+	key.rotation_degrees = Vector3(-38.0, -34.0, 0.0)
+	_stage_root.add_child(key)
+
+	var rim := OmniLight.new()
+	rim.light_color = Color("#F2A33A")
+	rim.light_energy = 2.2
+	rim.omni_range = 14.0
+	rim.translation = Vector3(3.4, 2.4, -3.6)
+	_stage_root.add_child(rim)
+
+	# dark floor with a lit turntable disc
+	var floor_mi := MeshInstance.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(40.0, 40.0)
+	floor_mi.mesh = pm
+	var fm := SpatialMaterial.new()
+	fm.albedo_color = Color("#0B0E16")
+	fm.roughness = 0.35
+	fm.metallic = 0.2
+	floor_mi.material_override = fm
+	_stage_root.add_child(floor_mi)
+
+	var disc := MeshInstance.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 3.3
+	cm.bottom_radius = 3.3
+	cm.height = 0.12
+	cm.radial_segments = 48
+	disc.mesh = cm
+	var dm := SpatialMaterial.new()
+	dm.albedo_color = Color("#12161F")
+	dm.metallic = 0.65
+	dm.roughness = 0.28
+	disc.material_override = dm
+	disc.translation = Vector3(0.0, 0.06, 0.0)
+	_stage_root.add_child(disc)
+
+	var glow := MeshInstance.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 3.2
+	tm.outer_radius = 3.32
+	tm.rings = 64
+	glow.mesh = tm
+	var gm := SpatialMaterial.new()
+	gm.albedo_color = S.CYAN
+	gm.emission_enabled = true
+	gm.emission = S.CYAN
+	gm.emission_energy = 1.6
+	glow.material_override = gm
+	glow.translation = Vector3(0.0, 0.13, 0.0)
+	_stage_root.add_child(glow)
+
+	_pivot = Spatial.new()
+	_pivot.translation = Vector3(0.0, 0.13, 0.0)
+	_stage_root.add_child(_pivot)
+
+	_cam = Camera.new()
+	_cam.translation = Vector3(0.0, 1.55, 7.4)
+	_cam.rotation_degrees = Vector3(-7.0, 0.0, 0.0)
+	_cam.fov = 42.0
+	_cam.current = true
+	_stage_root.add_child(_cam)
+
+# ---------------------------------------------------------------- overlay
+
+func _build_ui() -> void:
+	var head := Label.new()
+	S.float_label(head, 74, S.TEXT)
+	head.text = "GARAGE"
+	head.rect_position = Vector2(76, 48)
+	add_child(head)
+
+	var sub := Label.new()
+	S.float_label(sub, 22, S.MUTED, false)
+	sub.text = "%d CARS" % cars.size()
+	sub.rect_position = Vector2(80, 128)
+	add_child(sub)
+
+	_credits_l = Label.new()
+	S.float_label(_credits_l, 30, S.ORANGE)
+	_credits_l.align = Label.ALIGN_RIGHT
+	_credits_l.rect_position = Vector2(1400, 54)
+	_credits_l.rect_size = Vector2(440, 40)
+	add_child(_credits_l)
+
+	_bp_l = Label.new()
+	S.float_label(_bp_l, 20, S.CYAN, false)
+	_bp_l.align = Label.ALIGN_RIGHT
+	_bp_l.rect_position = Vector2(1400, 96)
+	_bp_l.rect_size = Vector2(440, 30)
+	add_child(_bp_l)
+
+	# left column: name, maker, class, rank
+	_name_l = Label.new()
+	S.float_label(_name_l, 64, S.TEXT)
+	_name_l.rect_position = Vector2(76, 640)
+	_name_l.rect_size = Vector2(900, 80)
+	add_child(_name_l)
+
+	_maker_l = Label.new()
+	S.float_label(_maker_l, 26, S.CYAN, false)
+	_maker_l.rect_position = Vector2(80, 720)
+	add_child(_maker_l)
+
+	_class_l = Label.new()
+	S.float_label(_class_l, 26, S.ORANGE)
+	_class_l.rect_position = Vector2(80, 760)
+	add_child(_class_l)
+
+	_rank_caption = Label.new()
+	S.float_label(_rank_caption, 18, S.MUTED, false)
+	_rank_caption.text = "RANK"
+	_rank_caption.rect_position = Vector2(420, 726)
+	add_child(_rank_caption)
+
+	_rank_l = Label.new()
+	S.float_label(_rank_l, 54, S.ORANGE)
+	_rank_l.rect_position = Vector2(416, 746)
+	add_child(_rank_l)
+
+	_state_l = Label.new()
+	S.float_label(_state_l, 24, S.GREEN)
+	_state_l.rect_position = Vector2(80, 810)
+	add_child(_state_l)
+
+	# right column: floating bars
+	for i in range(4):
+		var b := _Bar.new()
+		b.rect_position = Vector2(1080, 560 + i * 74)
+		b.rect_size = Vector2(760, 58)
+		b.accent = [S.CYAN, S.ORANGE, S.GREEN, S.RED][i]
+		add_child(b)
+		_bars.append(b)
+
+	# car dots along the bottom
+	_dots = Control.new()
+	_dots.rect_position = Vector2(0, 1000)
+	_dots.rect_size = Vector2(1920, 40)
+	_dots.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_dots)
+	_dots.connect("draw", self, "_draw_dots")
+
+	var prev := Act.new()
+	add_child(prev)
+	prev.setup("  <  PREV", "outline")
+	prev.rect_position = Vector2(76, 900)
+	prev.connect("pressed", self, "_step", [-1])
+
+	var next := Act.new()
+	add_child(next)
+	next.setup("NEXT  >  ", "outline")
+	next.rect_position = Vector2(392, 900)
+	next.connect("pressed", self, "_step", [1])
+
+	var paint := Act.new()
+	add_child(paint)
+	paint.setup("PAINT", "ghost")
+	paint.rect_position = Vector2(1080, 900)
+	paint.connect("pressed", self, "_paint")
+
+	var act := Act.new()
+	add_child(act)
+	act.setup("SELECT", "primary")
+	act.rect_position = Vector2(1400, 900)
+	act.connect("pressed", self, "_select")
+
+	var back := Act.new()
+	add_child(back)
+	back.setup("BACK", "ghost")
+	back.rect_position = Vector2(1700, 900)
+	back.connect("pressed", self, "_back")
+
+func _draw_dots() -> void:
+	if not _can_draw:
 		return
-	if ResourceLoader.exists(data.mesh_lod0_path):
-		car_mesh.mesh = load(data.mesh_lod0_path)
-	var cfg: Dictionary = Progression.get_car_customization(data.id)
-	_paint_type = int(cfg["paint_type"])
-	_decal_idx = int(cfg["decal_style"])
-	_paint_mat.set_shader_param("base_color", Color(str(cfg["paint_hex"])))
-	_paint_mat.set_shader_param("paint_type", _paint_type)
-	_paint_mat.set_shader_param("decal_style", _decal_idx)
-	var unlocked: bool = Progression.is_car_unlocked(data.id)
-	var lock_txt: String = "UNLOCKED" if unlocked else ("LOCKED (%d/%d BP)" % [Progression.get_blueprints(data.id), data.blueprints_required])
-	info_label.text = "%s (%s) | CLASS %s | RANK %d | %s | %s / %s" % [
-		data.display_name, data.manufacturer, data.car_class, Progression.get_effective_rank(data),
-		lock_txt, PAINT_TYPE_NAMES[_paint_type], DECAL_NAMES[_decal_idx]
+	var n: int = cars.size()
+	if n == 0:
+		return
+	var gap: float = min(18.0, 1500.0 / float(n))
+	var total: float = gap * float(n - 1)
+	var x0: float = (1920.0 - total) * 0.5
+	for i in range(n):
+		var c: Color = S.CYAN if i == idx else Color(1, 1, 1, 0.22)
+		_dots.draw_circle(Vector2(x0 + gap * float(i), 18.0), 3.0 if i != idx else 4.5, c)
+
+# ---------------------------------------------------------------- state
+
+func _apply_car() -> void:
+	if cars.empty():
+		return
+	car = cars[idx]
+	Game.selected_car_path = car.resource_path
+	var model_path: String = car.model_path_hi if car.model_path_hi != "" else car.model_path
+	if model_path != _model_for:
+		_model_for = model_path
+		if _model != null and is_instance_valid(_model):
+			_model.queue_free()
+			_model = null
+		var ps: PackedScene = CarRoster.model_scene(car, true)
+		if ps != null:
+			_model = ps.instance() as Spatial
+			if _model != null:
+				_pivot.add_child(_model)
+	if not _can_draw:
+		return
+	var unlocked: bool = Progression.is_car_unlocked(car.id)
+	_name_l.text = car.display_name.to_upper()
+	_maker_l.text = car.manufacturer.to_upper()
+	_class_l.text = "CLASS %s" % car.car_class
+	_rank_l.text = "%d" % Progression.get_effective_rank(car)
+	if unlocked:
+		_state_l.text = "UNLOCKED"
+		_state_l.add_color_override("font_color", S.GREEN)
+	else:
+		_state_l.text = "LOCKED  %d / %d BLUEPRINTS" % [Progression.get_blueprints(car.id), car.blueprints_required]
+		_state_l.add_color_override("font_color", S.RED)
+	_credits_l.text = "CR  %d" % Progression.get_credits()
+	_bp_l.text = "BLUEPRINTS  %d" % Progression.get_blueprints(car.id)
+	var stats: Array = [
+		["TOP SPEED", car.stat_top_speed],
+		["ACCELERATION", car.stat_acceleration],
+		["HANDLING", car.stat_handling],
+		["NITRO", car.stat_nitro],
 	]
+	for i in range(_bars.size()):
+		_bars[i].label = stats[i][0]
+		_bars[i].value = float(stats[i][1])
+		_bars[i].update()
+	_dots.update()
 
-func _process(delta: float) -> void:
-	var orbit: float = Input.get_action_strength("steer_right") - Input.get_action_strength("steer_left")
-	car_pivot.rotate_y((0.35 + orbit * 1.6) * delta)
-	var zoom: float = Input.get_action_strength("brake") - Input.get_action_strength("accelerate")
-	cam.translation.z = clamp(cam.translation.z + zoom * delta * 3.0, 3.6, 7.5)
+func _step(dir: int) -> void:
+	if cars.empty():
+		return
+	Audio.play_ui_click()
+	idx = wrapi(idx + dir, 0, cars.size())
+	_spin = 0.0
+	_apply_car()
 
-func _on_CyclePaintButton_pressed() -> void:
-	_paint_idx = (_paint_idx + 1) % PAINT_SWATCHES.size()
-	_paint_type = (_paint_type + 1) % PAINT_TYPE_NAMES.size()
-	_decal_idx = (_decal_idx + 1) % DECAL_NAMES.size()
-	var data: CarData = load(CAR_LIST[_car_idx]) as CarData
-	var cfg: Dictionary = Progression.get_car_customization(data.id)
-	cfg["paint_hex"] = PAINT_SWATCHES[_paint_idx]
-	cfg["paint_type"] = _paint_type
-	cfg["decal_style"] = _decal_idx
-	Progression.save_car_customization(data.id, cfg)
-	_load_selected_car()
+func _paint() -> void:
+	if car == null:
+		return
+	Audio.play_ui_click()
+	var palette: Array = [Color("#00E5FF"), Color("#FF2E88"), Color("#FFB800"), Color("#3DDC84"), Color("#A259FF"), Color("#E8ECF4")]
+	var cur: Dictionary = Progression.get_car_customization(car.id)
+	var hex: String = str(cur.get("paint_hex", "#00E5FF"))
+	var at: int = 0
+	for i in range(palette.size()):
+		if palette[i].to_html(false) == hex.replace("#", "").to_lower():
+			at = i
+	var nextc: Color = palette[(at + 1) % palette.size()]
+	cur["paint_hex"] = "#" + nextc.to_html(false)
+	Progression.save_car_customization(car.id, cur)
+	if _model != null and is_instance_valid(_model):
+		var mi := _find_mesh(_model)
+		if mi != null:
+			var mat := SpatialMaterial.new()
+			mat.albedo_color = nextc
+			mat.metallic = 0.55
+			mat.roughness = 0.3
+			mi.material_override = mat
+	_apply_car()
 
-func _on_CycleLightButton_pressed() -> void:
-	_light_idx = (_light_idx + 1) % LIGHT_PRESETS.size()
-	var p: Dictionary = LIGHT_PRESETS[_light_idx]
-	key_light.light_color = p["color"]
-	key_light.light_energy = p["energy"]
+func _find_mesh(n: Node) -> MeshInstance:
+	if n is MeshInstance:
+		return n as MeshInstance
+	for c in n.get_children():
+		var m: MeshInstance = _find_mesh(c)
+		if m != null:
+			return m
+	return null
 
-func _on_BackButton_pressed() -> void:
+func _select() -> void:
+	if car == null:
+		return
+	if not Progression.is_car_unlocked(car.id):
+		Audio.play_ui_back()
+		return
+	Audio.play_ui_click()
+	Game.selected_car_path = car.resource_path
+	_state_l.text = "SELECTED"
+	_state_l.add_color_override("font_color", S.CYAN)
+
+func _back() -> void:
 	Audio.play_ui_back()
 	SceneLoader.change_scene("res://ui/screens/MainMenu.tscn")
+
+func _process(delta: float) -> void:
+	if _pivot == null:
+		return
+	_spin += delta
+	_pivot.rotate_y(delta * 0.28)
+	var breathe: float = sin(_spin * 0.7) * 0.06
+	if _cam != null:
+		_cam.translation.y = 1.55 + breathe
+		_cam.look_at(_pivot.global_transform.origin + Vector3(0.0, 0.55, 0.0), Vector3.UP)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_left") or event.is_action_pressed("steer_left"):
+		_step(-1)
+	elif event.is_action_pressed("ui_right") or event.is_action_pressed("steer_right"):
+		_step(1)
+	elif event.is_action_pressed("ui_cancel"):
+		_back()
+
+# Floating stat bar: skewed fill, big number, no panel.
+class _Bar extends Control:
+	const S = preload("res://ui/components/ui_style.gd")
+	var label: String = ""
+	var value: float = 0.0
+	var accent: Color = Color("#00E5FF")
+	var _f: DynamicFont
+	var _fv: DynamicFont
+
+	func _ready() -> void:
+		_f = S.font(22)
+		_fv = S.font(34)
+		connect("draw", self, "_draw")
+
+	func _draw() -> void:
+		if VisualServer.get_video_adapter_name() == "":
+			return
+		var w: float = rect_size.x
+		var h: float = 26.0
+		var y: float = rect_size.y - h
+		var track: Rect2 = Rect2(0, y, w, h)
+		draw_colored_polygon(S.skew_rect(track, 12.0), Color(1, 1, 1, 0.07))
+		var fill: float = clamp(value / 100.0, 0.0, 1.0)
+		var fr: Rect2 = Rect2(0, y, max(4.0, w * fill), h)
+		draw_colored_polygon(S.skew_rect(fr, 12.0), accent)
+		draw_string(_f, Vector2(0, 22), label, S.TEXT)
+		var txt: String = "%d" % int(round(value))
+		var tw: float = _fv.get_string_size(txt).x
+		draw_string(_fv, Vector2(w - tw, 26), txt, accent)
