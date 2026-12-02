@@ -40,6 +40,7 @@ func _ready() -> void:
 		else:
 			_drift_chain_label = br.get_node("DriftChainLabel") as Label
 
+var _hull_label: Label = null
 var _pu_panels: Array = []
 var _pu_labels: Array = []
 const PU_SHORT: Dictionary = {
@@ -62,6 +63,13 @@ func _build_powerup_bar() -> void:
 	box.add_constant_override("separation", 10)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(box)
+	_hull_label = Label.new()
+	_hull_label.set_anchors_and_margins_preset(Control.PRESET_BOTTOM_LEFT)
+	_hull_label.margin_left = 70.0
+	_hull_label.margin_top = -70.0
+	_hull_label.margin_bottom = -30.0
+	_hull_label.margin_right = 300.0
+	add_child(_hull_label)
 	for i in range(PowerUpInventory.MAX_SLOTS):
 		var pc: PanelContainer = PanelContainer.new()
 		pc.rect_min_size = Vector2(170, 54)
@@ -78,6 +86,9 @@ func _update_powerups(car: ArcadeVehicle) -> void:
 		_build_powerup_bar()
 	if car.inventory == null:
 		return
+	var hp: int = int(round(car.inventory.health))
+	_hull_label.text = "HULL %d%%" % hp
+	_hull_label.add_color_override("font_color", Color("#FF5A3A") if hp < 35 else (Color("#FFB84A") if hp < 70 else Color(0.8, 0.85, 0.9)))
 	for i in range(_pu_panels.size()):
 		var sb: StyleBoxFlat = StyleBoxFlat.new()
 		sb.set_border_width_all(2)

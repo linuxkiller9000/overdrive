@@ -26,6 +26,12 @@ var _last_safe_transform: Transform = Transform.IDENTITY
 var wheels: Array = []
 var nitro: NitroSystem
 var inventory: PowerUpInventory
+var _body_meshes: Array = []
+var _dmg_mat: ShaderMaterial = null
+var _dmg_shown: int = 0
+var _prev_lv: Vector3 = Vector3.ZERO
+var _grace: float = 2.0
+const DMG_SHADER: Shader = preload("res://shaders/car_damage.shader")
 var drift: DriftController
 var stunt_detector: StuntDetector
 var fx: VehicleFX
@@ -103,11 +109,59 @@ func _apply_model() -> void:
 	# the wheel raycast origins sit 0.42 above the tyre contact line at rest, body origin is at the car centre
 	inst.translation = Vector3(0.0, float(car_data.get("model_y")), 0.0)
 	vis.add_child(inst)
+	_collect_meshes(inst)
 	_apply_fit()
 	for w in wheels:
 		var mi: Spatial = w.get_node_or_null("Mesh") as Spatial
 		if mi != null:
 			mi.visible = false
+
+func _collect_meshes(n: Node) -> void:
+	if n is MeshInstance:
+		_body_meshes.append(n)
+	for c in n.get_children():
+		_collect_meshes(c)
+
+# Damage look: a shared scorch/soot overlay (material_overlay) on every body mesh, driven by missing hull.
+func update_damage_visual() -> void:
+	if _body_meshes.empty() or inventory == null:
+		return
+	var dmg: float = clamp(1.0 - inventory.health / 100.0, 0.0, 1.0)
+	var step: int = int(round(dmg * 20.0))
+	if step == _dmg_shown:
+		return
+	_dmg_shown = step
+	if step == 0:
+		for m in _body_meshes:
+			m.material_overlay = null
+		return
+	if _dmg_mat == null:
+		_dmg_mat = ShaderMaterial.new()
+		_dmg_mat.shader = DMG_SHADER
+	_dmg_mat.set_shader_param("damage", dmg)
+	for m in _body_meshes:
+		m.material_overlay = _dmg_mat
+
+func hurt(amount: float, attacker = null) -> void:
+	if inventory == null or is_wrecked or amount <= 0.0:
+		return
+	if inventory.apply_damage(amount):
+		trigger_wreck(attacker)
+		inventory.health = 40.0
+	update_damage_visual()
+
+# Hard impacts: a sudden horizontal speed change in one physics tick is a crash (walls, other cars).
+func _collision_damage(delta: float) -> void:
+	var lv: Vector3 = linear_velocity
+	if _grace > 0.0:
+		_grace -= delta
+	else:
+		var dv: Vector3 = lv - _prev_lv
+		dv.y = 0.0
+		var d: float = dv.length()
+		if d > 3.0:
+			hurt(min((d - 3.0) * 2.0, 25.0))
+	_prev_lv = lv
 
 func _apply_fit() -> void:
 	var xf: float = float(car_data.get("wheel_x_f"))
@@ -261,6 +315,7 @@ func _physics_process(delta: float) -> void:
 
 	if is_player:
 		_read_player_inputs()
+	_collision_damage(delta)
 
 	var fwd: Vector3 = -global_transform.basis.z
 	var right: Vector3 = global_transform.basis.x
@@ -390,6 +445,8 @@ func trigger_wreck(attacker) -> void:
 
 func respawn_at(t: Transform) -> void:
 	is_wrecked = false
+	_grace = 1.5
+	_prev_lv = Vector3.ZERO
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	global_transform = Transform(t.basis.orthonormalized(), t.origin + Vector3(0.0, 0.6, 0.0))
@@ -410,6 +467,7 @@ func fire_active_powerup(forward: bool = true) -> String:
 		inventory.shield_timer = 5.0
 	elif pid == "repair":
 		inventory.health = 100.0
+		update_damage_visual()
 	elif pid == "boost":
 		nitro.add_nitro(40.0)
 		apply_impulse(Vector3.ZERO, -global_transform.basis.z * mass * 16.0)
@@ -417,15 +475,36 @@ func fire_active_powerup(forward: bool = true) -> String:
 		var proj: CombatProjectile = CombatProjectile.new()
 		proj.powerup_id = pid
 		proj.owner_car = self
+		proj.target_car = _find_target(forward, pid == "leader_strike")
 		var dir: Vector3 = -global_transform.basis.z if forward else global_transform.basis.z
-		proj.velocity = dir * (110.0 if pid != "mine" else 8.0)
+		proj.velocity = dir * (110.0 if pid != "mine" else 26.0)
 		proj.global_transform = Transform(global_transform.basis, global_transform.origin + dir * 3.5 + Vector3.UP * 0.8)
 		get_parent().add_child(proj)
 	v_audio.play_oneshot("res://audio/sfx/pu_%s.wav" % pid)
 	Events.emit_signal("powerup_fired", self, pid, forward)
 	return pid
 
+func _find_target(forward: bool, leader: bool) -> Node:
+	var best: Node = null
+	var best_score: float = -1e9
+	var fwd: Vector3 = -global_transform.basis.z
+	for c in get_parent().get_children():
+		if c == self or not ("race_progress" in c):
+			continue
+		var to: Vector3 = c.global_transform.origin - global_transform.origin
+		if leader:
+			if c.race_progress > best_score:
+				best_score = c.race_progress
+				best = c
+			continue
+		var along: float = to.dot(fwd) * (1.0 if forward else -1.0)
+		if along < 4.0 or along > 90.0 or abs(to.dot(global_transform.basis.x)) > 14.0:
+			continue
+		var score: float = -to.length()
+		if score > best_score:
+			best_score = score
+			best = c
+	return best
+
 func take_combat_hit(attacker, damage: float, _powerup_id: String) -> void:
-	if inventory != null and inventory.apply_damage(damage):
-		trigger_wreck(attacker)
-		inventory.health = 100.0
+	hurt(damage, attacker)

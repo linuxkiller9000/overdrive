@@ -7,6 +7,14 @@ var target_car: Node = null
 var velocity: Vector3 = Vector3.ZERO
 var lifetime: float = 4.5
 var damage: float = 35.0
+var age: float = 0.0
+
+func _stick_to_ground() -> void:
+	var ss: PhysicsDirectSpaceState = get_world().direct_space_state
+	var o: Vector3 = global_transform.origin
+	var hit: Dictionary = ss.intersect_ray(o + Vector3.UP * 3.0, o + Vector3.DOWN * 6.0, [], 1)
+	if not hit.empty():
+		global_transform.origin.y = hit["position"].y + 0.35
 
 func _ready() -> void:
 	connect("body_entered", self, "_on_body_entered")
@@ -16,6 +24,8 @@ func _ready() -> void:
 	cs.shape = sp
 	add_child(cs)
 
+	if powerup_id == "mine":
+		lifetime = 20.0
 	var p: CPUParticles = CPUParticles.new()
 	p.amount = int(max(8, Settings.get_particle_budget() / 2))
 	p.lifetime = 0.25
@@ -30,6 +40,10 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	lifetime -= delta
+	age += delta
+	if powerup_id == "mine":
+		velocity *= max(0.0, 1.0 - 2.2 * delta)
+		_stick_to_ground()
 	if lifetime <= 0.0:
 		queue_free()
 		return
@@ -39,6 +53,8 @@ func _physics_process(delta: float) -> void:
 	global_transform.origin += velocity * delta
 
 func _on_body_entered(body: Node) -> void:
+	if powerup_id == "mine" and age < 0.6:
+		return
 	if body != null and body.has_method("take_combat_hit") and body != owner_car:
 		var victim: Node = body
 		Events.emit_signal("powerup_hit", owner_car, victim, powerup_id)
