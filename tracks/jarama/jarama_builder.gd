@@ -20,6 +20,7 @@ const ALPHA_HINTS: Array = ["_n", "arbor", "people", "fence"]
 const COLLIDE_PREFIXES: Array = ["ja-asphalt", "ja-grass", "ja-curb", "curb", "dirt", "grass", "tr-bar", "tr-barrier", "chm-metal", "barrier"]
 
 var _mat_cache: Dictionary = {}
+var culler: ChunkCuller
 
 func _init() -> void:
 	look = TrackLook.day()
@@ -122,6 +123,9 @@ func _build_meshes() -> void:
 	f.close()
 	var col_faces: PoolVector3Array = PoolVector3Array()
 	var surfaces: int = 0
+	culler = ChunkCuller.new()
+	culler.name = "ChunkCuller"
+	add_child(culler)
 	for c in data["chunks"]:
 		var mesh: Mesh = load(MESH_DIR + c["name"] + ".obj") as Mesh
 		if mesh == null:
@@ -144,6 +148,7 @@ func _build_meshes() -> void:
 				else:
 					col_faces.append_array(verts)
 		add_child(mi)
+		culler.register(mi)
 	if col_faces.size() >= 3:
 		var sb: StaticBody = StaticBody.new()
 		sb.name = "TrackCollision"
