@@ -325,6 +325,8 @@ func _read_player_inputs() -> void:
 	steer_input = Input.get_action_strength("steer_right") - Input.get_action_strength("steer_left")
 	handbrake_input = Input.is_action_pressed("handbrake")
 	brake_just_pressed = Input.is_action_just_pressed("brake")
+	if InputMap.has_action("respawn") and Input.is_action_just_pressed("respawn") and not is_wrecked:
+		respawn_at(_last_safe_transform)
 
 func _on_body_entered(body: Node) -> void:
 	if is_wrecked:

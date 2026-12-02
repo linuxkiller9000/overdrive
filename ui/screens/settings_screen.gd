@@ -30,3 +30,7 @@ func _on_ApplyButton_pressed() -> void:
 func _on_BackButton_pressed() -> void:
 	Audio.play_ui_back()
 	SceneLoader.change_scene("res://ui/screens/MainMenu.tscn")
+
+func _on_ControllerButton_pressed() -> void:
+	Audio.play_ui_click()
+	SceneLoader.change_scene("res://ui/screens/ControllerSettings.tscn")

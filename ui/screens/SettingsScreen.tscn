@@ -89,6 +89,14 @@ rect_min_size = Vector2( 240, 48 )
 text = "APPLY & SAVE"
 script = ExtResource( 2 )
 
+[node name="ControllerButton" type="Button" parent="Margin/VBox/Actions"]
+margin_left = 256.0
+margin_right = 496.0
+margin_bottom = 48.0
+rect_min_size = Vector2( 240, 48 )
+text = "CONTROLLER"
+script = ExtResource( 2 )
+
 [node name="BackButton" type="Button" parent="Margin/VBox/Actions"]
 margin_left = 256.0
 margin_right = 496.0
@@ -97,5 +105,6 @@ rect_min_size = Vector2( 240, 48 )
 text = "BACK"
 script = ExtResource( 2 )
 
+[connection signal="pressed" from="Margin/VBox/Actions/ControllerButton" to="." method="_on_ControllerButton_pressed"]
 [connection signal="pressed" from="Margin/VBox/Actions/ApplyButton" to="." method="_on_ApplyButton_pressed"]
 [connection signal="pressed" from="Margin/VBox/Actions/BackButton" to="." method="_on_BackButton_pressed"]
