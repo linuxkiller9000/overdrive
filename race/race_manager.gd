@@ -113,6 +113,11 @@ func _ready() -> void:
 	if mode_ctl.mode == "Time Attack":
 		ai_n = 0   # the clock is the only opponent
 	_spawn_grid(ai_n, ev.ai_skill if ev != null else 1)
+	if get_tree().network_peer != null:
+		# Online race: position sync for remote peers. Local race is untouched otherwise.
+		var rs: Node = preload("res://net/race_sync.gd").new()
+		rs.name = "RaceSync"
+		add_child(rs)
 	Audio.play_music("res://audio/music/race_overdrive_rush.wav")
 	_start_countdown()
 

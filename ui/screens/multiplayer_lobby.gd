@@ -20,7 +20,7 @@ func _on_JoinButton_pressed() -> void:
 
 func _on_StartButton_pressed() -> void:
 	if get_tree().network_peer != null and get_tree().is_network_server():
-		SceneLoader.change_scene("res://race/Race.tscn", true)
+		Net.start_match()   # everyone loads the race, host included
 
 func _on_BackButton_pressed() -> void:
 	Net.disconnect_net()

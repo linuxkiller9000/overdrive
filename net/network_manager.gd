@@ -9,6 +9,8 @@ const MAX_PLAYERS: int = 8
 var peers: Dictionary = {} # peer_id -> {"name": String, "car_id": String, "rank": int, "ready": bool}
 var is_dedicated_server: bool = false
 var host_rank: int = 2450
+var _autostart: bool = false
+var _match_started: bool = false
 
 func _ready() -> void:
 	get_tree().connect("network_peer_connected", self, "_on_peer_connected")
@@ -22,6 +24,16 @@ func _ready() -> void:
 			is_dedicated_server = true
 			host_server(DEFAULT_PORT)
 			print("[Net] Dedicated ENet server started on port %d." % DEFAULT_PORT)
+		elif arg == "--mp-host":
+			# Dev/test hook: host a lobby straight from boot.
+			Settings.assist_mode = true
+			call_deferred("host_server", DEFAULT_PORT)
+		elif arg.begins_with("--mp-join="):
+			Settings.assist_mode = true
+			call_deferred("join_server", arg.substr(10), DEFAULT_PORT)
+		elif arg == "--mp-autostart":
+			# Dev/test hook: host starts the match as soon as one client is in.
+			_autostart = true
 
 func host_server(port: int = DEFAULT_PORT, rank: int = 2450) -> int:
 	var peer: NetworkedMultiplayerENet = NetworkedMultiplayerENet.new()
@@ -85,6 +97,49 @@ master func _server_register_peer(player_name: String, car_id: String, rank: int
 	peers[sender_id] = {"name": player_name, "car_id": car_id, "rank": rank, "ready": false}
 	rpc("_client_receive_peers", peers)
 	emit_signal("peer_list_updated", peers)
+	_log("peer %d registered (%d in lobby)" % [sender_id, peers.size()])
+	if _autostart and not _match_started and get_tree().is_network_server() and peers.size() >= 2:
+		start_match()
+
+# Host entry point (lobby START button and --mp-autostart): everyone loads the race.
+func start_match() -> void:
+	if not get_tree().is_network_server():
+		return
+	_match_started = true
+	if _autostart:
+		# Dev/test hook: short race, light grid, so llvmpipe test runs stay fast.
+		Game.quick_laps = 1
+		Game.quick_ai = 1
+	_log("start_match: track %s" % Game.selected_track_path)
+	rpc("start_race", Game.selected_track_path)
+	_go_race(Game.selected_track_path)
+
+puppet func start_race(track_path: String) -> void:
+	if get_tree().is_network_server():
+		return   # the host starts itself in start_match
+	_log("start_race received: %s" % track_path)
+	_go_race(track_path)
+
+func _go_race(track_path: String) -> void:
+	Game.selected_track_path = track_path
+	Game.selected_event_path = "res://data/events/neon_district_quick.tres"
+	SceneLoader.change_scene("res://race/Race.tscn", true)
+
+func _log(msg: String) -> void:
+	print("[Net] ", msg)
+	var path: String = "/tmp/mp_host.txt" if get_tree().is_network_server() or get_tree().network_peer == null else "/tmp/mp_client.txt"
+	_append_log(path, "%d %s" % [OS.get_ticks_msec(), msg])
+
+static func _append_log(path: String, line: String) -> void:
+	var f: File = File.new()
+	if not f.file_exists(path):
+		if f.open(path, File.WRITE) == OK:
+			f.close()
+	if f.open(path, File.READ_WRITE) == OK:
+		f.seek_end()
+		f.store_string(line + "\n")
+		f.close()
+
 
 puppet func _client_receive_peers(updated_peers: Dictionary) -> void:
 	peers = updated_peers
