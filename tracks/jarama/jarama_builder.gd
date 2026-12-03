@@ -115,6 +115,11 @@ func _mat_for(mname: String) -> Material:
 			m.params_alpha_scissor_threshold = 0.5
 	if two:
 		m.params_cull_mode = SpatialMaterial.CULL_DISABLED
+	# a touch of self-illumination: faces turned away from the sun (billboard backs,
+	# stand fronts) otherwise read as black slabs from the chase camera
+	m.emission_enabled = true
+	m.emission = m.albedo_color * 0.12 if (kind == "color" or key == "color") else Color(0.16, 0.16, 0.17)
+	m.emission_energy = 1.0
 	m.roughness = 0.92
 	m.metallic = 0.0
 	_mat_cache[mname] = m

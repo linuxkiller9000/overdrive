@@ -13,9 +13,9 @@ const TYRE_BAND := Color(0.85, 0.12, 0.12)
 const POST_COLOR := Color(0.86, 0.86, 0.84)
 const POST_ROOF := Color(0.72, 0.18, 0.12)
 const STEEL := Color(0.55, 0.57, 0.60)
-const CROWD_A := Color(0.34, 0.36, 0.42)
-const CROWD_B := Color(0.72, 0.30, 0.18)
-const CROWD_C := Color(0.62, 0.63, 0.60)
+const CROWD_A := Color(0.58, 0.60, 0.66)
+const CROWD_B := Color(0.80, 0.44, 0.30)
+const CROWD_C := Color(0.76, 0.77, 0.74)
 
 var _cache: Dictionary = {}
 
@@ -27,6 +27,10 @@ func _mat(c: Color, rough: float = 0.9) -> SpatialMaterial:
 	m.albedo_color = c
 	m.roughness = rough
 	m.metallic = 0.0
+	# a little self-illumination so faces turned away from the sun do not read black
+	m.emission_enabled = true
+	m.emission = c * 0.30
+	m.emission_energy = 1.0
 	_cache[key] = m
 	return m
 
@@ -123,9 +127,13 @@ func build(parent: Node, raw: Array, half_width: float = 6.0) -> void:
 		var s4: Vector3 = -b4.x * (half_width + 16.0)
 		var c4: Vector3 = pp + s4
 		c4.y = pp.y
-		var tier: Color = CROWD_A if t == 0 else CROWD_B
-		_box(root, c4 + Vector3(0, 1.2, 0), Vector3(34.0, 2.4, 7.0), b4, tier)
-		_box(root, c4 + Vector3(0, 3.0, 0), Vector3(34.0, 1.6, 5.0), b4, CROWD_C)
-		_box(root, c4 + Vector3(0, 4.2, 0), Vector3(35.0, 0.3, 7.5), b4, STEEL)
+		# three stepped tiers so the silhouette reads as a stand from the chase camera
+		var seat: Color = CROWD_A if t == 0 else CROWD_B
+		for tier_i in range(3):
+			var h: float = 1.5 + float(tier_i) * 1.4
+			var back: Vector3 = -b4.x * (float(tier_i) * 2.6)
+			_box(root, c4 + back + Vector3(0, h * 0.5, 0), Vector3(34.0, h, 3.0), b4, seat)
+			_box(root, c4 + back + Vector3(0, h + 0.35, 0), Vector3(34.0, 0.7, 3.0), b4, CROWD_C)
+		_box(root, c4 - b4.x * 5.6 + Vector3(0, 6.4, 0), Vector3(35.0, 0.3, 9.0), b4, STEEL)
 
 	print("[Dressing] tyre walls=", placed, " posts + gantry + stands placed")
