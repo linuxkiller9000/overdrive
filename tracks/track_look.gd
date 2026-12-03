@@ -2,6 +2,8 @@ class_name TrackLook
 extends Reference
 
 # Sky and environment
+# false = the race bypasses the post stack for this look (see day())
+var post_grade: bool = true
 var sky_top: Color = Color(0.031, 0.047, 0.122, 1.0)
 var sky_horizon: Color = Color(0.376, 0.165, 0.392, 1.0)
 var sky_ground: Color = Color(0.020, 0.027, 0.063, 1.0)
@@ -107,6 +109,10 @@ static func night() -> TrackLook:
 static func day() -> TrackLook:
 	# UNVERIFIED, values are a first guess to be tuned by eye
 	var t: TrackLook = load("res://tracks/track_look.gd").new()
+	# The converted circuits were graded and approved on raw harness renders; the
+	# race's filmic tonemap + vignette washes exactly the contrast those grades
+	# were measured on, so day-look circuits skip the post stack in the race.
+	t.post_grade = false
 	t.sky_top = Color(0.18, 0.45, 0.85, 1.0)
 	t.sky_horizon = Color(0.68, 0.83, 0.96, 1.0)
 	t.sky_ground = Color(0.28, 0.30, 0.32, 1.0)

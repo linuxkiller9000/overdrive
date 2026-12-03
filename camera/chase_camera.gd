@@ -63,6 +63,20 @@ func _refresh_sky() -> void:
 	mat.set_shader_param("horizon_color", lk.sky_horizon)
 	mat.set_shader_param("ground_color", lk.sky_ground)
 
+# The converted circuits and the proc tracks bring their own sky dome (CircuitSky /
+# ProcSky, the shader the approved sheets render). This camera's generic SkyDome is
+# only the fallback for tracks with no dome of their own (Neon District); when both
+# exist the two depth_draw_never domes fight and the race stops looking like the
+# approved renders, so the fallback steps aside.
+func _yield_sky_to_track() -> void:
+	var dome: MeshInstance = get_node_or_null("SkyDome") as MeshInstance
+	if dome == null or not dome.visible:
+		return
+	for n in get_tree().get_nodes_in_group("track_look"):
+		if n.find_node("CircuitSky") != null or n.find_node("ProcSky") != null:
+			dome.hide()
+			return
+
 func add_shake(amount: float) -> void:
 	if Settings.camera_shake:
 		shake_trauma = clamp(shake_trauma + amount, 0.0, 1.0)
@@ -79,6 +93,7 @@ func _on_takedown(attacker, _victim) -> void:
 		_td_side = 1.0 if randf() > 0.5 else -1.0
 
 func _physics_process(delta: float) -> void:
+	_yield_sky_to_track()
 	var td_age: int = OS.get_ticks_msec() - _td_start
 	var td_on: bool = td_age >= 0 and td_age < TD_LEN_MS and _td_victim != null and is_instance_valid(_td_victim) and target != null and is_instance_valid(target)
 	if td_on:

@@ -3,6 +3,7 @@ extends CanvasLayer
 
 onready var rect: ColorRect = $PostRect
 var mat: ShaderMaterial
+var _bypass: bool = false
 
 func _ready() -> void:
 	mat = ShaderMaterial.new()
@@ -28,6 +29,11 @@ func _refresh_look() -> void:
 		mat.set_shader_param("lut_texture", load(lk.lut_path))
 	mat.set_shader_param("lut_strength", lk.lut_strength)
 	mat.set_shader_param("exposure", lk.exposure)
+	# Looks graded on raw renders (the converted circuits) opt out of the whole
+	# stack: tonemap, vignette, grain. The rect is the only draw, so hiding it
+	# hands the frame through untouched.
+	_bypass = lk.get("post_grade") == false
+	rect.visible = not _bypass
 
 func _apply_preset() -> void:
 	visible = true
