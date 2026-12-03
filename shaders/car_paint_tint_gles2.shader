@@ -20,9 +20,11 @@ void fragment() {
 	vec3 t = texture(albedo_tex, UV).rgb;
 	float l = clamp(dot(t, vec3(0.299, 0.587, 0.114)), 0.0, 1.0);
 	// Shading multiplier, mean ~1.0 over the body. Dark trim (glass, grilles) stays dark,
-	// lit panels go above the palette colour, and the flat mix keeps the hue anchored.
+	// lit panels go above the palette colour, and the small flat mix only anchors the hue:
+	// the texture carries the panel lines, vents and grilles, so the paint never reads
+	// as a flat see-through wrap. The material stays opaque - no alpha anywhere on it.
 	float ln = clamp(l / max(lum_mean, 0.05), 0.0, 1.8);
-	ALBEDO = base_color.rgb * mix(ln, 1.0, 0.55) + vec3(0.04 * min(ln, 1.0));
+	ALBEDO = base_color.rgb * mix(ln, 1.0, 0.30) + vec3(0.04 * min(ln, 1.0));
 	// Self-lit term of the palette colour, strong enough that the panels the player
 	// actually sees (rear and deck, mostly ambient-lit from the chase camera) hold the
 	// palette value instead of falling to half-bright mud. Car paint holding its colour
@@ -31,7 +33,7 @@ void fragment() {
 	// white and grey paints get a neutral term and do not go cream.
 	float base_sat = (max(base_color.r, max(base_color.g, base_color.b)) - min(base_color.r, min(base_color.g, base_color.b))) / max(max(base_color.r, max(base_color.g, base_color.b)), 0.01);
 	vec3 warm = mix(vec3(1.0), vec3(1.0, 0.88, 0.50), clamp(base_sat * 1.3, 0.0, 1.0));
-	EMISSION = base_color.rgb * warm * 0.45 * emission_scale * (0.35 + 0.65 * min(ln, 1.2));
+	EMISSION = base_color.rgb * warm * 0.45 * emission_scale * (0.25 + 0.75 * min(ln, 1.2));
 	METALLIC = paint_metallic;
 	ROUGHNESS = paint_roughness;
 }

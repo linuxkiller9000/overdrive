@@ -233,8 +233,9 @@ func _setup_split() -> void:
 			if c is ChaseCamera:
 				c.target = racers[seat]
 		var h2 = (load("res://ui/hud/RaceHUD.tscn") as PackedScene).instance()
+		h2.show_mirror = false   # before add_child: the seat HUD never builds the mirror
 		vp.add_child(h2)
-		h2.set_compact(true)   # after add_child: _ready has to have built the mirror first
+		h2.set_compact(true)
 		huds.append(h2)
 		seat_cars.append(racers[seat])
 		seat_views.append(vp)

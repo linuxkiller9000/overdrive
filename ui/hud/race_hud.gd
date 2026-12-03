@@ -19,6 +19,8 @@ var _duel_l: Label = null
 const S = preload("res://ui/components/ui_style.gd")
 var _mirror: Control = null
 var _compact: bool = false
+# Single player only: the rear mirror is never built for a split-screen seat (he asked).
+var show_mirror: bool = true
 var _nitro_moved: bool = false
 var _timer: Label = null
 var _spd: Label = null
@@ -78,16 +80,18 @@ func _style_floating() -> void:
 	_spd_unit.margin_top = 362.0
 	_spd_unit.margin_bottom = 396.0
 	add_child(_spd_unit)
-	_mirror = MirrorScript.new()
-	_mirror.set_anchors_and_margins_preset(Control.PRESET_CENTER_TOP)
-	_mirror.margin_left = -280.0
-	_mirror.margin_right = 280.0
-	_mirror.margin_top = 14.0
-	_mirror.margin_bottom = 132.0
-	add_child(_mirror)
+	if show_mirror:
+		_mirror = MirrorScript.new()
+		_mirror.set_anchors_and_margins_preset(Control.PRESET_CENTER_TOP)
+		_mirror.margin_left = -280.0
+		_mirror.margin_right = 280.0
+		_mirror.margin_top = 14.0
+		_mirror.margin_bottom = 132.0
+		add_child(_mirror)
 	_intro(pos_label, 0, 0, 0.1)
 	_intro(lap_label, 0, 0, 0.2)
-	_intro(_mirror, 0, -160, 0.0)
+	if _mirror != null:
+		_intro(_mirror, 0, -160, 0.0)
 	_intro(_timer, 0, -60, 0.35)
 	_intro(_spd, 120, 0, 0.3)
 	_intro(_spd_unit, 120, 0, 0.4)
@@ -249,7 +253,8 @@ func update_hud(car: ArcadeVehicle, pos: int, total: int, laps: int, time_s: flo
 	if _timer != null:
 		_timer.text = "%02d'%02d\"%02d" % [mins, int(secs), int(fmod(secs, 1.0) * 100.0)]
 		_spd.text = "%d" % int(round(car.speed_kmh))
-		_mirror.car = car
+		if _mirror != null:
+			_mirror.car = car
 	if _nitro_fx == null:
 		_nitro_fx = NitroBarScript.new()
 		nitro_bar.get_parent().add_child(_nitro_fx)

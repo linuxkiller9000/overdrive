@@ -31,8 +31,8 @@ static func layout_rect(i: int, n: int) -> Rect2:
 	if n <= 1:
 		return Rect2(0.0, 0.0, 1.0, 1.0)
 	if n == 2:
-		# plain left/right, each half full height
-		return Rect2(0.0 if i == 0 else half, 0.0, half, 1.0)
+		# two full-width halves, stacked (he asked top/bottom, not left/right)
+		return Rect2(0.0, 0.0 if i == 0 else half, 1.0, half)
 	if n == 3:
 		if i < 2:
 			return Rect2(0.0 if i == 0 else half, half, half, half)
