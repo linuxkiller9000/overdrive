@@ -27,7 +27,7 @@ static func apply(meshes: Array, car_id: String, paint: Color, emission_scale: f
 		var src: Material = mi.mesh.surface_get_material(0)
 		var e = cmap.get(mi.name)
 		if e == null and cmap.empty():
-			e = _legacy_entry(src)
+			e = _legacy_entry(mi, src)
 		if e == null:
 			continue
 		var sm := ShaderMaterial.new()
@@ -60,19 +60,29 @@ static func apply(meshes: Array, car_id: String, paint: Color, emission_scale: f
 		mats.append(sm)
 	return mats
 
-# Unmapped car: reproduce the previous whole-surface tint (textured surfaces get the
-# luminance-normalised film, saturated flat materials take the colour) so the palette
-# still applies until the car's body surfaces are mapped.
-static func _legacy_entry(src: Material):
+# Unmapped car: NEVER touch textured surfaces (wheels, glass and lights must not pick up
+# a whole-car tint); only big flat opaque materials that read as paint (saturated or
+# bright) take the palette. Cars whose body is baked into a texture stay their factory
+# colour until the paint map covers them.
+static func _legacy_entry(mi: MeshInstance, src: Material):
 	if not (src is SpatialMaterial):
 		return null
 	var sm := src as SpatialMaterial
 	if sm.albedo_texture != null:
-		return {"k": 1, "c": [1.0, 1.0, 1.0], "l": lum_mean(sm.albedo_texture), "force": true}
+		return null
 	var c: Color = sm.albedo_color
-	if not sm.flags_transparent and c.a >= 0.95 and c.s >= 0.45:
-		return {"k": 0}
-	return null
+	if sm.flags_transparent or c.a < 0.95:
+		return null
+	if c.s < 0.45 and c.v < 0.55:
+		return null
+	var tris := 0
+	for s in range(mi.mesh.get_surface_count()):
+		var a: Array = mi.mesh.surface_get_arrays(s)
+		var idx = a[Mesh.ARRAY_INDEX]
+		tris += (idx.size() / 3) if idx != null else (a[Mesh.ARRAY_VERTEX].size() / 3)
+	if tris < 500:
+		return null
+	return {"k": 0}
 
 # Mean luminance of a texture, so the tint shader can normalise the baked shading around
 # the palette colour. Sampled small; this runs once per painted surface.
