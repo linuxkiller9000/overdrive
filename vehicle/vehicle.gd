@@ -364,6 +364,13 @@ func _apply_paint_to_model() -> void:
 func is_player_seat_two() -> bool:
 	return input_prefix != ""
 
+# Per-look paint recipe from the track TrackLook (night looks push the self-lit term).
+func set_paint_recipe(emission_scale: float, metallic: float) -> void:
+	for sm in _paint_mats:
+		if sm != null and is_instance_valid(sm):
+			sm.set_shader_param("emission_scale", emission_scale)
+			sm.set_shader_param("paint_metallic", metallic)
+
 func set_paint_color(col: Color) -> void:
 	_paint_color = col
 	if paint_material != null:

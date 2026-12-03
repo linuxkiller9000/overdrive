@@ -181,6 +181,9 @@ func _spawn_grid(ai_count: int, ai_skill: int) -> void:
 			v.set_paint_color(Color(slot_hex))
 		if i == 1 and rival != null:
 			v.set_paint_color(Color(str(rival.paint_hex)))
+		var tl = track.get("look")
+		if tl != null:
+			v.set_paint_recipe(tl.paint_emission_scale, tl.paint_metallic)
 		v.road_curve = track.racing_path.curve
 		if i < track.grid_transforms.size():
 			v.global_transform = track.grid_transforms[i]

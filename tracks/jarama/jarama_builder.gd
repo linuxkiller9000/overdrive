@@ -59,7 +59,7 @@ func _apply_look() -> void:
 		# the circuit scenes shipped with shadows off: without cast shadows nothing has a
 		# dark side no matter the ambient ratio. Same proven settings as the proc tracks.
 		dl.shadow_enabled = true
-		dl.directional_shadow_mode = DirectionalLight.SHADOW_ORTHOGONAL
+		dl.directional_shadow_mode = DirectionalLight.SHADOW_PARALLEL_2_SPLITS
 		dl.directional_shadow_max_distance = 130.0
 		dl.shadow_bias = 0.08
 

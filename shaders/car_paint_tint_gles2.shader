@@ -11,6 +11,8 @@ uniform sampler2D albedo_tex : hint_albedo;
 // instead of always below it: a dark baked texture multiplied straight onto gold reads
 // olive-khaki no matter how warm the hue is.
 uniform float lum_mean = 0.5;
+// Per-look multiplier on the self-lit term (TrackLook.paint_emission_scale; night looks run hot).
+uniform float emission_scale = 1.0;
 uniform float paint_metallic : hint_range(0.0, 1.0) = 0.20;
 uniform float paint_roughness : hint_range(0.0, 1.0) = 0.34;
 
@@ -29,7 +31,7 @@ void fragment() {
 	// white and grey paints get a neutral term and do not go cream.
 	float base_sat = (max(base_color.r, max(base_color.g, base_color.b)) - min(base_color.r, min(base_color.g, base_color.b))) / max(max(base_color.r, max(base_color.g, base_color.b)), 0.01);
 	vec3 warm = mix(vec3(1.0), vec3(1.0, 0.88, 0.50), clamp(base_sat * 1.3, 0.0, 1.0));
-	EMISSION = base_color.rgb * warm * 0.45 * (0.35 + 0.65 * min(ln, 1.2));
+	EMISSION = base_color.rgb * warm * 0.45 * emission_scale * (0.35 + 0.65 * min(ln, 1.2));
 	METALLIC = paint_metallic;
 	ROUGHNESS = paint_roughness;
 }

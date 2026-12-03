@@ -65,7 +65,7 @@ func _apply_look() -> void:
 		# shadows on, proc tracks' proven settings; alpha-scissor cards do not cast
 		# (they are split out in _build_meshes, cast_shadow is per-instance)
 		dl.shadow_enabled = true
-		dl.directional_shadow_mode = DirectionalLight.SHADOW_ORTHOGONAL
+		dl.directional_shadow_mode = DirectionalLight.SHADOW_PARALLEL_2_SPLITS
 		dl.directional_shadow_max_distance = 130.0
 		dl.shadow_bias = 0.08
 
