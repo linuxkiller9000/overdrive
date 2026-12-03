@@ -351,15 +351,18 @@ static func fuente_alamo() -> TrackLook:
 	t.sky_horizon = Color(0.86, 0.86, 0.80, 1.0)
 	t.sky_ground = Color(0.55, 0.50, 0.40, 1.0)
 	t.background_color = Color(0.72, 0.78, 0.84, 1.0)
-	t.ambient_color = Color(0.72, 0.68, 0.58, 1.0)
-	t.ambient_energy = 0.72
+	# bleached is the brief, but 0.72 warm ambient plus dust fog from 120 m blew the
+	# whole frame out; harder sun, less ambient, haze pushed out keeps it dry, not milk
+	t.ambient_color = Color(0.66, 0.62, 0.54, 1.0)
+	t.ambient_energy = 0.55
 	t.fog_enabled = true
-	t.fog_color = Color(0.84, 0.80, 0.70, 1.0)
-	t.fog_begin = 120.0
+	# end stays at 600: the 560 m chunk cull relies on full cover by then
+	t.fog_color = Color(0.78, 0.74, 0.65, 1.0)
+	t.fog_begin = 220.0
 	t.fog_end = 600.0
 	t.glow_enabled = false
 	t.sun_color = Color(1.0, 0.96, 0.88, 1.0)
-	t.sun_energy = 1.15
+	t.sun_energy = 1.3
 	t.wetness = 0.0
 	t.lut_strength = 0.0
 	t.exposure = 1.0
