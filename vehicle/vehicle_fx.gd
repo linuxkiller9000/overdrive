@@ -16,6 +16,7 @@ var repair_glow: CPUParticles      # gold fountain
 var boom_a: CPUParticles           # takedown: orange blast
 var boom_b: CPUParticles           # takedown: red secondaries
 var boom_flash: CPUParticles       # takedown: white-orange light flash
+var absorb_burst: CPUParticles     # shield absorbs a hit: blue spray
 var ring: MeshInstance             # ground shockwave ring
 var skid_geo: ImmediateGeometry
 var _skid_points: Array = []
@@ -62,6 +63,7 @@ func _ready() -> void:
 	boom_a = _make_burst(COL_FLAME, 26, 8.0, Vector3(0.0, 0.5, 0.0), 100.0, Vector3(0.0, -5.0, 0.0), 0.7, 0.62)
 	boom_b = _make_burst(COL_BOOM, 18, 6.0, Vector3(0.0, 0.7, 0.0), 150.0, Vector3(0.0, -4.0, 0.0), 0.9, 0.42)
 	boom_flash = _make_burst(Color(1.0, 0.85, 0.55), 3, 0.5, Vector3(0.0, 1.0, 0.0), 180.0, Vector3.ZERO, 0.28, 4.2)
+	absorb_burst = _make_burst(COL_NITRO, 14, 6.0, Vector3(0.0, 0.6, 0.0), 160.0, Vector3.ZERO, 0.45, 0.5)
 
 	skid_geo = ImmediateGeometry.new()
 	var mat: SpatialMaterial = SpatialMaterial.new()
@@ -200,7 +202,7 @@ func _make_burst(col: Color, n: int, vel: float, dir: Vector3, spread_deg: float
 
 func _shield_build() -> void:
 	var sh: Shader = Shader.new()
-	sh.code = "shader_type spatial;\nrender_mode unshaded, blend_add, cull_disabled, depth_draw_never;\nuniform vec4 tint : hint_color = vec4(0.12, 0.35, 0.78, 1.0);\nuniform float rim_power : hint_range(1.0, 6.0) = 2.6;\nvoid fragment() {\n\tfloat f = pow(1.0 - abs(dot(normalize(NORMAL), normalize(VIEW))), rim_power);\n\tALBEDO = tint.rgb * (0.25 + 2.2 * f);\n\tALPHA = clamp(0.06 + 1.1 * f, 0.0, 1.0);\n}\n"
+	sh.code = "shader_type spatial;\nrender_mode unshaded, blend_add, cull_disabled, depth_draw_never;\nuniform vec4 tint : hint_color = vec4(0.12, 0.35, 0.78, 1.0);\nuniform float rim_power : hint_range(1.0, 6.0) = 2.6;\nuniform float flash : hint_range(0.0, 1.0) = 0.0;\nvoid fragment() {\n\tfloat f = pow(1.0 - abs(dot(normalize(NORMAL), normalize(VIEW))), rim_power);\n\tALBEDO = tint.rgb * (0.25 + 2.2 * f + 3.0 * flash);\n\tALPHA = clamp(0.06 + 1.1 * f + 0.8 * flash, 0.0, 1.0);\n}\n"
 	var smat: ShaderMaterial = ShaderMaterial.new()
 	smat.shader = sh
 	var smesh: SphereMesh = SphereMesh.new()
@@ -252,10 +254,15 @@ func _make_edge_streak(cl: CanvasLayer, right: bool) -> Sprite:
 func _process(delta: float) -> void:
 	if _flash_rect != null and _flash_rect.color.a > 0.001:
 		_flash_rect.color.a = max(0.0, _flash_rect.color.a - delta * 1.8)
-	if shield_mesh != null and shield_mesh.visible:
+	if shield_mesh != null:
 		_pulse_t += delta * 5.0
-		var s: float = 1.0 + 0.03 * sin(_pulse_t)
-		shield_mesh.scale = Vector3(s, s, s)
+		var sc: float = 1.0 + 0.03 * sin(_pulse_t)
+		shield_mesh.scale = Vector3(sc, sc, sc)
+		var fl = (shield_mesh.material_override as ShaderMaterial).get_shader_param("flash")
+		if fl == null:
+			fl = 0.0
+		if fl > 0.003:
+			(shield_mesh.material_override as ShaderMaterial).set_shader_param("flash", fl * max(0.0, 1.0 - delta * 6.0))
 	if _ring_t >= 0.0:
 		_ring_t += delta
 		var k: float = _ring_t / 0.55
@@ -313,6 +320,14 @@ func trigger_sparks(local_pos: Vector3) -> void:
 
 func trigger_repair() -> void:
 	repair_glow.restart()
+
+func shield_absorb() -> void:
+	absorb_burst.restart()
+	(shield_mesh.material_override as ShaderMaterial).set_shader_param("flash", 1.0)
+
+func shield_break() -> void:
+	absorb_burst.restart()
+	(shield_mesh.material_override as ShaderMaterial).set_shader_param("flash", 0.7)
 
 func trigger_explosion() -> void:
 	boom_a.restart()

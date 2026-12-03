@@ -180,9 +180,24 @@ func update_damage_visual() -> void:
 func hurt(amount: float, attacker = null) -> void:
 	if inventory == null or is_wrecked or amount <= 0.0:
 		return
+	if inventory.has_shield():
+		_shield_absorb_cue()
+		return
 	if inventory.apply_damage(amount):
 		trigger_wreck(attacker)
 	update_damage_visual()
+
+var _shield_fx_cd: float = 0.0
+func _shield_absorb_cue() -> void:
+	if _shield_fx_cd > 0.0:
+		return
+	_shield_fx_cd = 0.18
+	fx.shield_absorb()
+	v_audio.play_oneshot("res://audio/sfx/shield_absorb.wav")
+
+func _shield_break_cue() -> void:
+	fx.shield_break()
+	v_audio.play_oneshot("res://audio/sfx/shield_break.wav")
 
 # Hard impacts: a sudden horizontal speed change in one physics tick is a crash (walls, other cars).
 func _collision_damage(delta: float) -> void:
@@ -481,6 +496,11 @@ func _physics_process(delta: float) -> void:
 	var slip_signed: float = atan2(linear_velocity.dot(right), max(fwd_speed, 1.0))
 	var drift_nitro: float = drift.update_drift(delta, speed_kmh, steer_input, handbrake_input, brake_just_pressed, is_grounded, slip_signed, throttle_input)
 	nitro.add_nitro(drift_nitro)
+	var _had_shield: bool = inventory.has_shield()
+	inventory.step(delta)
+	if _had_shield and not inventory.has_shield():
+		_shield_break_cue()
+	_shield_fx_cd = max(0.0, _shield_fx_cd - delta)
 	var nitro_mult: float = nitro.step(delta, car_data)
 	if nitro.shock_pending:
 		nitro.shock_pending = false
@@ -572,9 +592,12 @@ func _on_body_entered(body: Node) -> void:
 		var other = body
 		var rel_speed: float = (linear_velocity - other.linear_velocity).length() * 3.6
 		if rel_speed >= 42.0 and (speed_kmh > other.speed_kmh + 15.0 or nitro.state == NitroSystem.State.SHOCKWAVE):
-			takedowns_count += 1
-			nitro.add_nitro(45.0, "TAKEDOWN")
-			other.trigger_wreck(self)
+			if other.inventory != null and other.inventory.has_shield():
+				other._shield_absorb_cue()
+			else:
+				takedowns_count += 1
+				nitro.add_nitro(45.0, "TAKEDOWN")
+				other.trigger_wreck(self)
 			Events.emit_signal("takedown", self, other)
 			v_audio.play_oneshot("res://audio/sfx/takedown_boom.wav")
 			if is_player:
@@ -586,12 +609,19 @@ func _on_body_entered(body: Node) -> void:
 		var n: Vector3 = (global_transform.origin - body.global_transform.origin).normalized()
 		n.y = 0.0
 		if n.length() > 0.1:
-			linear_velocity = StuntDetector.apply_wall_glance(linear_velocity, n.normalized(), 0.90)
-			fx.trigger_sparks(Vector3(0.9 * sign(steer_input if steer_input != 0.0 else 1.0), 0.4, 0.0))
-			v_audio.play_oneshot("res://audio/sfx/impact_heavy.wav")
+			if inventory != null and inventory.has_shield():
+				linear_velocity = StuntDetector.apply_wall_glance(linear_velocity, n.normalized(), 1.0)
+				_shield_absorb_cue()
+			else:
+				linear_velocity = StuntDetector.apply_wall_glance(linear_velocity, n.normalized(), 0.90)
+				fx.trigger_sparks(Vector3(0.9 * sign(steer_input if steer_input != 0.0 else 1.0), 0.4, 0.0))
+				v_audio.play_oneshot("res://audio/sfx/impact_heavy.wav")
 
 func trigger_wreck(attacker) -> void:
 	if is_wrecked:
+		return
+	if attacker != self and inventory != null and inventory.has_shield():
+		_shield_absorb_cue()
 		return
 	is_wrecked = true
 	_destroyed = true
