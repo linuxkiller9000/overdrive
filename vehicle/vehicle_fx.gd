@@ -1,48 +1,67 @@
 class_name VehicleFX
 extends Spatial
+# World FX for one car. Everything sits inside the six-colour palette and runs on
+# GLES2/mobile budgets: soft additive glow sprites (procedural radial texture),
+# fresnel shield, expanding smoke, shockwave ring, screen-edge boost streaks.
 
-var sparks: CPUParticles
+var sparks: CPUParticles           # impact burst, gold glow dots
+var drift_sparks: CPUParticles     # underbody gold spray while drifting
 var tire_smoke: CPUParticles
 var tire_smoke_r: CPUParticles
-var exhaust_flames: CPUParticles
-var nitro_streaks: CPUParticles
-var shield_bubble: MeshInstance
-var shield_rim: MeshInstance
-var repair_glow: CPUParticles
-var boom_a: CPUParticles
-var boom_b: CPUParticles
-var _pulse_t: float = 0.0
+var exhaust_flames: CPUParticles   # orange flame cone
+var flame_core: CPUParticles       # white-hot core inside the cone
+var nitro_streaks: CPUParticles    # blue glow trail
+var shield_mesh: MeshInstance      # fresnel rim shader
+var repair_glow: CPUParticles      # gold fountain
+var boom_a: CPUParticles           # takedown: orange blast
+var boom_b: CPUParticles           # takedown: red secondaries
+var boom_flash: CPUParticles       # takedown: white-orange light flash
+var ring: MeshInstance             # ground shockwave ring
 var skid_geo: ImmediateGeometry
 var _skid_points: Array = []
 var _prev_nitro_state: int = NitroSystem.State.IDLE
 var _flash_rect: ColorRect = null
+var _streak_l: Sprite = null
+var _streak_r: Sprite = null
+var _glow_tex: ImageTexture = null
+var _ring_tex: ImageTexture = null
+var _pulse_t: float = 0.0
+var _ring_t: float = -1.0          # >= 0 while the shockwave ring animates
 const MAX_SKID_POINTS: int = 96
 const BASE_EXHAUST_VEL: float = 12.0
-# World FX stay inside the six-colour palette.
 const COL_SPARK: Color = Color("#D4AF37")    # gold
 const COL_FLAME: Color = Color("#E8761A")    # orange
 const COL_NITRO: Color = Color("#1E5AC8")    # blue
-const COL_SMOKE: Color = Color(0.88, 0.89, 0.91, 0.32)   # white
 const COL_BOOM: Color = Color("#D42A1E")     # red
 
 func _ready() -> void:
-	sparks = _make_particles(COL_SPARK, 0.35, 10.0)
-	tire_smoke = _make_smoke_particles()
+	_glow_tex = _make_glow_texture()
+	_ring_tex = _make_ring_texture()
+	sparks = _make_glow_particles(COL_SPARK, 0.45, 9.0, 0.30)
+	tire_smoke = _make_smoke()
 	tire_smoke.translation = Vector3(-0.90, 0.25, 1.38)
-	tire_smoke_r = _make_smoke_particles()
+	tire_smoke_r = _make_smoke()
 	tire_smoke_r.translation = Vector3(0.90, 0.25, 1.38)
-	exhaust_flames = _make_particles(COL_FLAME, 0.18, BASE_EXHAUST_VEL)
-	exhaust_flames.spread = 16.0
+	drift_sparks = _make_glow_particles(COL_SPARK, 0.35, 5.0, 0.22)
+	drift_sparks.direction = Vector3(0.0, 0.65, 1.0)
+	drift_sparks.gravity = Vector3(0.0, -14.0, 0.0)
+	drift_sparks.translation = Vector3(0.0, 0.15, 1.2)
+	exhaust_flames = _make_glow_particles(COL_FLAME, 0.22, BASE_EXHAUST_VEL, 0.55)
+	exhaust_flames.spread = 14.0
 	exhaust_flames.translation = Vector3(0.0, 0.35, 2.25)
-	nitro_streaks = _make_particles(COL_NITRO, 0.30, 6.0)
-	nitro_streaks.spread = 14.0
+	flame_core = _make_glow_particles(Color(1.0, 0.92, 0.75), 0.16, BASE_EXHAUST_VEL * 0.7, 0.34)
+	flame_core.spread = 8.0
+	flame_core.translation = Vector3(0.0, 0.35, 2.25)
+	nitro_streaks = _make_glow_particles(COL_NITRO, 0.38, 7.0, 0.40)
+	nitro_streaks.spread = 10.0
 	nitro_streaks.direction = Vector3(0.0, 0.05, 1.0)
-	nitro_streaks.mesh.size = Vector3(0.05, 0.05, 0.7)
 	nitro_streaks.translation = Vector3(0.0, 0.55, 2.35)
 	_shield_build()
-	repair_glow = _make_burst(COL_SPARK, 30, 4.0, Vector3(0.0, 1.0, 0.0), 45.0, Vector3(0.0, 2.0, 0.0), 1.2, Vector3(0.07, 0.07, 0.07))
-	boom_a = _make_burst(COL_FLAME, 26, 8.0, Vector3(0.0, 0.5, 0.0), 100.0, Vector3(0.0, -5.0, 0.0), 0.7, Vector3(0.18, 0.18, 0.18))
-	boom_b = _make_burst(COL_BOOM, 18, 6.0, Vector3(0.0, 0.7, 0.0), 150.0, Vector3(0.0, -4.0, 0.0), 0.9, Vector3(0.12, 0.12, 0.12))
+	_ring_build()
+	repair_glow = _make_burst(COL_SPARK, 30, 4.0, Vector3(0.0, 1.0, 0.0), 40.0, Vector3(0.0, 2.0, 0.0), 1.3, 0.42)
+	boom_a = _make_burst(COL_FLAME, 26, 8.0, Vector3(0.0, 0.5, 0.0), 100.0, Vector3(0.0, -5.0, 0.0), 0.7, 0.62)
+	boom_b = _make_burst(COL_BOOM, 18, 6.0, Vector3(0.0, 0.7, 0.0), 150.0, Vector3(0.0, -4.0, 0.0), 0.9, 0.42)
+	boom_flash = _make_burst(Color(1.0, 0.85, 0.55), 3, 0.5, Vector3(0.0, 1.0, 0.0), 180.0, Vector3.ZERO, 0.28, 4.2)
 
 	skid_geo = ImmediateGeometry.new()
 	var mat: SpatialMaterial = SpatialMaterial.new()
@@ -63,105 +82,101 @@ func _ready() -> void:
 		_flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_flash_rect.color = Color(1.0, 1.0, 1.0, 0.0)
 		cl.add_child(_flash_rect)
+		_streak_l = _make_edge_streak(cl, false)
+		_streak_r = _make_edge_streak(cl, true)
 		add_child(cl)
-
 	apply_quality_budget()
 
-func _process(delta: float) -> void:
-	if _flash_rect != null and _flash_rect.color.a > 0.001:
-		_flash_rect.color.a = max(0.0, _flash_rect.color.a - delta * 1.8)
-	if shield_bubble != null and shield_bubble.visible:
-		_pulse_t += delta * 5.0
-		var s: float = 1.0 + 0.035 * sin(_pulse_t)
-		shield_bubble.scale = Vector3(s, s, s)
-		shield_rim.scale = Vector3(s, s, s)
+# ---------- procedural textures ----------
 
-func apply_quality_budget() -> void:
-	var budget: int = Settings.get_particle_budget()
-	sparks.amount = max(8, budget / 2)
-	tire_smoke.amount = max(8, budget / 2)
-	tire_smoke_r.amount = max(8, budget / 2)
-	exhaust_flames.amount = max(8, budget / 2)
-	nitro_streaks.amount = max(8, budget / 2)
+func _make_glow_texture() -> ImageTexture:
+	var img: Image = Image.new()
+	img.create(64, 64, false, Image.FORMAT_RGBA8)
+	img.lock()
+	for y in range(64):
+		for x in range(64):
+			var d: float = Vector2(float(x) - 31.5, float(y) - 31.5).length() / 32.0
+			var a: float = clamp(1.0 - d, 0.0, 1.0)
+			a = pow(a, 2.4)
+			img.set_pixel(x, y, Color(1.0, 1.0, 1.0, a))
+	img.unlock()
+	var tex: ImageTexture = ImageTexture.new()
+	tex.create_from_image(img)
+	return tex
 
-func _make_smoke_particles() -> CPUParticles:
-	var p: CPUParticles = CPUParticles.new()
-	p.emitting = false
-	p.lifetime = 0.9
-	p.initial_velocity = 2.2
-	p.direction = Vector3(0.0, 0.2, 1.0)
-	p.spread = 28.0
-	var scale_curve: Curve = Curve.new()
-	scale_curve.add_point(Vector2(0.0, 1.0))
-	scale_curve.add_point(Vector2(1.0, 0.0))
-	p.scale_amount_curve = scale_curve
-	var mesh: CubeMesh = CubeMesh.new()
-	mesh.size = Vector3(0.35, 0.35, 0.35)
+func _make_ring_texture() -> ImageTexture:
+	var img: Image = Image.new()
+	img.create(128, 128, false, Image.FORMAT_RGBA8)
+	img.lock()
+	for y in range(128):
+		for x in range(128):
+			var d: float = Vector2(float(x) - 63.5, float(y) - 63.5).length() / 64.0
+			var band: float = 1.0 - clamp(abs(d - 0.72) / 0.16, 0.0, 1.0)
+			img.set_pixel(x, y, Color(1.0, 1.0, 1.0, pow(band, 1.6)))
+	img.unlock()
+	var tex: ImageTexture = ImageTexture.new()
+	tex.create_from_image(img)
+	return tex
+
+# ---------- builders ----------
+
+func _glow_material(col: Color, additive: bool) -> SpatialMaterial:
 	var mat: SpatialMaterial = SpatialMaterial.new()
 	mat.flags_unshaded = true
 	mat.flags_transparent = true
-	mat.albedo_color = Color(0.88, 0.89, 0.91, 0.28)
-	mesh.material = mat
-	p.mesh = mesh
-	add_child(p)
-	return p
+	mat.params_billboard_mode = SpatialMaterial.BILLBOARD_PARTICLES
+	if additive:
+		mat.params_blend_mode = SpatialMaterial.BLEND_MODE_ADD
+	mat.albedo_color = col
+	mat.albedo_texture = _glow_tex
+	return mat
 
-func _make_particles(col: Color, lifetime_s: float, vel: float) -> CPUParticles:
+func _fade_ramp() -> Gradient:
+	# additive sprites fade to black (additive black = invisible)
+	var g: Gradient = Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 1))
+	g.set_color(1, Color(0, 0, 0, 1))
+	return g
+
+func _make_glow_particles(col: Color, lifetime_s: float, vel: float, quad: float) -> CPUParticles:
 	var p: CPUParticles = CPUParticles.new()
 	p.emitting = false
 	p.lifetime = lifetime_s
 	p.initial_velocity = vel
 	p.direction = Vector3(0.0, 0.2, 1.0)
-	p.spread = 28.0
-	var scale_curve: Curve = Curve.new()
-	scale_curve.add_point(Vector2(0.0, 1.0))
-	scale_curve.add_point(Vector2(0.55, 0.7))
-	scale_curve.add_point(Vector2(1.0, 0.0))
-	p.scale_amount_curve = scale_curve
-	var mesh: CubeMesh = CubeMesh.new()
-	mesh.size = Vector3(0.10, 0.10, 0.22)
-	var mat: SpatialMaterial = SpatialMaterial.new()
-	mat.flags_unshaded = true
-	mat.flags_transparent = true
-	mat.albedo_color = Color(col.r, col.g, col.b, 0.9)
-	mesh.material = mat
+	p.spread = 26.0
+	p.color_ramp = _fade_ramp()
+	var mesh: QuadMesh = QuadMesh.new()
+	mesh.size = Vector2(quad, quad)
+	mesh.material = _glow_material(col, true)
 	p.mesh = mesh
 	add_child(p)
 	return p
 
-func _shield_build() -> void:
-	var smat: SpatialMaterial = SpatialMaterial.new()
-	smat.flags_unshaded = true
-	smat.flags_transparent = true
-	smat.params_cull_mode = SpatialMaterial.CULL_BACK
-	smat.albedo_color = Color(0.12, 0.35, 0.78, 0.04)
-	var smesh: SphereMesh = SphereMesh.new()
-	smesh.radius = 2.35
-	smesh.height = 4.7
-	shield_bubble = MeshInstance.new()
-	shield_bubble.mesh = smesh
-	shield_bubble.material_override = smat
-	shield_bubble.translation = Vector3(0.0, 0.7, 0.0)
-	shield_bubble.visible = false
-	add_child(shield_bubble)
-	var rmat: SpatialMaterial = SpatialMaterial.new()
-	rmat.flags_unshaded = true
-	rmat.flags_transparent = true
-	rmat.params_cull_mode = SpatialMaterial.CULL_DISABLED
-	rmat.albedo_color = Color(0.12, 0.35, 0.78, 0.09)
-	var rmesh: SphereMesh = SphereMesh.new()
-	rmesh.radius = 2.38
-	rmesh.height = 4.76
-	rmesh.radial_segments = 12
-	rmesh.rings = 6
-	shield_rim = MeshInstance.new()
-	shield_rim.mesh = rmesh
-	shield_rim.material_override = rmat
-	shield_rim.translation = Vector3(0.0, 0.7, 0.0)
-	shield_rim.visible = false
-	add_child(shield_rim)
+func _make_smoke() -> CPUParticles:
+	var p: CPUParticles = CPUParticles.new()
+	p.emitting = false
+	p.lifetime = 1.1
+	p.initial_velocity = 2.0
+	p.direction = Vector3(0.0, 0.35, 1.0)
+	p.spread = 30.0
+	p.gravity = Vector3(0.0, 1.2, 0.0)   # hot air lifts the puff
+	var scale_curve: Curve = Curve.new()  # expand as they rise
+	scale_curve.add_point(Vector2(0.0, 0.4))
+	scale_curve.add_point(Vector2(1.0, 1.8))
+	p.scale_amount_curve = scale_curve
+	var ramp: Gradient = Gradient.new()   # normal blend: fade alpha out
+	ramp.set_color(0, Color(1, 1, 1, 0.55))
+	ramp.set_color(1, Color(1, 1, 1, 0.0))
+	p.color_ramp = ramp
+	var mesh: QuadMesh = QuadMesh.new()
+	mesh.size = Vector2(0.9, 0.9)
+	mesh.material = _glow_material(Color(0.88, 0.89, 0.91), false)
+	p.mesh = mesh
+	add_child(p)
+	return p
 
-func _make_burst(col: Color, n: int, vel: float, dir: Vector3, spread_deg: float, grav: Vector3, life: float, cube: Vector3) -> CPUParticles:
+func _make_burst(col: Color, n: int, vel: float, dir: Vector3, spread_deg: float, grav: Vector3, life: float, quad: float) -> CPUParticles:
 	var p: CPUParticles = CPUParticles.new()
 	p.emitting = false
 	p.one_shot = true
@@ -174,28 +189,105 @@ func _make_burst(col: Color, n: int, vel: float, dir: Vector3, spread_deg: float
 	p.gravity = grav
 	p.emission_shape = CPUParticles.EMISSION_SHAPE_SPHERE
 	p.emission_sphere_radius = 0.9
-	var scale_curve: Curve = Curve.new()
-	scale_curve.add_point(Vector2(0.0, 1.0))
-	scale_curve.add_point(Vector2(1.0, 0.1))
-	p.scale_amount_curve = scale_curve
-	var mesh: CubeMesh = CubeMesh.new()
-	mesh.size = cube
-	var mat: SpatialMaterial = SpatialMaterial.new()
-	mat.flags_unshaded = true
-	mat.flags_transparent = true
-	mat.albedo_color = Color(col.r, col.g, col.b, 0.9)
-	mesh.material = mat
+	p.color_ramp = _fade_ramp()
+	var mesh: QuadMesh = QuadMesh.new()
+	mesh.size = Vector2(quad, quad)
+	mesh.material = _glow_material(col, true)
 	p.mesh = mesh
 	p.translation = Vector3(0.0, 0.6, 0.3)
 	add_child(p)
 	return p
 
+func _shield_build() -> void:
+	var sh: Shader = Shader.new()
+	sh.code = "shader_type spatial;\nrender_mode unshaded, blend_add, cull_disabled, depth_draw_never;\nuniform vec4 tint : hint_color = vec4(0.12, 0.35, 0.78, 1.0);\nuniform float rim_power : hint_range(1.0, 6.0) = 2.6;\nvoid fragment() {\n\tfloat f = pow(1.0 - abs(dot(normalize(NORMAL), normalize(VIEW))), rim_power);\n\tALBEDO = tint.rgb * (0.25 + 2.2 * f);\n\tALPHA = clamp(0.06 + 1.1 * f, 0.0, 1.0);\n}\n"
+	var smat: ShaderMaterial = ShaderMaterial.new()
+	smat.shader = sh
+	var smesh: SphereMesh = SphereMesh.new()
+	smesh.radius = 2.35
+	smesh.height = 4.7
+	smesh.radial_segments = 24
+	smesh.rings = 12
+	shield_mesh = MeshInstance.new()
+	shield_mesh.mesh = smesh
+	shield_mesh.material_override = smat
+	shield_mesh.translation = Vector3(0.0, 0.7, 0.0)
+	shield_mesh.visible = false
+	add_child(shield_mesh)
+
+func _ring_build() -> void:
+	var mat: SpatialMaterial = SpatialMaterial.new()
+	mat.flags_unshaded = true
+	mat.flags_transparent = true
+	mat.params_blend_mode = SpatialMaterial.BLEND_MODE_ADD
+	mat.params_cull_mode = SpatialMaterial.CULL_DISABLED
+	mat.albedo_color = Color(COL_FLAME.r, COL_FLAME.g, COL_FLAME.b, 0.0)
+	mat.albedo_texture = _ring_tex
+	var pm: PlaneMesh = PlaneMesh.new()
+	pm.size = Vector2(2.0, 2.0)
+	ring = MeshInstance.new()
+	ring.mesh = pm
+	ring.material_override = mat
+	ring.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+	ring.set_as_toplevel(true)
+	ring.visible = false
+	add_child(ring)
+
+func _make_edge_streak(cl: CanvasLayer, right: bool) -> Sprite:
+	var sp: Sprite = Sprite.new()
+	sp.texture = _glow_tex
+	var cm: CanvasItemMaterial = CanvasItemMaterial.new()
+	cm.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	sp.material = cm
+	sp.modulate = Color(COL_NITRO.r, COL_NITRO.g, COL_NITRO.b, 0.0)
+	sp.scale = Vector2(2.2, 9.0)
+	sp.rotation = (0.22 if right else -0.22)
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	sp.position = Vector2((vp.x - 40.0) if right else 40.0, vp.y * 0.5)
+	cl.add_child(sp)
+	return sp
+
+# ---------- runtime ----------
+
+func _process(delta: float) -> void:
+	if _flash_rect != null and _flash_rect.color.a > 0.001:
+		_flash_rect.color.a = max(0.0, _flash_rect.color.a - delta * 1.8)
+	if shield_mesh != null and shield_mesh.visible:
+		_pulse_t += delta * 5.0
+		var s: float = 1.0 + 0.03 * sin(_pulse_t)
+		shield_mesh.scale = Vector3(s, s, s)
+	if _ring_t >= 0.0:
+		_ring_t += delta
+		var k: float = _ring_t / 0.55
+		if k >= 1.0:
+			_ring_t = -1.0
+			ring.visible = false
+		else:
+			var r: float = 2.0 + 14.0 * k
+			ring.scale = Vector3(r, r, r)
+			(ring.material_override as SpatialMaterial).albedo_color.a = 0.85 * (1.0 - k)
+
+func apply_quality_budget() -> void:
+	var budget: int = Settings.get_particle_budget()
+	sparks.amount = max(8, budget / 2)
+	drift_sparks.amount = max(8, budget / 2)
+	tire_smoke.amount = max(8, budget / 2)
+	tire_smoke_r.amount = max(8, budget / 2)
+	exhaust_flames.amount = max(10, budget / 2)
+	flame_core.amount = max(6, budget / 3)
+	nitro_streaks.amount = max(8, budget / 2)
+
 func update_fx(is_drifting: bool, nitro_state: int, rear_pos: Vector3, shield_active: bool = false) -> void:
-	shield_bubble.visible = shield_active
-	shield_rim.visible = shield_active
+	shield_mesh.visible = shield_active
+	var spd: float = 0.0
+	var car: Node = get_parent()
+	if car != null and car.get("speed_kmh") != null:
+		spd = float(car.get("speed_kmh"))
 	tire_smoke.emitting = is_drifting
 	tire_smoke_r.emitting = is_drifting
+	drift_sparks.emitting = is_drifting and spd > 30.0
 	exhaust_flames.emitting = (nitro_state != NitroSystem.State.IDLE)
+	flame_core.emitting = (nitro_state != NitroSystem.State.IDLE)
 	if nitro_state == NitroSystem.State.SHOCKWAVE:
 		exhaust_flames.initial_velocity = BASE_EXHAUST_VEL * 2.2
 	elif nitro_state == NitroSystem.State.PERFECT:
@@ -206,6 +298,11 @@ func update_fx(is_drifting: bool, nitro_state: int, rear_pos: Vector3, shield_ac
 		_flash_rect.color.a = 0.28
 	_prev_nitro_state = nitro_state
 	nitro_streaks.emitting = (nitro_state == NitroSystem.State.PERFECT or nitro_state == NitroSystem.State.SHOCKWAVE)
+	var streak_on: bool = nitro_state != NitroSystem.State.IDLE
+	if _streak_l != null:
+		var a: float = 0.16 if streak_on else 0.0
+		_streak_l.modulate.a = a
+		_streak_r.modulate.a = a
 	if is_drifting:
 		_push_skid_point(rear_pos)
 
@@ -220,7 +317,12 @@ func trigger_repair() -> void:
 func trigger_explosion() -> void:
 	boom_a.restart()
 	boom_b.restart()
+	boom_flash.restart()
 	trigger_sparks(Vector3(0.0, 0.6, 0.0))
+	ring.translation = (get_parent() as Spatial).global_transform.origin + Vector3(0.0, 0.12, 0.0)
+	ring.scale = Vector3(2.0, 2.0, 2.0)
+	ring.visible = true
+	_ring_t = 0.0
 
 func _push_skid_point(world_pos: Vector3) -> void:
 	_skid_points.append(world_pos)
