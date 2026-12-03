@@ -36,6 +36,13 @@ var spill_color: Color = Color(0.0, 0.898, 1.0, 1.0)
 # harder. emission_scale multiplies the shader self-lit strength, paint_metallic overrides it.
 var paint_emission_scale: float = 1.0
 var paint_metallic: float = 0.20
+# Night grade washes saturation out of bright body panels, so night looks feed the paint
+# shader a more saturated, darker colour than the palette entry; the grade lifts and
+# washes it back toward the true palette gold. The palette itself never changes.
+var paint_saturation: float = 1.0
+var paint_value: float = 1.0
+# Degrees: the night LUT pushes hue up (gold goes lemon), so night feeds a more orange input.
+var paint_hue_shift: float = 0.0
 
 # Post
 var lut_path: String = "res://post/lut/neon_night_lut.png"
@@ -67,6 +74,9 @@ static func night() -> TrackLook:
 	# The wash is the filmic grade desaturating the bright body, not a lack of self-light;
 	# more emission goes paler. Best reached is S 0.30 at scale 1.0 - the grade is off-limits.
 	t.paint_emission_scale = 1.0
+	t.paint_saturation = 1.6
+	t.paint_value = 0.75
+	t.paint_hue_shift = -16.0
 	t.sky_top = Color(0.031, 0.047, 0.122, 1.0)
 	t.sky_horizon = Color(0.376, 0.165, 0.392, 1.0)
 	t.sky_ground = Color(0.020, 0.027, 0.063, 1.0)

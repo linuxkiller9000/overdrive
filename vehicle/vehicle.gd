@@ -364,20 +364,41 @@ func _apply_paint_to_model() -> void:
 func is_player_seat_two() -> bool:
 	return input_prefix != ""
 
-# Per-look paint recipe from the track TrackLook (night looks push the self-lit term).
-func set_paint_recipe(emission_scale: float, metallic: float) -> void:
+# Per-look paint recipe from the track TrackLook (night looks push the self-lit term and
+# pre-compensate the paint colour against the grade).
+var _paint_sat: float = 1.0
+var _paint_val: float = 1.0
+var _paint_hue: float = 0.0
+
+func set_paint_recipe(emission_scale: float, metallic: float, saturation: float = 1.0, value: float = 1.0, hue_shift: float = 0.0) -> void:
+	_paint_sat = saturation
+	_paint_val = value
+	_paint_hue = hue_shift
 	for sm in _paint_mats:
 		if sm != null and is_instance_valid(sm):
 			sm.set_shader_param("emission_scale", emission_scale)
 			sm.set_shader_param("paint_metallic", metallic)
+	_apply_paint_color()
 
-func set_paint_color(col: Color) -> void:
-	_paint_color = col
+func _adjusted_paint() -> Color:
+	# The hue pre-compensation is calibrated for the gold/orange band (the night LUT rotates
+	# yellows ~+17 deg); applying it to reds or blues pushes them magenta/cyan, so it fades
+	# to zero outside the warm band.
+	var hd: float = _paint_color.h * 360.0
+	var w: float = clamp(1.0 - max(0.0, abs(hd - 46.0) - 24.0) / 20.0, 0.0, 1.0)
+	return Color.from_hsv(fposmod(hd + _paint_hue * w, 360.0) / 360.0, clamp(_paint_color.s * _paint_sat, 0.0, 1.0), clamp(_paint_color.v * _paint_val, 0.0, 1.0))
+
+func _apply_paint_color() -> void:
+	var col: Color = _adjusted_paint()
 	if paint_material != null:
 		paint_material.set_shader_param("base_color", col)
 	for sm in _paint_mats:
 		if sm != null and is_instance_valid(sm):
 			sm.set_shader_param("base_color", col)
+
+func set_paint_color(col: Color) -> void:
+	_paint_color = col
+	_apply_paint_color()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_player:
