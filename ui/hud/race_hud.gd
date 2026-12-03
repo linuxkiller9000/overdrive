@@ -100,9 +100,12 @@ func set_compact(on: bool) -> void:
 		_mirror.visible = not on
 	_apply_compact_layout()
 
-# A seat view is half a window tall, so the fixed pixel offsets laid out for a full window
+# A seat view is half a window wide, so the fixed pixel offsets laid out for a full window
 # put the minimap over the top edge and the nitro cluster on the powerup chips. Compact
-# pulls the minimap down to size and lifts the bottom-right cluster clear of the chips.
+# pulls the minimap down to size and gives the bottom strip one baseline with three slots
+# (seat-local px at 1080p): chips left (185-490), nitro middle-right (520-760), gear far
+# right (stays in Root/BottomRight). Speed and minimap keep the top right edge. Nothing
+# shares a row.
 func _apply_compact_layout() -> void:
 	if not _compact:
 		return
@@ -111,11 +114,9 @@ func _apply_compact_layout() -> void:
 		_minimap.margin_right = -40.0
 		_minimap.margin_top = 14.0
 		_minimap.margin_bottom = 204.0
-	# The chip row owns the bottom centre and Root is a MarginContainer that lays its children
-	# out itself, so anchors on the child do nothing. Lift the nitro readout out of the
-	# container and hang it off the HUD directly. The visible bar is _nitro_fx (nitro_bar
-	# stays hidden), so both get the same placement: stacked under the speed readout on the
-	# right edge, clear of the chips.
+	# The visible nitro bar is _nitro_fx (nitro_bar stays hidden), and Root is a
+	# MarginContainer that lays its children out itself, so the readout is lifted out of
+	# Root/BottomRight and hung off the HUD directly, into the middle-right bottom slot.
 	var br: Control = get_node_or_null("Root/BottomRight") as Control
 	if br != null and not _nitro_moved:
 		var nb: Control = br.get_node_or_null("NitroBar") as Control
@@ -125,12 +126,22 @@ func _apply_compact_layout() -> void:
 			_nitro_moved = true
 	for c in [nitro_bar, _nitro_fx]:
 		if c != null and c.get_parent() == self:
-			c.set_anchors_and_margins_preset(Control.PRESET_TOP_RIGHT)
-			c.margin_left = -290.0
-			c.margin_right = -40.0
-			c.margin_top = 372.0
-			c.margin_bottom = 446.0
-			c.rect_min_size = Vector2(250, 74)
+			c.set_anchors_and_margins_preset(Control.PRESET_BOTTOM_LEFT)
+			c.margin_left = 520.0
+			c.margin_right = 760.0
+			c.margin_top = -98.0
+			c.margin_bottom = -24.0
+			c.rect_min_size = Vector2(240, 74)
+	var box: Control = get_node_or_null("PowerUpBar") as Control
+	if box != null:
+		box.set_anchors_and_margins_preset(Control.PRESET_BOTTOM_LEFT)
+		box.margin_left = 185.0
+		box.margin_right = 490.0
+		box.margin_top = -136.0
+		box.margin_bottom = -24.0
+	# Full-size chips are 150 px; three plus separators is 470, over the 305 px slot.
+	for chip in _pu_panels:
+		chip.rect_min_size = Vector2(95, 112)
 
 func _ready() -> void:
 	_style_floating()
