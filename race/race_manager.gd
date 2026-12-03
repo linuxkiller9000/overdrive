@@ -344,9 +344,11 @@ func _finish_race() -> void:
 	if Game.selected_event_path != "" and ResourceLoader.exists(Game.selected_event_path):
 		ev = load(Game.selected_event_path) as EventData
 	var standings: Array = _build_standings(ordered)
+	var pts: int = int(standings[pos - 1].get("points", 0)) if pos - 1 < standings.size() else 0
 	var result: Dictionary = {
 		"position": pos,
 		"total_racers": racers.size(),
+		"points": pts,
 		"standings": standings,
 		"race_time": race_time,
 		"stunts": player_car.stunts_count,
@@ -363,10 +365,13 @@ func _finish_race() -> void:
 	rewards["fans"] = fans
 	rewards["reputation"] = Progression.reputation_name()
 	if career:
+		Progression.record_event_points(ev.id, pts)
 		rewards["stars"] = event_stars
 		rewards["career"] = true
 		rewards["event_title"] = str(ev.title)
 		rewards["total_stars"] = Progression.get_total_career_stars()
+		rewards["points"] = pts
+		rewards["total_points"] = Progression.get_total_career_points()
 	if mode_ctl != null and mode_ctl.active:
 		var extra: Dictionary = mode_ctl.result_extra()
 		for k in extra.keys():
@@ -374,6 +379,10 @@ func _finish_race() -> void:
 		result["mode_reason"] = _mode_reason
 	result["rewards"] = rewards
 	Game.last_race_results = result
+	# Let the finish land before the board comes up: banner on the HUD, cars roll on.
+	if hud != null and hud.visible:
+		hud.show_finish(pos)
+	yield(get_tree().create_timer(3.0), "timeout")
 	SceneLoader.change_scene("res://ui/screens/Results.tscn")
 
 # Power-up pickups: groups of 3 across the road along the racing line, all 8 types cycled.

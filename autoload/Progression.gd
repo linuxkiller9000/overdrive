@@ -74,8 +74,8 @@ func get_car_customization(car_id: String) -> Dictionary:
 		"paint_type": int(c.get("paint_type", 0)),
 		"rim_style": int(c.get("rim_style", 0)),
 		"decal_style": int(c.get("decal_style", 0)),
-		"underglow_hex": str(c.get("underglow_hex", "#00E5FF")),
-		"nitro_hex": str(c.get("nitro_hex", "#00E5FF"))
+		"underglow_hex": str(c.get("underglow_hex", "#1E5AC8")),
+		"nitro_hex": str(c.get("nitro_hex", "#E8761A"))
 	}
 
 func save_car_customization(car_id: String, cfg: Dictionary) -> void:
@@ -191,6 +191,30 @@ func score_event(ev, result: Dictionary) -> int:
 	set_event_stars(ev.id, stars)
 	return stars
 
+
+# ---- championship points ----------------------------------------------------
+# Best points per career event (the race's 25-18-15-... table by finish). The
+# career total sums those bests, so re-running an event can only raise the table.
+func record_event_points(event_id: String, points: int) -> int:
+	if event_id == "":
+		return 0
+	var cp: Dictionary = Save.data.get("career_points", {})
+	var best: int = max(int(cp.get(event_id, 0)), points)
+	cp[event_id] = best
+	Save.data["career_points"] = cp
+	Save.save_game()
+	return best
+
+func get_event_points(event_id: String) -> int:
+	var cp: Dictionary = Save.data.get("career_points", {})
+	return int(cp.get(event_id, 0))
+
+func get_total_career_points() -> int:
+	var cp: Dictionary = Save.data.get("career_points", {})
+	var total: int = 0
+	for k in cp.keys():
+		total += int(cp[k])
+	return total
 
 # ---- fans and reputation ----------------------------------------------------
 # Fans are the crowd you pull in. They only go up, they come from what you did

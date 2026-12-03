@@ -109,6 +109,14 @@ func _chapter_stars(ci: int) -> int:
 		total += Progression.get_event_stars(e.id)
 	return total
 
+func _chapter_points(ci: int) -> int:
+	if ci < 0 or ci >= _chapters.size():
+		return 0
+	var total: int = 0
+	for e in _chapters[ci]["events"]:
+		total += Progression.get_event_points(e.id)
+	return total
+
 func _chapter_possible(ci: int) -> int:
 	if ci < 0 or ci >= _chapters.size():
 		return 0
@@ -165,8 +173,8 @@ func _draw() -> void:
 	_txt(_f_tiny, CX, 62, "CAREER  //  CHAPTER %02d" % int(ch["n"]), S.CYAN)
 	_txt(_f_big, CX, 126, str(ch["name"]), S.TEXT)
 	var evs: Array = ch.get("events", [])
-	_txt(_f_small, CX, 166, "%d OF %d EVENTS  ·  %d / %d STARS  ·  %s" % [
-		_cleared(evs), evs.size(), _chapter_stars(_ch), _chapter_possible(_ch), str(ch["sub"]).to_upper()], S.MUTED)
+	_txt(_f_small, CX, 166, "%d OF %d EVENTS  ·  %d / %d STARS  ·  %d PTS  ·  %s" % [
+		_cleared(evs), evs.size(), _chapter_stars(_ch), _chapter_possible(_ch), _chapter_points(_ch), str(ch["sub"]).to_upper()], S.MUTED)
 	var total: int = Progression.get_total_career_stars()
 	_txt_r(_f_big, CX + CW, 112, str(total), S.ORANGE)
 	_txt_r(_f_tiny, CX + CW, 140, "CAREER STARS", S.MUTED)
@@ -208,7 +216,7 @@ func _draw_chapter_tab(ci: int) -> void:
 	_txt(_f_small, 48, y + 76, str(ch["name"]), name_col)
 	var stars: int = _chapter_stars(ci)
 	if open:
-		_txt(_f_tiny, 48, y + 102, "%d / %d STARS" % [stars, _chapter_possible(ci)], S.MUTED)
+		_txt(_f_tiny, 48, y + 102, "%d / %d STARS  ·  %d PTS" % [stars, _chapter_possible(ci), _chapter_points(ci)], S.MUTED)
 		var filled: float = float(stars) / max(1.0, float(_chapter_possible(ci)))
 		draw_rect(Rect2(48, y + 110, 240, 3), Color("#14161A"))
 		draw_rect(Rect2(48, y + 110, 240 * filled, 3), S.ORANGE)
@@ -251,6 +259,9 @@ func _draw_row(i: int, ev, open_ch: bool) -> void:
 		_txt_r(_f_small, CX + CW - 30, y + 60, "LOCKED", Color(0.6, 0.44, 0.32))
 	else:
 		var lab: String = "CLEARED" if got >= 3 else ("%d / 3 STARS" % got)
+		var ep: int = Progression.get_event_points(ev.id)
+		if ep > 0:
+			lab += "  ·  %d PTS" % ep
 		_txt_r(_f_small, CX + CW - 30, y + 60, lab, S.ORANGE if got >= 3 else S.MUTED)
 
 func _draw_footer(evs: Array) -> void:

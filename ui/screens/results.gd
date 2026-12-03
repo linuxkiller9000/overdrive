@@ -103,20 +103,33 @@ func _build() -> void:
 	S.float_label(total, 26, S.CYAN)
 	total.text = ("CAREER STARS  %d" % int(rewards.get("total_stars", 0))) if bool(rewards.get("career", false)) else "QUICK RACE  ·  STARS ARE SCORED ON THE CAREER BOARD"
 	add_child(total)
+	if bool(rewards.get("career", false)):
+		var pts_l := Label.new()
+		pts_l.rect_position = Vector2(762, y + 46)
+		pts_l.rect_size = Vector2(760, 40)
+		S.float_label(pts_l, 26, Color("#D4AF37"))
+		pts_l.text = "CHAMPIONSHIP  +%d PTS   ·   %d TOTAL" % [int(rewards.get("points", 0)), int(rewards.get("total_points", 0))]
+		add_child(pts_l)
 
-	# buttons, bottom right
+	# buttons, bottom right: Blur flow is RETRY / CONTINUE, hub stays one tap away
 	var retry := Act.new()
 	add_child(retry)
-	retry.setup("RETRY RACE", "primary")
-	retry.rect_position = Vector2(1170, 880)
+	retry.setup("RETRY RACE", "ghost")
+	retry.rect_position = Vector2(810, 880)
 	retry.connect("pressed", self, "_on_retry")
+
+	var cont := Act.new()
+	add_child(cont)
+	cont.setup("CONTINUE", "primary")
+	cont.rect_position = Vector2(1170, 880)
+	cont.connect("pressed", self, "_on_continue")
 
 	var hub := Act.new()
 	add_child(hub)
 	hub.setup("MAIN HUB", "ghost")
 	hub.rect_position = Vector2(1500, 880)
 	hub.connect("pressed", self, "_on_hub")
-	retry.grab_focus()
+	cont.grab_focus()
 
 func _process(d: float) -> void:
 	_time += d
@@ -226,6 +239,13 @@ func _commas(v: int) -> String:
 		if c % 3 == 0 and i > 0:
 			out = "," + out
 	return out
+
+func _on_continue() -> void:
+	var career: bool = bool(Game.last_race_results.get("rewards", {}).get("career", false))
+	if career:
+		SceneLoader.change_scene("res://ui/screens/CareerMap.tscn")
+	else:
+		SceneLoader.change_scene("res://ui/screens/MainMenu.tscn")
 
 func _on_retry() -> void:
 	SceneLoader.change_scene("res://race/Race.tscn", true)

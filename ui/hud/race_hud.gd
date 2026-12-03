@@ -277,6 +277,11 @@ func _on_drift_chain_changed(car, multiplier: float) -> void:
 		else:
 			_drift_chain_label.visible = false
 
+# Held finish banner: the race manager shows it for the beat between the line
+# and the results board, so it must not fade like a stunt popup.
+func show_finish(pos: int) -> void:
+	stunt_popup.show_popup("FINISH   ·   P%d" % pos, Color("#D4AF37") if pos <= 3 else Color("#F2F2F2"), true)
+
 func _on_stunt(car, stunt_type: String, _val: int) -> void:
 	if car is ArcadeVehicle and car.is_player:
 		stunt_popup.show_popup(stunt_type + "!", Color("#1E5AC8"))
