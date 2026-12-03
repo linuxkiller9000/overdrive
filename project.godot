@@ -600,6 +600,7 @@ common/physics_interpolation=true
 
 quality/driver/driver_name="GLES2"
 quality/driver/fallback_to_gles2=true
+vram_compression/import_etc=true
 vram_compression/import_etc2=false
 quality/directional_shadow/size.mobile=4096
 environment/default_clear_color=Color( 0.0392157, 0.0588235, 0.117647, 1 )
