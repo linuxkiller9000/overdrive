@@ -35,7 +35,7 @@
    "ix": 0,
    "iz": -1,
    "tris": 12581,
-   "materials": 17
+   "materials": 19
   },
   {
    "name": "chunk_0_0",
@@ -49,14 +49,14 @@
    "ix": 1,
    "iz": -2,
    "tris": 2470,
-   "materials": 10
+   "materials": 11
   },
   {
    "name": "chunk_1_-1",
    "ix": 1,
    "iz": -1,
    "tris": 7751,
-   "materials": 25
+   "materials": 27
   },
   {
    "name": "chunk_1_0",
@@ -70,14 +70,14 @@
    "ix": 2,
    "iz": -2,
    "tris": 4860,
-   "materials": 12
+   "materials": 13
   },
   {
    "name": "chunk_2_-1",
    "ix": 2,
    "iz": -1,
    "tris": 11801,
-   "materials": 21
+   "materials": 22
   },
   {
    "name": "chunk_2_0",
@@ -98,7 +98,7 @@
    "ix": 3,
    "iz": -1,
    "tris": 8278,
-   "materials": 19
+   "materials": 20
   },
   {
    "name": "chunk_3_0",
@@ -120,6 +120,12 @@
    "tex": "atlas_o0.png",
    "alpha": false,
    "repeat": false
+  },
+  "t_tr-road1": {
+   "kind": "single",
+   "tex": "t_tr-road1.png",
+   "alpha": false,
+   "repeat": true
   },
   "t_tr-curb-l-blue": {
    "kind": "single",
@@ -190,6 +196,24 @@
   "t_tr-concrete_nmm": {
    "kind": "single",
    "tex": "t_tr-concrete_nmm.png",
+   "alpha": false,
+   "repeat": true
+  },
+  "t_tr-dirtb": {
+   "kind": "single",
+   "tex": "t_tr-dirtb.png",
+   "alpha": false,
+   "repeat": true
+  },
+  "t_tr-dirt": {
+   "kind": "single",
+   "tex": "t_tr-dirt.png",
+   "alpha": false,
+   "repeat": true
+  },
+  "t_tr-road1-pit": {
+   "kind": "single",
+   "tex": "t_tr-road1-pit.png",
    "alpha": false,
    "repeat": true
   },

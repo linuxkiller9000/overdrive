@@ -30,6 +30,45 @@ def pot(n):
         p *= 2
     return p
 
+
+import numpy as _np
+
+# --- texture retune -------------------------------------------------------
+# Applied to every source image before atlasing. Three problems showed up in the
+# renders of the converted circuits and all three are cheapest to fix here, once,
+# than in a shader that has to stay GLES2-safe:
+#   1. oversaturated greens (Cheste "verde", Braga "aa-grass") read as neon turf
+#   2. near-black textures (spectator blocks) turn into silhouettes at distance
+#   3. run-off, kerb and tirewall textures are flat colour bands at glancing angles
+GREEN_STEMS = ("grass", "verde", "hierba", "tree", "hierb", "arbor")
+BAND_STEMS = ("curb", "piano", "tirewall", "barrier", "gravel", "runoff", "sand", "dirt")
+
+def retune(img, stem):
+    a = _np.asarray(img).astype(_np.float32)
+    if a.ndim != 3 or a.shape[2] < 3:
+        return img
+    rgb = a[..., :3].copy()
+    alpha = a[..., 3:4]
+    lum = 0.299 * rgb[..., 0] + 0.587 * rgb[..., 1] + 0.114 * rgb[..., 2]
+    mx = rgb.max(axis=2)
+    mn = rgb.min(axis=2)
+    sat = (mx - mn) / _np.maximum(mx, 1.0)
+    green_dom = (rgb[..., 1] >= mx - 1.0) & (sat > 0.32)
+    if bool(green_dom.any()):
+        lum3 = lum[..., None]
+        rgb = _np.where(green_dom[..., None], rgb * 0.42 + lum3 * 0.58, rgb)
+    if any(k in stem.lower() for k in GREEN_STEMS):
+        lum3 = lum[..., None]
+        rgb = rgb * 0.74 + lum3 * 0.26
+    mean_lum = float(lum.mean()) if lum.size else 255.0
+    if mean_lum < 42.0:
+        rgb = 14.0 + rgb * (241.0 / 255.0) * 1.18
+    if any(k in stem.lower() for k in BAND_STEMS):
+        mean = rgb.reshape(-1, 3).mean(axis=0)
+        rgb = rgb * 0.55 + mean * 0.45
+    out = _np.concatenate([_np.clip(rgb, 0, 255), alpha], axis=2).astype(_np.uint8)
+    return Image.fromarray(out, "RGBA")
+
 def cap_for(tris, tiling):
     if tiling:
         return 512 if tris >= 6000 else 256
@@ -165,7 +204,7 @@ def main():
         if path is None:
             info[stem] = {"kind": "color", "color": [0.55, 0.55, 0.58]}
             continue
-        img = Image.open(path).convert("RGBA")
+        img = retune(Image.open(path).convert("RGBA"), stem)
         alpha = has_alpha(img)
         # big-coverage surfaces (road, grass, fencing) are viewed at glancing angles for
         # hundreds of metres; in an atlas their mips blend into the padding and they go
