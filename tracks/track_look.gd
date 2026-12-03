@@ -355,6 +355,28 @@ static func fuente_alamo() -> TrackLook:
 	t.exposure = 1.0
 	return t
 
+static func cheste() -> TrackLook:
+	# Circuit Ricardo Tormo, Cheste: bright Mediterranean daylight, warm and hazy.
+	# Blue sky washed pale at the horizon, strong high sun, heat shimmer over the asphalt.
+	var t: TrackLook = day()
+	t.sky_top = Color(0.36, 0.58, 0.86, 1.0)
+	t.sky_horizon = Color(0.84, 0.88, 0.90, 1.0)
+	t.sky_ground = Color(0.52, 0.50, 0.42, 1.0)
+	t.background_color = Color(0.66, 0.78, 0.90, 1.0)
+	t.ambient_color = Color(0.70, 0.70, 0.66, 1.0)
+	t.ambient_energy = 0.68
+	t.fog_enabled = true
+	t.fog_color = Color(0.80, 0.84, 0.86, 1.0)
+	t.fog_begin = 130.0
+	t.fog_end = 620.0
+	t.glow_enabled = false
+	t.sun_color = Color(1.0, 0.97, 0.90, 1.0)
+	t.sun_energy = 1.10
+	t.wetness = 0.0
+	t.lut_strength = 0.0
+	t.exposure = 1.0
+	return t
+
 static func by_name(n: String) -> TrackLook:
 	var k: String = n.to_lower()
 	if k == "day":
@@ -377,4 +399,6 @@ static func by_name(n: String) -> TrackLook:
 		return dijon()
 	if k == "fuente_alamo":
 		return fuente_alamo()
+	if k == "cheste":
+		return cheste()
 	return night()

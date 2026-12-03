@@ -1,0 +1,238 @@
+{
+ "asfalto-lineas-lr": {
+  "rect": [
+   0,
+   288,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 128,
+  "h": 128,
+  "tris": 1920
+ },
+ "pared-cemento": {
+  "rect": [
+   0,
+   688,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 128,
+  "h": 128,
+  "tris": 2694
+ },
+ "asfalto-arena": {
+  "rect": [
+   0,
+   80,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 230
+ },
+ "piano-iz": {
+  "rect": [
+   0,
+   536,
+   272
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 256,
+  "h": 256,
+  "tris": 8126
+ },
+ "guardarrail": {
+  "rect": [
+   0,
+   216,
+   8
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 128,
+  "h": 128,
+  "tris": 1484
+ },
+ "pared-ruedas": {
+  "rect": [
+   0,
+   8,
+   272
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 256,
+  "h": 256,
+  "tris": 17520
+ },
+ "pylon1": {
+  "rect": null,
+  "alpha": null,
+  "kind": "color",
+  "w": null,
+  "h": null,
+  "tris": 16
+ },
+ "pylon2": {
+  "rect": null,
+  "alpha": null,
+  "kind": "color",
+  "w": null,
+  "h": null,
+  "tris": 20
+ },
+ "asfalto-hierba": {
+  "rect": [
+   0,
+   152,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 128,
+  "h": 128,
+  "tris": 834
+ },
+ "hierba": {
+  "rect": [
+   0,
+   424,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 256,
+  "h": 256,
+  "tris": 15170
+ },
+ "pylon3": {
+  "rect": null,
+  "alpha": null,
+  "kind": "color",
+  "w": null,
+  "h": null,
+  "tris": 8
+ },
+ "concrete2": {
+  "rect": null,
+  "alpha": null,
+  "kind": "color",
+  "w": null,
+  "h": null,
+  "tris": 8
+ },
+ "concrete": {
+  "rect": null,
+  "alpha": null,
+  "kind": "color",
+  "w": null,
+  "h": null,
+  "tris": 208
+ },
+ "tr-road1-pit": {
+  "rect": null,
+  "alpha": null,
+  "kind": "color",
+  "w": null,
+  "h": null,
+  "tris": 166
+ },
+ "asfalto-lineas-disc": {
+  "rect": [
+   0,
+   144,
+   8
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 124
+ },
+ "asfalto": {
+  "rect": [
+   0,
+   8,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 230
+ },
+ "piano-de": {
+  "rect": [
+   0,
+   272,
+   272
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 256,
+  "h": 256,
+  "tris": 13438
+ },
+ "tr-road1": {
+  "rect": null,
+  "alpha": null,
+  "kind": "color",
+  "w": null,
+  "h": null,
+  "tris": 462
+ },
+ "verde": {
+  "rect": [
+   0,
+   800,
+   272
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 128,
+  "h": 128,
+  "tris": 1896
+ },
+ "arena": {
+  "rect": [
+   0,
+   8,
+   8
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 128,
+  "h": 128,
+  "tris": 2406
+ },
+ "pared-valla": {
+  "rect": [
+   0,
+   352,
+   8
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 80
+ },
+ "valla": {
+  "rect": [
+   0,
+   424,
+   8
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 676
+ }
+}

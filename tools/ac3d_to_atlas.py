@@ -183,7 +183,10 @@ def main():
              "di-aphalt", "di-grass",
              # Fuente Alamo stems
              "fa-asphalt", "fa-curb", "fa-grass", "fa-gravel", "fa-road1",
-             "fa-tarmac-wall", "fa-tirewall"))
+             "fa-tarmac-wall", "fa-tirewall",
+             # Cheste (Ricardo Tormo) stems
+             "asfalto", "hierba", "arena", "piano-", "grvlred", "pared-",
+             "guardarrail", "valla", "verde", "mel-road"))
         cap = cap_for(tris_of[stem], False)
         w = min(pot(img.size[0]), cap)
         h = min(pot(img.size[1]), cap)
