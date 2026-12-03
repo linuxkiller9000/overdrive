@@ -151,9 +151,30 @@ func _draw() -> void:
 		else:
 			draw_polyline(PoolVector2Array([p[0], p[1], p[2], p[3], p[0]]), Color(0.4, 0.44, 0.53), 3.0)
 	draw_string(_f_tiny, Vector2(104, 606), "STARS THIS RACE", S.MUTED)
+	# full standings: every racer, not only the local player's row
+	var standings: Array = res.get("standings", [])
+	if standings.size() > 0:
+		draw_string(_f_tiny, Vector2(96, 646), "STANDINGS", S.MUTED)
+		var y2: float = 664.0
+		for i in range(standings.size()):
+			if y2 > 872.0:
+				break
+			var row: Dictionary = standings[i]
+			var me: bool = bool(row.get("is_player", false))
+			var place: int = int(row.get("pos", i + 1))
+			draw_string(_f_small, Vector2(96, y2), "P%d" % place, S.ORANGE if place == 1 else S.MUTED)
+			draw_string(_f_small, Vector2(156, y2), str(row.get("name", "")), S.ORANGE if me else S.TEXT)
+			var gap: String = str(row.get("time_text", ""))
+			if gap == "":
+				gap = "LEADER" if place == 1 else "+%d m" % int(round(float(row.get("gap_m", 0.0))))
+			var gw: float = _f_tiny.get_string_size(gap).x
+			draw_string(_f_tiny, Vector2(468 - gw, y2), gap, S.MUTED)
+			draw_string(_f_tiny, Vector2(486, y2), "%d PTS" % int(row.get("points", 0)), S.CYAN)
+			y2 += 26.0
 	# divider
 	draw_rect(Rect2(700, 96, 2, 700), Color("#1E2637"))
-	draw_rect(Rect2(96, 812, w - 192, 2), Color("#1E2637"))
+	# the rule sits under the right column only, so it does not cut through the standings
+	draw_rect(Rect2(700, 812, w - 796, 2), Color("#1E2637"))
 
 func _event(res: Dictionary):
 	var id: String = str(res.get("event_id", ""))

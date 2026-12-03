@@ -254,9 +254,11 @@ func _finish_race() -> void:
 	var ev: EventData = null
 	if Game.selected_event_path != "" and ResourceLoader.exists(Game.selected_event_path):
 		ev = load(Game.selected_event_path) as EventData
+	var standings: Array = _build_standings(ordered)
 	var result: Dictionary = {
 		"position": pos,
 		"total_racers": racers.size(),
+		"standings": standings,
 		"race_time": race_time,
 		"stunts": player_car.stunts_count,
 		"takedowns": player_car.takedowns_count,
@@ -286,6 +288,30 @@ func _finish_race() -> void:
 	SceneLoader.change_scene("res://ui/screens/Results.tscn")
 
 # Power-up pickups: groups of 3 across the road along the racing line, all 8 types cycled.
+# Championship points for the finishing order. Standard 25-18-15-12-10-8-6-4-2-1
+# until the real scoring rules are decided; shown on the results standings list.
+const POINTS_TABLE := [25, 18, 15, 12, 10, 8, 6, 4, 2, 1]
+
+func _build_standings(ordered: Array) -> Array:
+	var out: Array = []
+	if ordered.size() == 0:
+		return out
+	var leader_progress: float = float(ordered[0].race_progress)
+	for i in range(ordered.size()):
+		var r = ordered[i]
+		if r == null:
+			continue
+		var gap: float = max(0.0, leader_progress - float(r.race_progress))
+		out.append({
+			"pos": i + 1,
+			"name": str(r.racer_name),
+			"is_player": bool(r.is_player),
+			"lap": int(r.current_lap),
+			"gap_m": gap,
+			"points": POINTS_TABLE[i] if i < POINTS_TABLE.size() else 0
+		})
+	return out
+
 func _place_pickups() -> void:
 	if track == null or not ("racing_path" in track) or track.racing_path == null:
 		return

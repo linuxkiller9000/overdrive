@@ -26,7 +26,7 @@ func _ready() -> void:
 	if ev != null:
 		Game.selected_event_path = ev.resource_path
 	var result: Dictionary = {
-		"position": _pos, "total_racers": 6, "race_time": 98.4,
+		"position": _pos, "total_racers": 8, "race_time": 98.4,
 		"stunts": 3, "takedowns": 1, "event_id": ev.id if ev != null else ""
 	}
 	var rewards: Dictionary = {"credits": 4200, "xp": 1150, "stars": 1}
@@ -39,6 +39,18 @@ func _ready() -> void:
 		rewards["career"] = true
 		rewards["event_title"] = str(ev.title)
 		rewards["total_stars"] = 12
+	var fake: Array = []
+	var names: Array = ["R. VEGA", "K. OSMAN", "T. BRANDT", "M. SORIA", "J. PARK", "L. FENN", "A. DIAZ", "S. ITO"]
+	for i in range(8):
+		fake.append({
+			"pos": i + 1,
+			"name": "YOU" if i == _pos - 1 else names[i],
+			"is_player": i == _pos - 1,
+			"lap": 3,
+			"gap_m": 0.0 if i == 0 else 41.0 * float(i) + 18.0,
+			"points": [25, 18, 15, 12, 10, 8, 6, 4][i]
+		})
+	result["standings"] = fake
 	result["rewards"] = rewards
 	Game.last_race_results = result
 	add_child((load("res://ui/screens/Results.tscn") as PackedScene).instance())
