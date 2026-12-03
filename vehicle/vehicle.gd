@@ -387,8 +387,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			Events.emit_signal("nitro_state_changed", self, next_state)
 			if next_state == NitroSystem.State.SHOCKWAVE:
 				v_audio.play_oneshot("res://audio/sfx/nitro_shockwave.wav")
+				v_audio.play_oneshot("res://audio/engines/turbo_whine.wav")
 			elif next_state != NitroSystem.State.IDLE:
 				v_audio.play_oneshot("res://audio/sfx/nitro_boost.wav")
+			elif prev_state != NitroSystem.State.IDLE:
+				v_audio.play_oneshot("res://audio/engines/backfire.wav")
 
 # Soft blob under the car: the 130 m sun shadow map resolves to ~5 cm texels at the car,
 # which stair-steps the contact shadow. A small unshaded gradient quad laid on the road
@@ -732,6 +735,7 @@ func fire_active_powerup(forward: bool = true) -> String:
 	var pid: String = inventory.consume_active()
 	if pid == "":
 		return ""
+	v_audio.play_oneshot("res://audio/sfx/pu_%s.wav" % pid)
 	if pid == "shield":
 		inventory.shield_timer = 5.0
 	elif pid == "repair":
