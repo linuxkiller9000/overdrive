@@ -23,7 +23,7 @@ var _count_l: Label = null
 var _pad_l: Label = null
 var _hint_l: Label = null
 var _ready_ok: bool = false
-var _need_plates: bool = false
+var _plates_in: int = -1   # frames until plates build; the camera must settle first
 
 func _ready() -> void:
 	cars = Roster.all()
@@ -57,7 +57,7 @@ func _build_stage() -> void:
 	e.background_mode = Environment.BG_COLOR
 	e.background_color = Color("#14161A")
 	e.ambient_light_color = Color("#14161A")
-	e.ambient_light_energy = 0.55
+	e.ambient_light_energy = 0.45
 	e.glow_enabled = true
 	e.glow_intensity = 0.9
 	env.environment = e
@@ -65,8 +65,12 @@ func _build_stage() -> void:
 
 	var key: DirectionalLight = DirectionalLight.new()
 	key.light_color = Color("#F2F2F2")
-	key.light_energy = 2.15
+	key.light_energy = 1.7
 	key.rotation_degrees = Vector3(-38.0, -34.0, 0.0)
+	# Self-shadowing is what gives the body panels their depth in the showroom.
+	key.shadow_enabled = true
+	key.directional_shadow_max_distance = 40.0
+	key.directional_shadow_mode = DirectionalLight.SHADOW_ORTHOGONAL
 	_stage.add_child(key)
 
 	var rim: OmniLight = OmniLight.new()
@@ -86,7 +90,7 @@ func _build_stage() -> void:
 	# fill from the camera side so a black car still reads against the dark backdrop
 	var fill: OmniLight = OmniLight.new()
 	fill.light_color = Color("#F2F2F2")
-	fill.light_energy = 0.55
+	fill.light_energy = 0.7
 	fill.omni_range = 26.0
 	fill.translation = Vector3(0.0, 3.4, 7.0)
 	_stage.add_child(fill)
@@ -200,7 +204,7 @@ func _rebuild() -> void:
 		_stage.add_child(m)
 		_models.append(m)
 		_paint_model(m, Color(_paint_of(i)), cd)
-	_need_plates = true
+	_plates_in = 3
 	_count_l.text = "%d PLAYER%s" % [players, "" if players == 1 else "S"]
 	var cur = load(_car_path(slot))
 	if cur != null:
@@ -311,9 +315,11 @@ func _save() -> void:
 	Save.save_game()
 
 func _process(_d: float) -> void:
-	if _need_plates:
-		_need_plates = false
-		_build_plates()
+	if _plates_in > 0:
+		_plates_in -= 1
+		if _plates_in == 0:
+			_cam.force_update_transform()
+			_build_plates()
 	update()
 
 # Plates wait a frame: unprojecting needs a current camera and a sized viewport.
