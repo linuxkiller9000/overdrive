@@ -202,7 +202,7 @@ func _make_burst(col: Color, n: int, vel: float, dir: Vector3, spread_deg: float
 
 func _shield_build() -> void:
 	var sh: Shader = Shader.new()
-	sh.code = "shader_type spatial;\nrender_mode unshaded, blend_add, cull_disabled, depth_draw_never;\nuniform vec4 tint : hint_color = vec4(0.12, 0.35, 0.78, 1.0);\nuniform float rim_power : hint_range(1.0, 6.0) = 2.6;\nuniform float flash : hint_range(0.0, 1.0) = 0.0;\nvoid fragment() {\n\tfloat f = pow(1.0 - abs(dot(normalize(NORMAL), normalize(VIEW))), rim_power);\n\tALBEDO = tint.rgb * (0.25 + 2.2 * f + 3.0 * flash);\n\tALPHA = clamp(0.06 + 1.1 * f + 0.8 * flash, 0.0, 1.0);\n}\n"
+	sh.code = "shader_type spatial;\nrender_mode unshaded, blend_add, cull_disabled, depth_draw_never;\nuniform vec4 tint : hint_color = vec4(0.12, 0.35, 0.78, 1.0);\nuniform float rim_power : hint_range(1.0, 6.0) = 2.6;\nuniform float flash : hint_range(0.0, 1.0) = 0.0;\nvoid fragment() {\n\tfloat f = pow(1.0 - abs(dot(normalize(NORMAL), normalize(VIEW))), rim_power);\n\tfloat core = pow(1.0 - f, 3.0);\n\tALBEDO = tint.rgb * (0.25 + 2.2 * f + 0.6 * flash * (1.0 - f)) + vec3(1.0, 0.97, 0.92) * flash * core * 0.8;\n\tALPHA = clamp(0.06 + 1.1 * f + 0.5 * flash * core, 0.0, 1.0);\n}\n"
 	var smat: ShaderMaterial = ShaderMaterial.new()
 	smat.shader = sh
 	var smesh: SphereMesh = SphereMesh.new()
