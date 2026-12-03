@@ -97,6 +97,24 @@ func set_compact(on: bool) -> void:
 	_compact = on
 	if _mirror != null:
 		_mirror.visible = not on
+	_apply_compact_layout()
+
+# A seat view is half a window tall, so the fixed pixel offsets laid out for a full window
+# put the minimap over the top edge and the nitro cluster on the powerup chips. Compact
+# pulls the minimap down to size and lifts the bottom-right cluster clear of the chips.
+func _apply_compact_layout() -> void:
+	if not _compact:
+		return
+	if _minimap != null:
+		_minimap.margin_left = -240.0
+		_minimap.margin_right = -40.0
+		_minimap.margin_top = 14.0
+		_minimap.margin_bottom = 204.0
+	# the powerup chips move up above the nitro cluster instead of sitting under it
+	var pu: Control = get_node_or_null("PowerUpBar") as Control
+	if pu != null:
+		pu.margin_top = -268.0
+		pu.margin_bottom = -156.0
 
 func _ready() -> void:
 	_style_floating()
@@ -169,6 +187,7 @@ func _build_powerup_bar() -> void:
 		var chip: Control = ChipScript.new()
 		box.add_child(chip)
 		_pu_panels.append(chip)
+	_apply_compact_layout()   # the bar is built on the first frame, after set_compact ran
 
 func _update_powerups(car: ArcadeVehicle) -> void:
 	if _pu_panels.empty():
@@ -248,6 +267,7 @@ func set_map_data(curve: Curve3D, racers: Array, player) -> void:
 		_minimap.margin_bottom = 270.0
 		add_child(_minimap)
 		_intro(_minimap, 140, 0, 0.15)
+		_apply_compact_layout()
 		_threat = ThreatScript.new()
 		add_child(_threat)
 	_minimap.set_data(curve, racers, player)
