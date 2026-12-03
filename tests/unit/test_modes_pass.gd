@@ -103,3 +103,14 @@ func test_result_extra_carries_mode_numbers() -> void:
 	assert_eq(r["mode_gates"], 3)
 	assert_eq(r["mode_target"], 6000)
 	c.free()
+
+func test_gate_drift_scoring_accumulates() -> void:
+	var c = ModeCtl.new()
+	c.setup(null, _ev("Gate Drift"))
+	c.add_drift_score(120.0, true, 0.5)
+	assert_gt(c.score, 0)
+	var before: int = c.score
+	c.add_drift_score(120.0, false, 0.5)
+	assert_eq(c.score, before)   # no slide, no points
+	assert_eq(str(c.readout()["line"]), "SCORE %d" % before)
+	c.free()

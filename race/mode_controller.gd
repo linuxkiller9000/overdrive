@@ -192,7 +192,7 @@ func _step_gate_drift(delta: float) -> void:
 	time_left -= delta
 	var p = _rm.player_car
 	if p != null and is_instance_valid(p) and not p.is_wrecked:
-		score += drift_points(p.speed_kmh, p.drift.is_drifting, delta)
+		add_drift_score(p.speed_kmh, p.drift.is_drifting, delta)
 		if _rm.lap_tracker != null:
 			var idx: int = _rm.lap_tracker.next_checkpoint_index(p)
 			if _cp_seen.has(p) and int(_cp_seen[p]) != idx:
@@ -208,6 +208,11 @@ func _step_gate_drift(delta: float) -> void:
 	if time_left <= 0.0:
 		time_left = 0.0
 		_end("lose")
+
+# The one place Gate Drift score goes up. Kept public so the dev harness can drive it with a
+# known slide state when input simulation cannot latch one under llvmpipe.
+func add_drift_score(speed_kmh: float, drifting: bool, delta: float) -> void:
+	score += drift_points(speed_kmh, drifting, delta)
 
 # Drift score per frame: only while the car is actually sliding, scaled by speed.
 static func drift_points(speed_kmh: float, drifting: bool, delta: float) -> int:
