@@ -300,19 +300,19 @@ static func braga() -> TrackLook:
 	t.sky_horizon = Color(0.72, 0.82, 0.92, 1.0)
 	t.sky_ground = Color(0.38, 0.40, 0.36, 1.0)
 	t.background_color = Color(0.58, 0.72, 0.86, 1.0)
-	# the old 0.70 ambient flattened everything into milk; a harder sun with less ambient
-	# keeps the shade side readable without lifting it
+	# 0.5+ ambient lights every face equally, so nothing has a dark side; a real sunlit
+	# scene is nearer 0.2-0.3 ambient against a strong key
 	t.ambient_color = Color(0.60, 0.63, 0.68, 1.0)
-	t.ambient_energy = 0.52
+	t.ambient_energy = 0.20
 	t.fog_enabled = true
 	# haze pushed out so the near field keeps contrast; end stays at 520 because the
 	# 480 m chunk cull relies on full fog cover by then
-	t.fog_color = Color(0.68, 0.76, 0.85, 1.0)
+	t.fog_color = Color(0.62, 0.70, 0.80, 1.0)
 	t.fog_begin = 200.0
 	t.fog_end = 520.0
 	t.glow_enabled = false
 	t.sun_color = Color(1.0, 0.96, 0.88, 1.0)
-	t.sun_energy = 1.25
+	t.sun_energy = 1.6
 	t.wetness = 0.0
 	t.lut_strength = 0.0
 	t.exposure = 1.0
