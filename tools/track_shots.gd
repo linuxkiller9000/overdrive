@@ -8,6 +8,8 @@ var _cl_path: String = "res://tracks/jarama/centerline.json"
 var _flat: bool = false
 var _tint: bool = false
 var _bg_on: bool = false
+var _matid: bool = false
+var _legend: Dictionary = {}
 var _bg: Color = Color(1, 0, 1)
 var _k: int = 0
 var _frames: int = 0
@@ -40,6 +42,8 @@ func _ready() -> void:
 			_flat = true
 		if a == "--tint":
 			_tint = true
+		if a == "--matid":
+			_matid = true
 		if a.begins_with("--bg="):
 			_bg_on = true
 			var nm: String = a.substr(5)
@@ -54,6 +58,12 @@ func _ready() -> void:
 		_unshade(_track)
 	if _tint:
 		_tint_by_class(_track)
+	if _matid:
+		_matid_pass(_track)
+		var lf: File = File.new()
+		lf.open(_out + "/legend.json", File.WRITE)
+		lf.store_string(JSON.print(_legend))
+		lf.close()
 	if _bg_on:
 		# diagnostic: paint the sky and the clear colour so a hole in the terrain shows up
 		VisualServer.set_default_clear_color(_bg)
@@ -97,6 +107,47 @@ func _unshade(n: Node) -> void:
 					mi.set_surface_material(i, u)
 	for c in n.get_children():
 		_unshade(c)
+
+# Diagnostic: one exact unshaded colour per surface name, plus a legend file, so a
+# pixel in the render maps back to a named material with no ambiguity.
+func _id_color(idx: int) -> Color:
+	return Color(float(20 + (idx % 6) * 40) / 255.0, float(20 + (int(idx / 6) % 6) * 40) / 255.0, float(20 + (int(idx / 36) % 6) * 40) / 255.0)
+
+func _matid_collect(n: Node, names: Array) -> void:
+	if n is MeshInstance and n.mesh != null:
+		for i in range(n.mesh.get_surface_count()):
+			var nm: String = n.mesh.surface_get_name(i)
+			if nm == "":
+				nm = "surface_%d" % i
+			if not names.has(nm):
+				names.append(nm)
+	for c in n.get_children():
+		_matid_collect(c, names)
+
+func _matid_pass(n: Node) -> void:
+	var names: Array = []
+	_matid_collect(n, names)
+	names.sort()
+	for i in range(names.size()):
+		var c: Color = _id_color(i)
+		_legend[names[i]] = [int(round(c.r * 255.0)), int(round(c.g * 255.0)), int(round(c.b * 255.0))]
+	_matid_apply(n)
+	_paint_env(n)
+
+func _matid_apply(n: Node) -> void:
+	if n is MeshInstance and n.mesh != null:
+		for i in range(n.mesh.get_surface_count()):
+			var nm: String = n.mesh.surface_get_name(i)
+			if nm == "":
+				nm = "surface_%d" % i
+			var m: SpatialMaterial = SpatialMaterial.new()
+			m.flags_unshaded = true
+			m.params_cull_mode = SpatialMaterial.CULL_DISABLED
+			var e: Array = _legend[nm]
+			m.albedo_color = Color(float(e[0]) / 255.0, float(e[1]) / 255.0, float(e[2]) / 255.0)
+			n.set_surface_material(i, m)
+	for c in n.get_children():
+		_matid_apply(c)
 
 func _tint_by_class(n: Node) -> void:
 	if n is MeshInstance:

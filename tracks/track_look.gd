@@ -275,10 +275,12 @@ static func spa() -> TrackLook:
 	t.sky_horizon = Color(0.78, 0.80, 0.76, 1.0)
 	t.sky_ground = Color(0.35, 0.38, 0.34, 1.0)
 	t.background_color = Color(0.66, 0.70, 0.70, 1.0)
-	t.ambient_color = Color(0.60, 0.64, 0.58, 1.0)
+	# neutral ambient: the old green-leaning value tinted every white and grey surface
+	# (barriers, kerbs, run-off) a pale mint at distance, which read as a neon band
+	t.ambient_color = Color(0.62, 0.63, 0.61, 1.0)
 	t.ambient_energy = 0.62
 	t.fog_enabled = true
-	t.fog_color = Color(0.66, 0.70, 0.66, 1.0)
+	t.fog_color = Color(0.68, 0.69, 0.68, 1.0)
 	t.fog_begin = 50.0
 	t.fog_end = 400.0
 	t.glow_enabled = false
