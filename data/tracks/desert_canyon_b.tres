@@ -9,3 +9,4 @@ length_meters = 2580.0
 default_laps = 3
 scene_path = "res://tracks/desert_canyon/DesertCanyon.tscn"
 tip_text = "Use shortcuts and nitro pads to stay ahead through Desert Canyon."
+track_scene_path = "res://tracks/desert_canyon/DesertCanyon.tscn"

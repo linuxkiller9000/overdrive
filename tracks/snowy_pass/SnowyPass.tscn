@@ -10,6 +10,7 @@ fog_depth_begin = 75.0
 fog_depth_end = 340.0
 [node name="SnowyPass" type="Spatial"]
 script = ExtResource( 1 )
+look_name = "snowy"
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource( 1 )
 [node name="DirectionalLight" type="DirectionalLight" parent="."]

@@ -11,3 +11,4 @@ length_meters = 2310.0
 default_laps = 3
 scene_path = "res://tracks/coastal_sunset/CoastalSunset.tscn"
 tip_text = "Hit the sunset jump at 240+ km/h for a clean Big Air bonus."
+track_scene_path = "res://tracks/coastal_sunset/CoastalSunset.tscn"

@@ -11,6 +11,7 @@ fog_depth_end = 360.0
 glow_enabled = true
 [node name="IndustrialDocks" type="Spatial"]
 script = ExtResource( 1 )
+look_name = "docks"
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource( 1 )
 [node name="DirectionalLight" type="DirectionalLight" parent="."]

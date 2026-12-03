@@ -32,6 +32,11 @@ func _ready() -> void:
 			if q == "low": Settings.quality_preset = Settings.PRESET_LOW
 			elif q == "high": Settings.quality_preset = Settings.PRESET_HIGH
 			else: Settings.quality_preset = Settings.PRESET_MEDIUM
+	# an event carries its own track: mirror what the career board does before a race starts
+	if ResourceLoader.exists(Game.selected_event_path):
+		var ev0 = load(Game.selected_event_path)
+		if ev0 != null and str(ev0.get("track_resource_path")) != "":
+			Game.selected_track_path = str(ev0.track_resource_path)
 	Settings.assist_mode = true
 	Engine.time_scale = _tscale
 	_race = (load("res://race/Race.tscn") as PackedScene).instance()

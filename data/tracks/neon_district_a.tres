@@ -11,3 +11,4 @@ length_meters = 2520.0
 default_laps = 3
 scene_path = "res://race/Race.tscn"
 tip_text = "Hit curved ramps at 200+ km/h to pull off a Barrel Roll and refill your nitro bar."
+track_scene_path = "res://tracks/neon_district/NeonDistrict.tscn"

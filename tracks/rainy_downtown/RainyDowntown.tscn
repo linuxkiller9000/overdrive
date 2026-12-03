@@ -15,6 +15,7 @@ glow_intensity = 1.0
 
 [node name="RainyDowntown" type="Spatial"]
 script = ExtResource( 1 )
+look_name = "rainy"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource( 1 )

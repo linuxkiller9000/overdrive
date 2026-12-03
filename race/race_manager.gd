@@ -25,25 +25,51 @@ var _ai_drivers: Array = []
 var mode_ctl = null
 var _mode_reason: String = ""
 
+# One field is the truth for the scene a track runs on: track_scene_path, with scene_path accepted
+# when it points at a track scene (older resources). A track that cannot load says so instead of
+# silently racing on whatever scene Race.tscn shipped with.
+func track_scene_for(td) -> String:
+	if td == null:
+		return ""
+	var p: String = ""
+	if ("track_scene_path" in td) and str(td.track_scene_path) != "":
+		p = str(td.track_scene_path)
+	elif ("scene_path" in td) and str(td.scene_path).begins_with("res://tracks/"):
+		p = str(td.scene_path)
+	return p
+
 func _swap_track_if_needed() -> void:
 	var path: String = Game.selected_track_path
 	for arg in OS.get_cmdline_args():
 		if arg.begins_with("--track="):
 			path = arg.split("=")[1]
 	var td = load(path)
-	if td == null or not ("track_scene_path" in td) or td.track_scene_path == "":
+	var want: String = track_scene_for(td)
+	if want == "":
+		if td != null:
+			push_warning("[Track] %s has no track scene, keeping the default" % str(td.id))
 		return
-	var scn: PackedScene = load(td.track_scene_path) as PackedScene
+	if track != null and str(track.filename) == want:
+		return   # already racing on this scene: never rebuild it underneath a live race
+	var scn: PackedScene = load(want) as PackedScene
 	if scn == null:
+		push_error("[Track] %s points at a scene that will not load: %s" % [str(td.id), want])
 		return
 	var old: Node = $NeonDistrict
 	remove_child(old)
 	old.queue_free()
 	var nt: Node = scn.instance()
+	# the scene, the racing line, the checkpoints and the grid all have to come from this one node,
+	# or the minimap, the AI route and the lap counter end up on different tracks
+	if not ("racing_path" in nt) or not ("checkpoints" in nt) or not ("grid_transforms" in nt):
+		push_error("[Track] %s is not race ready (no racing line / checkpoints / grid): %s" % [str(td.id), want])
+		nt.queue_free()
+		return
 	nt.name = "NeonDistrict"
 	add_child(nt)
 	move_child(nt, 0)
 	track = nt
+	print("[Track] racing on ", want, " from ", str(td.id))
 
 func _ready() -> void:
 	_swap_track_if_needed()

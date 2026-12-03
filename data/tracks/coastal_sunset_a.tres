@@ -11,3 +11,4 @@ length_meters = 2890.0
 default_laps = 3
 scene_path = "res://tracks/coastal_sunset/CoastalSunset.tscn"
 tip_text = "Chain sweepers along the ocean cliffs to keep your nitro bar topped off."
+track_scene_path = "res://tracks/coastal_sunset/CoastalSunset.tscn"

@@ -156,7 +156,76 @@ static func day() -> TrackLook:
 	t.gantry_color = Color("#434A54")
 	return t
 
+static func docks() -> TrackLook:
+	# Industrial docks: sodium lamps and steel, no pink. Same city geometry, colder and dimmer.
+	var t: TrackLook = night()
+	t.sky_top = Color(0.020, 0.028, 0.055, 1.0)
+	t.sky_horizon = Color(0.150, 0.180, 0.220, 1.0)
+	t.background_color = Color(0.040, 0.048, 0.062, 1.0)
+	t.ambient_color = Color(0.180, 0.200, 0.230, 1.0)
+	t.ambient_energy = 0.30
+	t.fog_color = Color(0.060, 0.070, 0.085, 1.0)
+	t.glow_intensity = 0.55
+	t.glow_strength = 0.9
+	t.neon_colors = [Color("#00E5FF"), Color("#FFB800"), Color("#8A93A6"), Color("#F2A33A")]
+	t.ramp_color = Color("#FFB800")
+	t.wetness = 0.35
+	t.spill_color = Color(1.0, 0.78, 0.42, 1.0)
+	t.lut_strength = 0.35
+	t.exposure = 0.98
+	return t
+
+static func rainy() -> TrackLook:
+	# Rainy downtown: dark, soaked, low contrast. Fog closes in early.
+	var t: TrackLook = night()
+	t.sky_top = Color(0.025, 0.030, 0.040, 1.0)
+	t.sky_horizon = Color(0.120, 0.140, 0.170, 1.0)
+	t.background_color = Color(0.045, 0.050, 0.060, 1.0)
+	t.ambient_color = Color(0.150, 0.170, 0.195, 1.0)
+	t.ambient_energy = 0.26
+	t.fog_color = Color(0.070, 0.080, 0.095, 1.0)
+	t.fog_begin = 60.0
+	t.fog_end = 420.0
+	t.glow_intensity = 0.70
+	t.wetness = 0.95
+	t.puddle_tint = Color(0.06, 0.10, 0.16, 1.0)
+	t.neon_colors = [Color("#00E5FF"), Color("#A259FF"), Color("#FF2E88"), Color("#F2F2F2")]
+	t.lut_strength = 0.45
+	t.exposure = 0.95
+	return t
+
+static func snowy() -> TrackLook:
+	# Snowy pass: overcast daylight, cold and bright, almost no glow.
+	var t: TrackLook = night()
+	t.sky_top = Color(0.520, 0.600, 0.720, 1.0)
+	t.sky_horizon = Color(0.780, 0.830, 0.880, 1.0)
+	t.background_color = Color(0.700, 0.760, 0.820, 1.0)
+	t.ambient_color = Color(0.680, 0.740, 0.820, 1.0)
+	t.ambient_energy = 0.60
+	t.fog_enabled = true
+	t.fog_color = Color(0.760, 0.810, 0.870, 1.0)
+	t.fog_begin = 90.0
+	t.fog_end = 560.0
+	t.glow_enabled = false
+	t.glow_intensity = 0.15
+	t.sun_color = Color(0.95, 0.97, 1.0, 1.0)
+	t.sun_energy = 1.05
+	t.asphalt_color = Color(0.230, 0.250, 0.280, 1.0)
+	t.wetness = 0.25
+	t.lane_dash_color = Color("#FFFFFF")
+	t.neon_colors = [Color("#F2F2F2"), Color("#00E5FF"), Color("#F2A33A"), Color("#8A93A6")]
+	t.lut_strength = 0.20
+	t.exposure = 1.0
+	return t
+
 static func by_name(n: String) -> TrackLook:
-	if n.to_lower() == "day":
+	var k: String = n.to_lower()
+	if k == "day":
 		return day()
+	if k == "docks":
+		return docks()
+	if k == "rainy":
+		return rainy()
+	if k == "snowy":
+		return snowy()
 	return night()

@@ -11,3 +11,4 @@ length_meters = 2680.0
 default_laps = 3
 scene_path = "res://tracks/rainy_downtown/RainyDowntown.tscn"
 tip_text = "Wet asphalt reduces grip—feather steering during drifts."
+track_scene_path = "res://tracks/rainy_downtown/RainyDowntown.tscn"

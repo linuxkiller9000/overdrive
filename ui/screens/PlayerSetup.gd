@@ -104,9 +104,9 @@ func _build_stage() -> void:
 	_cam.current = true
 
 func _place_camera(n: int) -> void:
-	var back: float = 10.5 + 2.0 * float(max(1, n - 1))
-	_cam.translation = Vector3(0.0, 2.55, back)
-	_cam.look_at(Vector3(0.0, 0.62, 0.0), Vector3.UP)
+	var back: float = 11.5 + 2.4 * float(max(1, n - 1))
+	_cam.translation = Vector3(0.0, 2.9, back)
+	_cam.look_at(Vector3(0.0, 0.75, 0.0), Vector3.UP)
 
 # ---------------------------------------------------------------- 2D layer
 
@@ -184,7 +184,7 @@ func _rebuild() -> void:
 			continue
 		var x: float = (float(i) - float(players - 1) * 0.5) * spacing
 		m.translation = Vector3(x, 0.0, 0.0)
-		m.rotation_degrees = Vector3(0.0, 180.0, 0.0)
+		m.rotation_degrees = Vector3(0.0, 0.0, 0.0)   # models face -Z, the camera sits on +Z
 		_stage.add_child(m)
 		_models.append(m)
 		_paint_model(m, Color(_paint_of(i)))
@@ -230,16 +230,16 @@ func _make_plate(i: int, model: Spatial, cd, x: float) -> void:
 	var base: Vector2 = _cam.unproject_position(Vector3(x, 1.75, 0.0))
 	var plate: Array = []
 	var score: Label = _label("%d" % Progression.get_fans() if i == 0 else "0", 40, S.TEXT)
-	score.rect_position = base + Vector2(-160.0, -150.0)
+	score.rect_position = base + Vector2(-160.0, -250.0)
 	score.rect_size = Vector2(320.0, 50.0)
 	plate.append(score)
 	var tag: Label = _label("SCORE", 18, S.MUTED, false)
-	tag.rect_position = base + Vector2(-160.0, -104.0)
+	tag.rect_position = base + Vector2(-160.0, -204.0)
 	tag.rect_size = Vector2(320.0, 26.0)
 	plate.append(tag)
 	var who: Label = _label("P%d  %s" % [i + 1, "YOU" if i == 0 else "PLAYER %d" % (i + 1)], 22,
 		S.ORANGE if i == slot else S.MUTED, false)
-	who.rect_position = base + Vector2(-200.0, 96.0)
+	who.rect_position = base + Vector2(-200.0, 132.0)
 	who.rect_size = Vector2(400.0, 30.0)
 	plate.append(who)
 	_plates.append(plate)

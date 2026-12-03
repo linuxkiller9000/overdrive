@@ -9,3 +9,4 @@ length_meters = 2410.0
 default_laps = 3
 scene_path = "res://tracks/snowy_pass/SnowyPass.tscn"
 tip_text = "Use shortcuts and nitro pads to stay ahead through Snowy Pass."
+track_scene_path = "res://tracks/snowy_pass/SnowyPass.tscn"

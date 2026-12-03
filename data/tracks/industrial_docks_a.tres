@@ -9,3 +9,4 @@ length_meters = 2590.0
 default_laps = 3
 scene_path = "res://tracks/industrial_docks/IndustrialDocks.tscn"
 tip_text = "Use shortcuts and nitro pads to stay ahead through Industrial Docks."
+track_scene_path = "res://tracks/industrial_docks/IndustrialDocks.tscn"

@@ -9,3 +9,4 @@ length_meters = 2360.0
 default_laps = 3
 scene_path = "res://tracks/industrial_docks/IndustrialDocks.tscn"
 tip_text = "Master the apexes of Industrial Docks - Crane Alley to chain Perfect Nitro."
+track_scene_path = "res://tracks/industrial_docks/IndustrialDocks.tscn"
