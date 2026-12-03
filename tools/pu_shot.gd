@@ -30,7 +30,7 @@ func _process(_d: float) -> void:
 		_a.fire_active_powerup(true)
 		_b.inventory.slots = ["boost"]; _b.inventory.active_index = 0
 		_b.fire_active_powerup(true)
-	if _n == 13:
+	if _n == 9:
 		var img: Image = get_viewport().get_texture().get_data(); img.flip_y(); img.save_png("/tmp/pu_bolts.png")
 	if _n == 34:
 		_a.inventory.slots = ["radial_shockwave"]; _a.inventory.active_index = 0

@@ -9,6 +9,10 @@ var lifetime: float = 4.5
 var damage: float = 35.0
 var age: float = 0.0
 
+var _body: Spatial = null
+var _core: MeshInstance = null
+var _glow: MeshInstance = null
+
 func _stick_to_ground() -> void:
 	var ss: PhysicsDirectSpaceState = get_world().direct_space_state
 	var o: Vector3 = global_transform.origin
@@ -26,25 +30,83 @@ func _ready() -> void:
 
 	if powerup_id == "mine":
 		lifetime = 20.0
-	# Palette trail: orange for homing bolts, gold for the rest, red for mines.
-	# Kept mesh-based (no per-projectile texture) so the headless GUT run stays clean.
+	# Palette look: a white-hot core inside a soft palette glow, plus a short trail.
+	# Everything is mesh-based (no per-projectile texture) so the headless GUT run
+	# stays clean under the dummy rasterizer.
 	var col: Color = Color("#D4AF37")
 	if powerup_id == "homing_triple":
 		col = Color("#E8761A")
 	elif powerup_id == "mine":
 		col = Color("#D42A1E")
+
+	_body = Spatial.new()
+	add_child(_body)
+
+	# Thin glowing rod along the flight path, with a white-hot head at the front.
+	# GLES2 has no bloom, so the shape has to carry the read: rod + head + halo.
+	var rod: MeshInstance = MeshInstance.new()
+	var rod_mesh: CylinderMesh = CylinderMesh.new()
+	rod_mesh.top_radius = 0.07
+	rod_mesh.bottom_radius = 0.07
+	rod_mesh.height = 2.2
+	rod_mesh.radial_segments = 6
+	rod.mesh = rod_mesh
+	rod.rotation_degrees = Vector3(90.0, 0.0, 0.0)
+	var rod_mat: SpatialMaterial = SpatialMaterial.new()
+	rod_mat.flags_unshaded = true
+	rod_mat.flags_transparent = true
+	rod_mat.params_blend_mode = SpatialMaterial.BLEND_MODE_ADD
+	rod_mat.albedo_color = Color(col.r, col.g, col.b, 0.75)
+	rod.material_override = rod_mat
+	_body.add_child(rod)
+
+	_core = MeshInstance.new()
+	var core_mesh: SphereMesh = SphereMesh.new()
+	core_mesh.radius = 0.16
+	core_mesh.height = 0.32
+	_core.mesh = core_mesh
+	var core_mat: SpatialMaterial = SpatialMaterial.new()
+	core_mat.flags_unshaded = true
+	core_mat.flags_transparent = true
+	core_mat.params_blend_mode = SpatialMaterial.BLEND_MODE_ADD
+	core_mat.albedo_color = Color(1.0, 0.98, 0.92, 1.0).linear_interpolate(col, 0.18)
+	_core.material_override = core_mat
+	_body.add_child(_core)
+
+	_glow = MeshInstance.new()
+	var glow_mesh: SphereMesh = SphereMesh.new()
+	glow_mesh.radius = 0.30
+	glow_mesh.height = 0.60
+	_glow.mesh = glow_mesh
+	var glow_mat: SpatialMaterial = SpatialMaterial.new()
+	glow_mat.flags_unshaded = true
+	glow_mat.flags_transparent = true
+	glow_mat.params_blend_mode = SpatialMaterial.BLEND_MODE_ADD
+	glow_mat.albedo_color = Color(col.r, col.g, col.b, 0.16)
+	_glow.material_override = glow_mat
+	_body.add_child(_glow)
+
+	if powerup_id == "mine":
+		# A mine is not a bolt: flat red disc on the tarmac with a pulsing core.
+		rod.visible = false
+		_core.translation = Vector3(0.0, 0.15, 0.0)
+		_glow.translation = Vector3(0.0, 0.12, 0.0)
+		_glow.scale = Vector3(1.6, 0.35, 1.6)
+	else:
+		_core.translation = Vector3(0.0, 0.0, -1.05)
+
 	var p: CPUParticles = CPUParticles.new()
 	p.amount = int(max(8, Settings.get_particle_budget() / 2))
-	p.lifetime = 0.22
+	p.lifetime = 0.26
 	p.direction = Vector3(0.0, 0.0, 1.0)
-	p.spread = 14.0
-	p.initial_velocity = 1.5
+	p.spread = 8.0
+	p.initial_velocity = 2.1
 	var ramp: Gradient = Gradient.new()
-	ramp.set_color(0, Color(1, 1, 1, 1))
-	ramp.set_color(1, Color(0, 0, 0, 1))
+	ramp.set_color(0, Color(col.r, col.g, col.b, 1.0))
+	ramp.set_color(1, Color(col.r, col.g, col.b, 0.0))
 	p.color_ramp = ramp
 	var m: CubeMesh = CubeMesh.new()
-	m.size = Vector3(0.30, 0.30, 0.30)
+	m.size = Vector3(0.14, 0.14, 0.14)
 	var mat: SpatialMaterial = SpatialMaterial.new()
 	mat.flags_unshaded = true
 	mat.flags_transparent = true
@@ -67,6 +129,12 @@ func _physics_process(delta: float) -> void:
 		var dir: Vector3 = (target_car.global_transform.origin - global_transform.origin).normalized()
 		velocity = velocity.linear_interpolate(dir * velocity.length(), clamp(delta * 5.0, 0.0, 1.0))
 	global_transform.origin += velocity * delta
+	if _body != null:
+		if powerup_id == "mine":
+			var pulse: float = 1.0 + 0.18 * sin(age * 9.0)
+			_glow.scale = Vector3(1.6 * pulse, 0.35, 1.6 * pulse)
+		elif velocity.length_squared() > 0.04:
+			_body.look_at(global_transform.origin + velocity, Vector3.UP)
 
 func _on_body_entered(body: Node) -> void:
 	if powerup_id == "mine" and age < 0.6:
