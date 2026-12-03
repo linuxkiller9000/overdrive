@@ -357,7 +357,7 @@ static func fuente_alamo() -> TrackLook:
 	t.ambient_energy = 0.22
 	t.fog_enabled = true
 	# end stays at 600: the 560 m chunk cull relies on full cover by then
-	t.fog_color = Color(0.70, 0.66, 0.58, 1.0)
+	t.fog_color = Color(0.78, 0.74, 0.65, 1.0)
 	t.fog_begin = 220.0
 	t.fog_end = 600.0
 	t.glow_enabled = false
