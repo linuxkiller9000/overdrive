@@ -2,6 +2,7 @@ extends Control
 const S = preload("res://ui/components/ui_style.gd")
 const Act = preload("res://ui/components/od_action.gd")
 const Bg = preload("res://ui/components/od_bg.gd")
+const CarPainter = preload("res://vehicle/car_painter.gd")
 
 onready var driver_badge: Label = $SafeMargin/VBox/Footer/DriverBadge
 onready var stats_label: Label = $SafeMargin/VBox/Header/PlayerStats
@@ -60,6 +61,10 @@ func _build_ui() -> void:
 		turntable.get_node("VortexRS").visible = false
 		var car: Spatial = ps.instance()
 		turntable.add_child(car)
+		# Raw GLB is lime; the menu car wears the brand gold like the garage.
+		var meshes: Array = []
+		CarPainter.collect_meshes(car, meshes)
+		CarPainter.apply(meshes, "aventador", Color("#D4AF37"), 1.0, 0.20, 0.34, car)
 	var m: MarginContainer = MarginContainer.new()
 	m.set_anchors_and_margins_preset(Control.PRESET_WIDE)
 	m.add_constant_override("margin_left", 110)
