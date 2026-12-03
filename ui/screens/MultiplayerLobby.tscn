@@ -155,12 +155,39 @@ margin_bottom = 148.0
 custom_colors/font_color = Color( 1, 0.721569, 0, 1 )
 text = "STATUS: Offline"
 
-[node name="PeerList" type="Label" parent="Margin/VBox"]
+[node name="RosterCard" type="PanelContainer" parent="Margin/VBox"]
 margin_top = 168.0
 margin_right = 1728.0
 margin_bottom = 900.0
-size_flags_vertical = 3
-text = "CONNECTED RACERS:\n(None)"
+
+[node name="Pad" type="MarginContainer" parent="Margin/VBox/RosterCard"]
+custom_constants/margin_left = 28
+custom_constants/margin_top = 20
+custom_constants/margin_right = 28
+custom_constants/margin_bottom = 20
+
+[node name="VBox" type="VBoxContainer" parent="Margin/VBox/RosterCard/Pad"]
+custom_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="Margin/VBox/RosterCard/Pad/VBox"]
+custom_constants/separation = 16
+
+[node name="Caption" type="Label" parent="Margin/VBox/RosterCard/Pad/VBox/Header"]
+custom_colors/font_color = Color(0.83137, 0.68627, 0.21569, 1 )
+text = "RACERS IN THIS LOBBY"
+
+[node name="Count" type="Label" parent="Margin/VBox/RosterCard/Pad/VBox/Header"]
+size_flags_horizontal = 3
+align = 2
+custom_colors/font_color = Color(0.11765, 0.35294, 0.78431, 1 )
+text = "1 / 8"
+
+[node name="Rule" type="ColorRect" parent="Margin/VBox/RosterCard/Pad/VBox"]
+rect_min_size = Vector2( 0, 2 )
+color = Color(0.83137, 0.68627, 0.21569, 0.45)
+
+[node name="Rows" type="VBoxContainer" parent="Margin/VBox/RosterCard/Pad/VBox"]
+custom_constants/separation = 8
 
 [node name="Footer" type="HBoxContainer" parent="Margin/VBox"]
 margin_top = 924.0

@@ -1,8 +1,11 @@
 extends Control
 
+const S = preload("res://ui/components/ui_style.gd")
+
 onready var ip_input: LineEdit = $Margin/VBox/ControlsRow/IpInput
 onready var status_lbl: Label = $Margin/VBox/StatusLabel
-onready var peer_list: Label = $Margin/VBox/PeerList
+onready var roster_rows: VBoxContainer = $Margin/VBox/RosterCard/Pad/VBox/Rows
+onready var roster_count: Label = $Margin/VBox/RosterCard/Pad/VBox/Header/Count
 onready var host_btn: Button = $Margin/VBox/ControlsRow/HostButton
 onready var track_lbl: Label = $Margin/VBox/PickRow/TrackLabel
 onready var laps_lbl: Label = $Margin/VBox/LapsRow/LapsLabel
@@ -24,6 +27,9 @@ func _ready() -> void:
 	Net.connect("connection_status_changed", self, "_on_status_changed")
 	Net.connect("lobby_pick_updated", self, "_on_pick_updated")
 	# Same asphalt backdrop the other hub screens use, instead of flat black.
+	var flat_bg: Control = get_node_or_null("Bg")
+	if flat_bg != null:
+		flat_bg.visible = false
 	var bg: Control = preload("res://ui/components/od_bg.gd").new()
 	bg.anchor_right = 1.0
 	bg.anchor_bottom = 1.0
@@ -143,11 +149,54 @@ func _on_BackButton_pressed() -> void:
 func _on_peers_updated(p: Dictionary) -> void:
 	_peer_count = p.size()
 	_refresh()
-	var lines: Array = []
-	for id in p.keys():
+	_rebuild_roster(p)
+
+func _rebuild_roster(p: Dictionary) -> void:
+	if roster_rows == null:
+		return
+	for c in roster_rows.get_children():
+		roster_rows.remove_child(c)
+		c.queue_free()
+	var ids: Array = p.keys()
+	ids.sort()
+	roster_count.text = "%d / %d" % [max(1, ids.size()), Net.MAX_PLAYERS]
+	for id in ids:
 		var info: Dictionary = p[id]
-		lines.append("Peer %d | %s | Car: %s | Rank: %d" % [int(id), str(info["name"]), str(info["car_id"]), int(info["rank"])])
-	peer_list.text = "CONNECTED RACERS:\n" + ("\n".join(lines) if not lines.empty() else "(None)")
+		var is_me: bool = int(id) == get_tree().get_network_unique_id()
+		var is_host: bool = int(id) == 1
+		var badge: String = "HOST" if is_host else "LAN"
+		var badge_col: Color = S.GREEN if is_host else S.CYAN
+		var who: String = "YOU" if is_me else str(info["name"]).to_upper()
+		var car: String = str(info["car_id"]).replace("_", " ").to_upper()
+		_add_roster_row(badge, badge_col, who, "%s   //   RANK %d" % [car, int(info["rank"])], S.TEXT if is_me else S.MUTED)
+	# Empty slots keep the panel honest: a lobby that holds 8 shows 8.
+	for i in range(ids.size(), Net.MAX_PLAYERS):
+		_add_roster_row("--", S.MUTED, "OPEN SLOT", "waiting for a racer", S.MUTED)
+
+func _add_roster_row(badge: String, badge_col: Color, who: String, sub: String, who_col: Color) -> void:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_constant_override("separation", 18)
+	var b: Label = Label.new()
+	b.text = badge
+	b.rect_min_size = Vector2(84, 0)
+	b.add_color_override("font_color", badge_col)
+	row.add_child(b)
+	var name_lbl: Label = Label.new()
+	name_lbl.text = who
+	name_lbl.rect_min_size = Vector2(320, 0)
+	name_lbl.add_color_override("font_color", who_col)
+	row.add_child(name_lbl)
+	var sub_lbl: Label = Label.new()
+	sub_lbl.text = sub
+	sub_lbl.add_color_override("font_color", S.MUTED)
+	row.add_child(sub_lbl)
+	var tail: Label = Label.new()
+	tail.text = "IN LOBBY" if badge != "--" else ""
+	tail.size_flags_horizontal = 3
+	tail.align = Label.ALIGN_RIGHT
+	tail.add_color_override("font_color", badge_col)
+	row.add_child(tail)
+	roster_rows.add_child(row)
 
 func _on_status_changed(msg: String) -> void:
 	status_lbl.text = "STATUS: " + msg
