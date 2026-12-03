@@ -41,5 +41,5 @@ rect_min_size = Vector2( 600, 28 )
 margin_top = 84.0
 margin_right = 600.0
 margin_bottom = 108.0
-text = "TIP: Tap Nitro again inside the cyan Perfect window for maximum speed."
+text = "TIP: Tap Nitro again inside the blue Perfect window for maximum speed."
 align = 1
