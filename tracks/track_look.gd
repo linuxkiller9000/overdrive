@@ -289,6 +289,28 @@ static func spa() -> TrackLook:
 	t.exposure = 1.0
 	return t
 
+static func braga() -> TrackLook:
+	# Circuito Vasco Sameiro, Braga: clear Atlantic daylight, Portugal. Bright blue
+	# sky with a warm high sun, light haze at the horizon, no rain.
+	var t: TrackLook = day()
+	t.sky_top = Color(0.30, 0.55, 0.85, 1.0)
+	t.sky_horizon = Color(0.72, 0.82, 0.92, 1.0)
+	t.sky_ground = Color(0.38, 0.40, 0.36, 1.0)
+	t.background_color = Color(0.58, 0.72, 0.86, 1.0)
+	t.ambient_color = Color(0.62, 0.66, 0.70, 1.0)
+	t.ambient_energy = 0.70
+	t.fog_enabled = true
+	t.fog_color = Color(0.72, 0.80, 0.88, 1.0)
+	t.fog_begin = 80.0
+	t.fog_end = 520.0
+	t.glow_enabled = false
+	t.sun_color = Color(1.0, 0.96, 0.88, 1.0)
+	t.sun_energy = 1.05
+	t.wetness = 0.0
+	t.lut_strength = 0.0
+	t.exposure = 1.0
+	return t
+
 static func by_name(n: String) -> TrackLook:
 	var k: String = n.to_lower()
 	if k == "day":
@@ -305,4 +327,6 @@ static func by_name(n: String) -> TrackLook:
 		return coastal()
 	if k == "spa":
 		return spa()
+	if k == "braga":
+		return braga()
 	return night()

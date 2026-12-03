@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/TrackData.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+id = "braga"
+display_name = "Braga (Vasco Sameiro)"
+environment_name = "Braga"
+length_meters = 2811.0
+default_laps = 3
+scene_path = "res://race/Race.tscn"
+tip_text = "Real layout, 2.81 km. Tight Portuguese club circuit, short gears, late braking."
+track_scene_path = "res://tracks/braga/Braga.tscn"

@@ -24,6 +24,11 @@ _global_script_classes=[ {
 "language": "GDScript",
 "path": "res://vehicle/wheel.gd"
 }, {
+"base": "Spatial",
+"class": "BragaBuilder",
+"language": "GDScript",
+"path": "res://tracks/braga/braga_builder.gd"
+}, {
 "base": "Label",
 "class": "ButtonPrompt",
 "language": "GDScript",
@@ -348,6 +353,7 @@ _global_script_class_icons={
 "AIDriver": "",
 "ArcadeVehicle": "",
 "ArcadeWheel": "",
+"BragaBuilder": "",
 "ButtonPrompt": "",
 "CarData": "",
 "CarLOD": "",

@@ -173,7 +173,10 @@ def main():
         force_single = tris_of[stem] >= 2000 or stem.startswith(
             ("spa-asphalt", "spa-asph", "spa-Road-Pit", "pitlane", "tarmac", "spa-curb",
              "spa-gravel", "spa-grass", "grass", "concrete", "spa-concrete",
-             "spa-tirewall", "spa-barrier", "chm-metal"))
+             "spa-tirewall", "spa-barrier", "chm-metal",
+             # Braga (Vasco Sameiro) stems
+             "aa-road", "aa-grass", "asphalt-finish", "tr-curb", "tr-barrier",
+             "tr-concrete", "az-wall-fence"))
         cap = cap_for(tris_of[stem], False)
         w = min(pot(img.size[0]), cap)
         h = min(pot(img.size[1]), cap)

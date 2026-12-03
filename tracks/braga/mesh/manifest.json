@@ -1,0 +1,265 @@
+{
+ "chunk_m": 300.0,
+ "tris": 53243,
+ "chunks": [
+  {
+   "name": "chunk_-1_-2",
+   "ix": -1,
+   "iz": -2,
+   "tris": 82,
+   "materials": 1
+  },
+  {
+   "name": "chunk_-1_-1",
+   "ix": -1,
+   "iz": -1,
+   "tris": 556,
+   "materials": 6
+  },
+  {
+   "name": "chunk_-1_0",
+   "ix": -1,
+   "iz": 0,
+   "tris": 65,
+   "materials": 1
+  },
+  {
+   "name": "chunk_0_-2",
+   "ix": 0,
+   "iz": -2,
+   "tris": 2331,
+   "materials": 11
+  },
+  {
+   "name": "chunk_0_-1",
+   "ix": 0,
+   "iz": -1,
+   "tris": 12581,
+   "materials": 17
+  },
+  {
+   "name": "chunk_0_0",
+   "ix": 0,
+   "iz": 0,
+   "tris": 145,
+   "materials": 3
+  },
+  {
+   "name": "chunk_1_-2",
+   "ix": 1,
+   "iz": -2,
+   "tris": 2470,
+   "materials": 10
+  },
+  {
+   "name": "chunk_1_-1",
+   "ix": 1,
+   "iz": -1,
+   "tris": 7751,
+   "materials": 25
+  },
+  {
+   "name": "chunk_1_0",
+   "ix": 1,
+   "iz": 0,
+   "tris": 667,
+   "materials": 3
+  },
+  {
+   "name": "chunk_2_-2",
+   "ix": 2,
+   "iz": -2,
+   "tris": 4860,
+   "materials": 12
+  },
+  {
+   "name": "chunk_2_-1",
+   "ix": 2,
+   "iz": -1,
+   "tris": 11801,
+   "materials": 21
+  },
+  {
+   "name": "chunk_2_0",
+   "ix": 2,
+   "iz": 0,
+   "tris": 715,
+   "materials": 3
+  },
+  {
+   "name": "chunk_3_-2",
+   "ix": 3,
+   "iz": -2,
+   "tris": 387,
+   "materials": 4
+  },
+  {
+   "name": "chunk_3_-1",
+   "ix": 3,
+   "iz": -1,
+   "tris": 8278,
+   "materials": 19
+  },
+  {
+   "name": "chunk_3_0",
+   "ix": 3,
+   "iz": 0,
+   "tris": 554,
+   "materials": 5
+  }
+ ],
+ "materials": {
+  "t_aa-road": {
+   "kind": "single",
+   "tex": "t_aa-road.png",
+   "alpha": false,
+   "repeat": true
+  },
+  "atlas_o0": {
+   "kind": "atlas",
+   "tex": "atlas_o0.png",
+   "alpha": false,
+   "repeat": false
+  },
+  "t_tr-curb-l-blue": {
+   "kind": "single",
+   "tex": "t_tr-curb-l-blue.png",
+   "alpha": false,
+   "repeat": true
+  },
+  "t_tr-barrier": {
+   "kind": "single",
+   "tex": "t_tr-barrier.png",
+   "alpha": true,
+   "repeat": true
+  },
+  "atlas_a0": {
+   "kind": "atlas",
+   "tex": "atlas_a0.png",
+   "alpha": true,
+   "repeat": false
+  },
+  "t_tr-barrier__2s": {
+   "kind": "single",
+   "tex": "t_tr-barrier.png",
+   "alpha": true,
+   "repeat": true
+  },
+  "atlas_a0__2s": {
+   "kind": "atlas",
+   "tex": "atlas_a0.png",
+   "alpha": true,
+   "repeat": false
+  },
+  "t_aa-road-grass": {
+   "kind": "single",
+   "tex": "t_aa-road-grass.png",
+   "alpha": false,
+   "repeat": true
+  },
+  "t_tr-curb-r-blue": {
+   "kind": "single",
+   "tex": "t_tr-curb-r-blue.png",
+   "alpha": false,
+   "repeat": true
+  },
+  "t_asphalt-finish": {
+   "kind": "single",
+   "tex": "t_asphalt-finish.png",
+   "alpha": false,
+   "repeat": true
+  },
+  "t_aa-road-pit-entry": {
+   "kind": "single",
+   "tex": "t_aa-road-pit-entry.png",
+   "alpha": false,
+   "repeat": true
+  },
+  "t_az-wall-fence_n__2s": {
+   "kind": "single",
+   "tex": "t_az-wall-fence_n.png",
+   "alpha": true,
+   "repeat": true
+  },
+  "t_aa-grass": {
+   "kind": "single",
+   "tex": "t_aa-grass.png",
+   "alpha": false,
+   "repeat": true
+  },
+  "t_tr-concrete_nmm": {
+   "kind": "single",
+   "tex": "t_tr-concrete_nmm.png",
+   "alpha": false,
+   "repeat": true
+  },
+  "color__2s": {
+   "kind": "color",
+   "color": [
+    0.55,
+    0.55,
+    0.58
+   ]
+  },
+  "t_concrete": {
+   "kind": "single",
+   "tex": "t_concrete.png",
+   "alpha": false,
+   "repeat": true
+  },
+  "t_concrete__2s": {
+   "kind": "single",
+   "tex": "t_concrete.png",
+   "alpha": false,
+   "repeat": true
+  },
+  "atlas_o0__2s": {
+   "kind": "atlas",
+   "tex": "atlas_o0.png",
+   "alpha": false,
+   "repeat": false
+  },
+  "t_pc-treeg1_n__2s": {
+   "kind": "single",
+   "tex": "t_pc-treeg1_n.png",
+   "alpha": true,
+   "repeat": true
+  },
+  "t_pc-tree1_n__2s": {
+   "kind": "single",
+   "tex": "t_pc-tree1_n.png",
+   "alpha": true,
+   "repeat": true
+  },
+  "t_hk-fence_arbor": {
+   "kind": "single",
+   "tex": "t_hk-fence_arbor.png",
+   "alpha": true,
+   "repeat": true
+  },
+  "t_hk-people_arbor": {
+   "kind": "single",
+   "tex": "t_hk-people_arbor.png",
+   "alpha": true,
+   "repeat": true
+  },
+  "t_new-stairs2": {
+   "kind": "single",
+   "tex": "t_new-stairs2.png",
+   "alpha": false,
+   "repeat": true
+  },
+  "t_chm-metal__2s": {
+   "kind": "single",
+   "tex": "t_chm-metal.png",
+   "alpha": false,
+   "repeat": true
+  },
+  "t_218": {
+   "kind": "single",
+   "tex": "t_218.png",
+   "alpha": true,
+   "repeat": true
+  }
+ }
+}

@@ -1,0 +1,21 @@
+[remap]
+
+importer="wavefront_obj"
+type="Mesh"
+path="res://.import/chunk_2_-2.obj-5ea741017744af00dc716e2adc5ecf0c.mesh"
+
+[deps]
+
+files=[ "res://.import/chunk_2_-2.obj-5ea741017744af00dc716e2adc5ecf0c.mesh" ]
+
+source_file="res://tracks/braga/mesh/chunk_2_-2.obj"
+dest_files=[ "res://.import/chunk_2_-2.obj-5ea741017744af00dc716e2adc5ecf0c.mesh", "res://.import/chunk_2_-2.obj-5ea741017744af00dc716e2adc5ecf0c.mesh" ]
+
+[params]
+
+scale_mesh=Vector3( 1, 1, 1 )
+offset_mesh=Vector3( 0, 0, 0 )
+optimize_mesh_flags=4286
+generate_tangents=true
+vertex_cache_optimization=true
+octahedral_compression=true
