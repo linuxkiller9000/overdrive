@@ -19,6 +19,7 @@ var _duel_l: Label = null
 const S = preload("res://ui/components/ui_style.gd")
 var _mirror: Control = null
 var _compact: bool = false
+var _nitro_moved: bool = false
 var _timer: Label = null
 var _spd: Label = null
 var _spd_unit: Label = null
@@ -110,11 +111,26 @@ func _apply_compact_layout() -> void:
 		_minimap.margin_right = -40.0
 		_minimap.margin_top = 14.0
 		_minimap.margin_bottom = 204.0
-	# the powerup chips move up above the nitro cluster instead of sitting under it
-	var pu: Control = get_node_or_null("PowerUpBar") as Control
-	if pu != null:
-		pu.margin_top = -268.0
-		pu.margin_bottom = -156.0
+	# The chip row owns the bottom centre and Root is a MarginContainer that lays its children
+	# out itself, so anchors on the child do nothing. Lift the nitro readout out of the
+	# container and hang it off the HUD directly. The visible bar is _nitro_fx (nitro_bar
+	# stays hidden), so both get the same placement: stacked under the speed readout on the
+	# right edge, clear of the chips.
+	var br: Control = get_node_or_null("Root/BottomRight") as Control
+	if br != null and not _nitro_moved:
+		var nb: Control = br.get_node_or_null("NitroBar") as Control
+		if nb != null:
+			br.remove_child(nb)
+			add_child(nb)
+			_nitro_moved = true
+	for c in [nitro_bar, _nitro_fx]:
+		if c != null and c.get_parent() == self:
+			c.set_anchors_and_margins_preset(Control.PRESET_TOP_RIGHT)
+			c.margin_left = -290.0
+			c.margin_right = -40.0
+			c.margin_top = 372.0
+			c.margin_bottom = 446.0
+			c.rect_min_size = Vector2(250, 74)
 
 func _ready() -> void:
 	_style_floating()
@@ -228,6 +244,7 @@ func update_hud(car: ArcadeVehicle, pos: int, total: int, laps: int, time_s: flo
 		nitro_bar.get_parent().add_child(_nitro_fx)
 		nitro_bar.get_parent().move_child(_nitro_fx, nitro_bar.get_index() + 1)
 		Events.connect("nitro_gain", self, "_on_nitro_gain")
+		_apply_compact_layout()   # the fx bar is built on the first frame, after set_compact ran
 	_nitro_fx.car = car
 	wrong_way_label.visible = wrong_way
 	_update_powerups(car)
