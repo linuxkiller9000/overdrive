@@ -128,6 +128,8 @@ func _on_body_entered(body: Node) -> void:
 	if body is ArcadeVehicle:
 		var v: ArcadeVehicle = body as ArcadeVehicle
 		if v.pickup_powerup(powerup_id):
+			if v.get("v_audio") != null:
+				v.v_audio.play_oneshot("res://audio/sfx/pu_pickup.wav")
 			visible = false
 			set_deferred("monitoring", false)
 			_respawn_timer = 6.0
