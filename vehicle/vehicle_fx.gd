@@ -329,6 +329,19 @@ func shield_break() -> void:
 	absorb_burst.restart()
 	(shield_mesh.material_override as ShaderMaterial).set_shader_param("flash", 0.7)
 
+func trigger_boost() -> void:
+	# blue burst behind the car when the boost power-up fires
+	absorb_burst.translation = Vector3(0.0, 0.5, 2.2)
+	absorb_burst.restart()
+
+func trigger_shockwave() -> void:
+	boom_flash.restart()
+	absorb_burst.restart()
+	ring.translation = (get_parent() as Spatial).global_transform.origin + Vector3(0.0, 0.12, 0.0)
+	ring.scale = Vector3(2.0, 2.0, 2.0)
+	ring.visible = true
+	_ring_t = 0.0
+
 func trigger_explosion() -> void:
 	boom_a.restart()
 	boom_b.restart()

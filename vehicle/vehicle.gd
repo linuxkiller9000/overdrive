@@ -775,18 +775,46 @@ func fire_active_powerup(forward: bool = true) -> String:
 	elif pid == "boost":
 		nitro.add_nitro(40.0)
 		apply_impulse(Vector3.ZERO, -global_transform.basis.z * mass * 16.0)
+		fx.trigger_boost()
+	elif pid == "radial_shockwave":
+		_fire_radial_shockwave()
+	elif pid == "homing_triple":
+		for off in [-0.10, 0.0, 0.10]:
+			_spawn_projectile(pid, forward, float(off))
 	else:
-		var proj: CombatProjectile = CombatProjectile.new()
-		proj.powerup_id = pid
-		proj.owner_car = self
-		proj.target_car = _find_target(forward, pid == "leader_strike")
-		var dir: Vector3 = -global_transform.basis.z if forward else global_transform.basis.z
-		proj.velocity = dir * (110.0 if pid != "mine" else 26.0)
-		proj.global_transform = Transform(global_transform.basis, global_transform.origin + dir * 3.5 + Vector3.UP * 0.8)
-		get_parent().add_child(proj)
+		_spawn_projectile(pid, forward, 0.0)
 	v_audio.play_oneshot("res://audio/sfx/pu_%s.wav" % pid)
 	Events.emit_signal("powerup_fired", self, pid, forward)
 	return pid
+
+func _spawn_projectile(pid: String, forward: bool, yaw_off: float) -> CombatProjectile:
+	var proj: CombatProjectile = CombatProjectile.new()
+	proj.powerup_id = pid
+	proj.owner_car = self
+	proj.target_car = _find_target(forward, pid == "leader_strike")
+	var dir: Vector3 = (-global_transform.basis.z if forward else global_transform.basis.z).rotated(Vector3.UP, yaw_off)
+	proj.velocity = dir * (110.0 if pid != "mine" else 26.0)
+	proj.global_transform = Transform(global_transform.basis, global_transform.origin + dir * 3.5 + Vector3.UP * 0.8)
+	get_parent().add_child(proj)
+	return proj
+
+# Radial shockwave: a real burst around the car - everything inside the radius
+# takes damage that falls off with distance and gets shoved away from the blast.
+func _fire_radial_shockwave() -> void:
+	fx.trigger_shockwave()
+	var radius: float = 14.0
+	for c in get_parent().get_children():
+		if c == self or not ("race_progress" in c) or c.get("is_wrecked") == true:
+			continue
+		var d: float = c.global_transform.origin.distance_to(global_transform.origin)
+		if d > radius:
+			continue
+		var dmg: float = 15.0 + 45.0 * (1.0 - d / radius)
+		if c.has_method("take_combat_hit"):
+			c.take_combat_hit(self, dmg, "radial_shockwave")
+		if c is RigidBody:
+			var push: Vector3 = (c.global_transform.origin - global_transform.origin).normalized()
+			c.apply_impulse(Vector3.ZERO, (push + Vector3.UP * 0.35) * c.mass * 7.0)
 
 func _find_target(forward: bool, leader: bool) -> Node:
 	var best: Node = null
@@ -811,6 +839,11 @@ func _find_target(forward: bool, leader: bool) -> Node:
 	return best
 
 func take_combat_hit(attacker, damage: float, _powerup_id: String) -> void:
+	if inventory != null and inventory.has_shield():
+		_shield_absorb_cue()   # blue flash + ping, no damage
+		return
+	fx.trigger_sparks(Vector3(0.0, 0.9, 0.0))
+	v_audio.play_oneshot("res://audio/sfx/impact_heavy.wav")
 	hurt(damage, attacker)
 
 # --- nitro sources and shockwave ---
