@@ -3,7 +3,9 @@ extends Reference
 
 const ORANGE: Color = Color("#F2A33A")
 const ORANGE_HOT: Color = Color("#FFB84A")
-const CYAN: Color = Color("#00E5FF")
+# Palette blue. This was #00E5FF neon cyan, which came from the previous style guide and
+# is not one of the six colours (gold, black, white, red, orange, blue).
+const CYAN: Color = Color("#2F8CFF")
 const GREEN: Color = Color("#4DFF7A")
 const RED: Color = Color("#FF3B2F")
 const TEXT: Color = Color("#E8ECF4")

@@ -288,6 +288,9 @@ func _finish_race() -> void:
 	SceneLoader.change_scene("res://ui/screens/Results.tscn")
 
 # Power-up pickups: groups of 3 across the road along the racing line, all 8 types cycled.
+# The gap is recorded in metres, not seconds: the AI field has not finished when the
+# player crosses the line, so any time gap here would be invented. Metres is honest and
+# it is the unit the HUD already speaks.
 # Championship points for the finishing order. Standard 25-18-15-12-10-8-6-4-2-1
 # until the real scoring rules are decided; shown on the results standings list.
 const POINTS_TABLE := [25, 18, 15, 12, 10, 8, 6, 4, 2, 1]
