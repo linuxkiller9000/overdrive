@@ -70,6 +70,48 @@ rect_min_size = Vector2( 240, 48 )
 text = "START LAN RACE"
 script = ExtResource( 2 )
 
+[node name="PickRow" type="HBoxContainer" parent="Margin/VBox"]
+custom_constants/separation = 16
+
+[node name="Caption" type="Label" parent="Margin/VBox/PickRow"]
+custom_colors/font_color = Color(0.68, 0.68, 0.68, 1 )
+text = "TRACK"
+
+[node name="PrevTrack" type="Button" parent="Margin/VBox/PickRow"]
+rect_min_size = Vector2( 56, 48 )
+text = "<"
+script = ExtResource( 2 )
+
+[node name="TrackLabel" type="Label" parent="Margin/VBox/PickRow"]
+custom_colors/font_color = Color(0.83137, 0.68627, 0.21569, 1 )
+text = "..."
+
+[node name="NextTrack" type="Button" parent="Margin/VBox/PickRow"]
+rect_min_size = Vector2( 56, 48 )
+text = ">"
+script = ExtResource( 2 )
+
+[node name="LapsRow" type="HBoxContainer" parent="Margin/VBox"]
+custom_constants/separation = 16
+
+[node name="Caption" type="Label" parent="Margin/VBox/LapsRow"]
+custom_colors/font_color = Color(0.68, 0.68, 0.68, 1 )
+text = "LAPS"
+
+[node name="PrevLaps" type="Button" parent="Margin/VBox/LapsRow"]
+rect_min_size = Vector2( 56, 48 )
+text = "<"
+script = ExtResource( 2 )
+
+[node name="LapsLabel" type="Label" parent="Margin/VBox/LapsRow"]
+custom_colors/font_color = Color(0.83137, 0.68627, 0.21569, 1 )
+text = "3"
+
+[node name="NextLaps" type="Button" parent="Margin/VBox/LapsRow"]
+rect_min_size = Vector2( 56, 48 )
+text = ">"
+script = ExtResource( 2 )
+
 [node name="StatusLabel" type="Label" parent="Margin/VBox"]
 margin_top = 120.0
 margin_right = 1728.0
@@ -100,3 +142,8 @@ script = ExtResource( 2 )
 [connection signal="pressed" from="Margin/VBox/ControlsRow/JoinButton" to="." method="_on_JoinButton_pressed"]
 [connection signal="pressed" from="Margin/VBox/ControlsRow/StartButton" to="." method="_on_StartButton_pressed"]
 [connection signal="pressed" from="Margin/VBox/Footer/BackButton" to="." method="_on_BackButton_pressed"]
+
+[connection signal="pressed" from="Margin/VBox/PickRow/PrevTrack" to="." method="_on_prev_track_pressed"]
+[connection signal="pressed" from="Margin/VBox/PickRow/NextTrack" to="." method="_on_next_track_pressed"]
+[connection signal="pressed" from="Margin/VBox/LapsRow/PrevLaps" to="." method="_on_prev_laps_pressed"]
+[connection signal="pressed" from="Margin/VBox/LapsRow/NextLaps" to="." method="_on_next_laps_pressed"]

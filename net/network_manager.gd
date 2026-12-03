@@ -111,17 +111,25 @@ func start_match() -> void:
 		Game.quick_laps = 1
 		Game.quick_ai = 1
 	_log("start_match: track %s" % Game.selected_track_path)
-	rpc("start_race", Game.selected_track_path)
-	_go_race(Game.selected_track_path)
+	rpc("start_race", Game.selected_track_path, Game.quick_laps)
+	_go_race(Game.selected_track_path, Game.quick_laps)
 
-puppet func start_race(track_path: String) -> void:
+puppet func start_race(track_path: String, laps: int = 3) -> void:
 	if get_tree().is_network_server():
 		return   # the host starts itself in start_match
-	_log("start_race received: %s" % track_path)
-	_go_race(track_path)
+	_log("start_race received: %s laps %d" % [track_path, laps])
+	_go_race(track_path, laps)
 
-func _go_race(track_path: String) -> void:
+# Lobby pick (host's track + laps) shown read-only on peers.
+puppet func _sync_lobby_pick(track_path: String, laps: int) -> void:
 	Game.selected_track_path = track_path
+	Game.quick_laps = laps
+	emit_signal("lobby_pick_updated", track_path, laps)
+
+func _go_race(track_path: String, laps: int = 3) -> void:
+	Game.selected_track_path = track_path
+	if laps > 0:
+		Game.quick_laps = laps
 	Game.selected_event_path = "res://data/events/neon_district_quick.tres"
 	# A peer can receive start_race while its own menu transition is still in
 	# flight; two SceneLoader changes in the same window collide and the menu
