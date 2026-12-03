@@ -164,11 +164,39 @@ func _build_meshes() -> void:
 			continue
 		var mi: MeshInstance = MeshInstance.new()
 		mi.mesh = mesh
+		# Alpha-scissor surfaces (tree cards, fences, crowd) cast blocky, speckled
+		# shadows: the depth pass runs the same scissor at atlas resolution. The proc
+		# tracks' proven recipe is that cards do not cast, so those surfaces are split
+		# into their own MeshInstance with casting off; cast_shadow is per-instance.
+		var has_alpha: bool = false
+		for i in range(mesh.get_surface_count()):
+			var o0: Material = mesh.surface_get_material(i)
+			var k0: String = o0.resource_name if o0 != null and o0.resource_name != "" else mesh.surface_get_name(i)
+			var inf0: Dictionary = _mat_info.get(k0.replace("__2s", ""), _mat_info.get(k0, {}))
+			if bool(inf0.get("alpha", false)):
+				has_alpha = true
+				break
+		var alpha_mi: MeshInstance = null
+		if has_alpha:
+			alpha_mi = MeshInstance.new()
+			alpha_mi.mesh = ArrayMesh.new()
+			alpha_mi.cast_shadow = GeometryInstance.SHADOW_CASTING_SETTING_OFF
+			mi.mesh = ArrayMesh.new()
 		for i in range(mesh.get_surface_count()):
 			var orig: Material = mesh.surface_get_material(i)
 			var key: String = orig.resource_name if orig != null and orig.resource_name != "" else mesh.surface_get_name(i)
-			mi.set_surface_material(i, _mat_for(key))
+			var inf: Dictionary = _mat_info.get(key.replace("__2s", ""), _mat_info.get(key, {}))
+			var dst: MeshInstance = alpha_mi if (has_alpha and bool(inf.get("alpha", false))) else mi
+			var si: int = i
+			if has_alpha:
+				dst.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, mesh.surface_get_arrays(i))
+				si = dst.mesh.get_surface_count() - 1
+				dst.mesh.surface_set_name(si, mesh.surface_get_name(i))
+			dst.set_surface_material(si, _mat_for(key))
 			surfaces += 1
+		if alpha_mi != null:
+			add_child(alpha_mi)
+			culler.register(alpha_mi)
 		add_child(mi)
 		culler.register(mi)
 		var col_mesh: Mesh = load(MESH_DIR + "col_%d_%d.obj" % [c["ix"], c["iz"]]) as Mesh
