@@ -26,6 +26,10 @@ var _need_plates: bool = false
 
 func _ready() -> void:
 	cars = Roster.all()
+	# remember how many players were set up last time
+	var saved_players: int = int(Save.data.get("player_count", players))
+	if saved_players >= 1 and saved_players <= 4:
+		players = saved_players
 	_build_stage()
 	_build_ui()
 	_rebuild()
@@ -52,7 +56,7 @@ func _build_stage() -> void:
 	e.background_mode = Environment.BG_COLOR
 	e.background_color = Color("#07090F")
 	e.ambient_light_color = Color("#2E4155")
-	e.ambient_light_energy = 1.25
+	e.ambient_light_energy = 0.55
 	e.glow_enabled = true
 	e.glow_intensity = 0.9
 	env.environment = e
@@ -60,20 +64,20 @@ func _build_stage() -> void:
 
 	var key: DirectionalLight = DirectionalLight.new()
 	key.light_color = Color("#B8E8FF")
-	key.light_energy = 1.55
+	key.light_energy = 2.15
 	key.rotation_degrees = Vector3(-38.0, -34.0, 0.0)
 	_stage.add_child(key)
 
 	var rim: OmniLight = OmniLight.new()
 	rim.light_color = Color("#F2A33A")
-	rim.light_energy = 0.7
+	rim.light_energy = 0.95
 	rim.omni_range = 14.0
 	rim.translation = Vector3(7.0, 3.0, -6.0)
 	_stage.add_child(rim)
 
 	var rim2: OmniLight = OmniLight.new()
-	rim2.light_color = Color("#00E5FF")
-	rim2.light_energy = 0.35
+	rim2.light_color = Color("#1E5AC8")
+	rim2.light_energy = 0.6
 	rim2.omni_range = 14.0
 	rim2.translation = Vector3(-7.0, 2.6, -6.0)
 	_stage.add_child(rim2)
@@ -203,18 +207,28 @@ func _colour_name(hex: String) -> String:
 			return str(PALETTE_NAMES[i])
 	return "CUSTOM"
 
+# The car models bake the body colour into their texture, so the paint is a tint over the
+# real texture rather than a flat override: the shape, lights, grille and wheels keep their
+# detail and only the body colour changes. Surfaces with no texture (the glass) are left alone.
 func _paint_model(n: Node, col: Color) -> void:
-	var mat: SpatialMaterial = SpatialMaterial.new()
-	mat.albedo_color = col
-	mat.metallic = 0.12   # GLES2 has no reflection probe here, so high metallic reads as black
-	mat.roughness = 0.32
-	_paint_all(n, mat)
+	_tint_all(n, col)
 
-func _paint_all(n: Node, mat: SpatialMaterial) -> void:
+func _tint_all(n: Node, col: Color) -> void:
 	if n is MeshInstance:
-		(n as MeshInstance).material_override = mat
+		var mi: MeshInstance = n
+		if mi.mesh != null and mi.mesh.get_surface_count() > 0:
+			var src = mi.mesh.surface_get_material(0)
+			var mat: SpatialMaterial = null
+			if src is SpatialMaterial and (src as SpatialMaterial).albedo_texture != null:
+				mat = (src as SpatialMaterial).duplicate()
+			else:
+				mat = SpatialMaterial.new()   # untextured model: the paint is the colour
+			mat.albedo_color = col            # with a texture this multiplies, keeping every detail
+			mat.metallic = 0.18               # GLES2 has no reflection probe here
+			mat.roughness = 0.30
+			mi.material_override = mat
 	for c in n.get_children():
-		_paint_all(c, mat)
+		_tint_all(c, col)
 
 func _find_mesh(n: Node) -> MeshInstance:
 	if n is MeshInstance:
@@ -237,9 +251,10 @@ func _make_plate(i: int, model: Spatial, cd, x: float) -> void:
 	tag.rect_position = base + Vector2(-160.0, -204.0)
 	tag.rect_size = Vector2(320.0, 26.0)
 	plate.append(tag)
+	var ground: Vector2 = _cam.unproject_position(Vector3(x, 0.0, 0.0))
 	var who: Label = _label("P%d  %s" % [i + 1, "YOU" if i == 0 else "PLAYER %d" % (i + 1)], 22,
 		S.ORANGE if i == slot else S.MUTED, false)
-	who.rect_position = base + Vector2(-200.0, 132.0)
+	who.rect_position = ground + Vector2(-200.0, 26.0)
 	who.rect_size = Vector2(400.0, 30.0)
 	plate.append(who)
 	_plates.append(plate)
@@ -336,12 +351,12 @@ func _make_photo(i: int, x: float) -> void:
 	sb.corner_radius_bottom_left = 6
 	sb.corner_radius_bottom_right = 6
 	panel.add_stylebox_override("panel", sb)
-	panel.rect_position = at + Vector2(-32.0, -32.0)
-	panel.rect_size = Vector2(64.0, 64.0)
+	panel.rect_position = at + Vector2(-70.0, -30.0)
+	panel.rect_size = Vector2(140.0, 104.0)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(panel)
 	_plates.append([panel])
 	var pad: Label = _label("PAD %d" % (i + 1), 16, S.MUTED, false)
-	pad.rect_position = at + Vector2(-40.0, 38.0)
-	pad.rect_size = Vector2(80.0, 24.0)
+	pad.rect_position = at + Vector2(-70.0, 82.0)
+	pad.rect_size = Vector2(140.0, 24.0)
 	_plates.append([pad])

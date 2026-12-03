@@ -8,7 +8,7 @@ func test_save_migration_v0_to_current() -> void:
 	assert_eq(migrated["version"], SaveScript.CURRENT_VERSION)
 	assert_eq(migrated["credits"], 0)
 	assert_true(migrated["unlocked_cars"].has("vortex_rs"))
-	assert_eq(migrated["car_paint"], "#00E5FF")
+	assert_eq(migrated["car_paint"], "#D4AF37")
 
 func test_save_roundtrip_and_backup() -> void:
 	var s = SaveScript.new()

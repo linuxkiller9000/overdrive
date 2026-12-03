@@ -17,7 +17,7 @@ static func create_default_data() -> Dictionary:
 		"xp": 0,
 		"level": 1,
 		"selected_car": "vortex_rs",
-		"car_paint": "#00E5FF",
+		"car_paint": "#D4AF37",
 		"unlocked_cars": ["stratos_gt", "vortex_rs"],
 		"blueprints": {"cobalt_zx": 4, "lynx_coupe": 2, "mirage_v6": 0, "talon_r": 0, "zenith_gt3": 0},
 		"upgrades": {},
@@ -39,7 +39,7 @@ static func migrate_data(raw: Dictionary) -> Dictionary:
 			out["credits"] = 0
 	if ver < 2:
 		if not out.has("car_paint"):
-			out["car_paint"] = "#00E5FF"
+			out["car_paint"] = "#D4AF37"
 		if not out.has("career_stars") or not (out["career_stars"] is Dictionary):
 			out["career_stars"] = {}
 	if ver < 3:
@@ -49,6 +49,13 @@ static func migrate_data(raw: Dictionary) -> Dictionary:
 			out["upgrades"] = {}
 		if not out.has("customization") or not (out["customization"] is Dictionary):
 			out["customization"] = {}
+	# The paint palette is six colours (gold, black, white, red, orange, blue). Older builds
+	# defaulted to a cyan that is not in it, so a saved paint outside the palette falls back
+	# to gold rather than carrying a colour the game no longer has.
+	var palette: Array = ["d4af37", "14161a", "f2f2f2", "c81e1e", "f2a33a", "1e5ac8"]
+	var hex: String = str(out.get("car_paint", "")).replace("#", "").to_lower()
+	if not palette.has(hex):
+		out["car_paint"] = "#D4AF37"
 	out["version"] = CURRENT_VERSION
 	return out
 

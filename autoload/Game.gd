@@ -13,6 +13,28 @@ var last_race_results: Dictionary = {}
 var edit_slot: int = 0
 var player_slots: Array = []
 
+# Car, colour and player count are remembered between races, so nobody re-picks every
+# game. Re-picking stays opt-in: the setup screen writes these back when the player
+# changes something.
+func restore_slots() -> void:
+	var raw = Save.data.get("player_slots", [])
+	if raw is Array and raw.size() > 0:
+		player_slots = []
+		for e in raw:
+			if e is Dictionary:
+				player_slots.append({
+					"car_path": str(e.get("car_path", "")),
+					"paint_hex": str(e.get("paint_hex", ""))
+				})
+	ensure_slots(max(1, player_slots.size()))
+	if player_slots.size() > 0:
+		var c: String = str(player_slots[0].get("car_path", ""))
+		if c != "":
+			selected_car_path = c
+	var paint: String = str(Save.data.get("car_paint", ""))
+	if paint != "" and player_slots.size() > 0 and str(player_slots[0].get("paint_hex", "")) == "":
+		player_slots[0]["paint_hex"] = paint
+
 func ensure_slots(n: int) -> void:
 	while player_slots.size() < n:
 		player_slots.append({"car_path": "", "paint_hex": ""})
@@ -49,6 +71,7 @@ func set_slot_paint(i: int, hex: String) -> void:
 		Save.data["car_paint"] = hex
 
 func _ready() -> void:
+	restore_slots()
 	for arg in OS.get_cmdline_args():
 		if arg == "--auto-smoke-test":
 			is_smoke_test = true
