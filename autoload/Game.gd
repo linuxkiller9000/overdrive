@@ -7,6 +7,10 @@ var selected_car_path: String = "res://data/cars/vortex_rs.tres"
 var selected_track_path: String = "res://data/tracks/neon_district_a.tres"
 var selected_event_path: String = "res://data/events/neon_district_quick.tres"
 var last_race_results: Dictionary = {}
+# Quick-race options from the track select screen. -1 = use the event's own values.
+# career_map resets both to -1 so a career event never inherits quick-race settings.
+var quick_laps: int = -1
+var quick_ai: int = -1
 # Per player slot car and colour. Slot 0 is the player today; extra slots are
 # where multiplayer seats will sit, so the garage picker and the race grid
 # already read car + colour per slot instead of one global choice.

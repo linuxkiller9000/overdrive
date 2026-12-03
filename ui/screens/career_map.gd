@@ -391,6 +391,9 @@ func _start() -> void:
 	Game.selected_event_path = ev.resource_path
 	if str(ev.track_resource_path) != "" and ResourceLoader.exists(str(ev.track_resource_path)):
 		Game.selected_track_path = str(ev.track_resource_path)
+	# Career events set their own laps and grid; drop any quick-race overrides.
+	Game.quick_laps = -1
+	Game.quick_ai = -1
 	Save.data["career_last_event"] = ev.id
 	Save.save_game()
 	get_tree().change_scene("res://race/Race.tscn")

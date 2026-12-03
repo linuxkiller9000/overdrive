@@ -83,6 +83,8 @@ func _ready() -> void:
 	var ev: EventData = load(Game.selected_event_path) as EventData
 	if ev != null:
 		total_laps = ev.laps
+	if Game.quick_laps > 0:
+		total_laps = Game.quick_laps
 	lap_tracker.total_laps = total_laps
 	add_child(lap_tracker)
 
@@ -106,6 +108,8 @@ func _ready() -> void:
 			# the clock and the target decide these, so a lap count would be a lie
 			hud.lap_label.visible = false
 	var ai_n: int = ev.ai_count if ev != null else 7
+	if Game.quick_ai > 0:
+		ai_n = Game.quick_ai
 	if mode_ctl.mode == "Time Attack":
 		ai_n = 0   # the clock is the only opponent
 	_spawn_grid(ai_n, ev.ai_skill if ev != null else 1)
