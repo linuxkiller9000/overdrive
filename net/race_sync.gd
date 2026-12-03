@@ -17,10 +17,17 @@ static func _append_log(path: String, line: String) -> void:
 		f.close()
 
 const TICK_RATE_HZ: float = 20.0
+# class_name needs an editor import pass; preload the proxy script instead.
+const REMOTE_BODY: Script = preload("res://net/remote_avatar_body.gd")
+var _autofire: int = 0
+
 func _ready() -> void:
 	for a in OS.get_cmdline_args():
 		if a.begins_with("--mp-shot="):
 			_shot_every = int(a.substr(10))
+		elif a.begins_with("--mp-autofire="):
+			_autofire = int(a.substr(13))
+	Events.connect("powerup_fired", self, "_on_local_powerup_fired")
 var anti_cheat: ServerAntiCheat = ServerAntiCheat.new()
 var _tick_accum: float = 0.0
 var _last_positions: Dictionary = {}     # server side: peer_id -> last accepted pos
@@ -58,6 +65,14 @@ func _physics_process(delta: float) -> void:
 	if _tick_accum < 1.0 / TICK_RATE_HZ:
 		return
 	_tick_accum = 0.0
+	if _autofire > 0 and _frames % _autofire == 0:
+		var acar: Spatial = _player_car()
+		if acar != null and acar.has_method("fire_active_powerup"):
+			if acar.inventory.slots.empty():
+				acar.inventory.add_powerup("rapid_bolts")
+			acar.inventory.active_index = 0
+			var fired: String = acar.fire_active_powerup(true)
+			_append_log(_log_path(), "%d autofire %s" % [OS.get_ticks_msec(), fired])
 	var car: Spatial = _player_car()
 	if car == null or not (car is RigidBody):
 		_null_car += 1
@@ -139,6 +154,16 @@ func _spawn_avatar(peer_id: int, pos: Vector3, rot_y: float) -> void:
 	mark.material_override = mm
 	mark.translation = Vector3(0.0, 2.05, 0.0)
 	m.add_child(mark)
+	var proxy = REMOTE_BODY.new()
+	proxy.peer_id = peer_id
+	proxy.sync = self
+	var pcs: CollisionShape = CollisionShape.new()
+	var pbox: BoxShape = BoxShape.new()
+	pbox.extents = Vector3(0.95, 0.65, 2.2)
+	pcs.shape = pbox
+	proxy.add_child(pcs)
+	proxy.translation = Vector3(0.0, 0.65, 0.0)
+	m.add_child(proxy)
 	var halo: MeshInstance = MeshInstance.new()
 	var hm: SphereMesh = SphereMesh.new()
 	hm.radius = 0.42
@@ -160,6 +185,68 @@ func _spawn_avatar(peer_id: int, pos: Vector3, rot_y: float) -> void:
 		_append_log(path, "%d avatar spawned for peer %d at %s" % [OS.get_ticks_msec(), peer_id, str(pos)])
 puppet func _server_reconcile(_authoritative_pos: Vector3) -> void:
 	pass
+
+# --- player-vs-player combat over LAN ---
+# The victim's own client resolves damage, so their shield, health and wreck
+# rules apply exactly as they do in single player.
+
+func forward_hit(peer_id: int, damage: float, powerup_id: String) -> void:
+	if get_tree().network_peer == null:
+		return
+	_append_log(_log_path(), "%d hit on peer %d forwarded (%s %.0f)" % [OS.get_ticks_msec(), peer_id, powerup_id, damage])
+	if get_tree().is_network_server():
+		rpc_id(peer_id, "_apply_remote_hit", damage, powerup_id)
+	else:
+		rpc_id(1, "_report_hit_on_peer", peer_id, damage, powerup_id)
+
+master func _report_hit_on_peer(target_peer: int, damage: float, powerup_id: String) -> void:
+	if target_peer == 1:
+		_apply_remote_hit(damage, powerup_id)
+		return
+	rpc_id(target_peer, "_apply_remote_hit", damage, powerup_id)
+
+puppet func _apply_remote_hit(damage: float, powerup_id: String) -> void:
+	var car: Spatial = _player_car()
+	if car == null:
+		return
+	_append_log(_log_path(), "%d remote hit applied locally (%s %.0f) shield=%s" % [OS.get_ticks_msec(), powerup_id, damage, str(car.inventory.has_shield())])
+	car.take_combat_hit(null, damage, powerup_id)
+
+func _log_path() -> String:
+	return "/tmp/mp_host.txt" if get_tree().is_network_server() else "/tmp/mp_client.txt"
+
+func _on_local_powerup_fired(car, powerup_id, forward) -> void:
+	if get_tree().network_peer == null:
+		return
+	_append_log(_log_path(), "%d powerup_fired signal: %s same_car=%s" % [OS.get_ticks_msec(), powerup_id, str(car == _player_car())])
+	if car != _player_car():
+		return
+	if get_tree().is_network_server():
+		rpc("_spawn_remote_fire", 1, powerup_id, forward)
+	else:
+		rpc_id(1, "_relay_remote_fire", powerup_id, forward)
+
+master func _relay_remote_fire(powerup_id: String, forward: bool) -> void:
+	var sender_id: int = get_tree().get_rpc_sender_id()
+	rpc("_spawn_remote_fire", sender_id, powerup_id, forward)
+
+puppet func _spawn_remote_fire(peer_id: int, powerup_id: String, forward: bool) -> void:
+	# Cosmetic on the far side: peers see the shot leave the avatar. Damage is
+	# resolved by the victim's own client through forward_hit, not here.
+	if not _avatars.has(peer_id) or not is_instance_valid(_avatars[peer_id]):
+		return
+	if not (powerup_id in ["rapid_bolts", "homing_triple", "mine", "radial_shockwave", "leader_strike"]):
+		return
+	var a: Spatial = _avatars[peer_id]
+	var proj: CombatProjectile = CombatProjectile.new()
+	proj.powerup_id = powerup_id
+	proj.damage = 0.0
+	proj.owner_car = _player_car()
+	var dir: Vector3 = -a.global_transform.basis.z if forward else a.global_transform.basis.z
+	proj.velocity = dir * 110.0
+	proj.global_transform = Transform(a.global_transform.basis, a.global_transform.origin + dir * 3.5 + Vector3.UP * 0.8)
+	get_parent().add_child(proj)
+	_append_log(_log_path(), "%d remote fire shown from peer %d (%s)" % [OS.get_ticks_msec(), peer_id, powerup_id])
 
 master func request_powerup_fire(powerup_id: String, forward: bool) -> void:
 	var sender_id: int = get_tree().get_rpc_sender_id()
