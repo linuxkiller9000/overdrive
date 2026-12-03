@@ -45,11 +45,14 @@ var _smoke: CPUParticles = null
 const DESTROY_TIME: float = 5.0
 const BAR_SHADER: Shader = preload("res://shaders/hull_bar.shader")
 const DMG_SHADER: Shader = preload("res://shaders/car_damage.shader")
+const PAINT_TINT: Shader = preload("res://shaders/car_paint_tint_gles2.shader")
 var drift: DriftController
 var stunt_detector: StuntDetector
 var fx: VehicleFX
 var v_audio: VehicleAudio
 var paint_material: ShaderMaterial
+var _paint_mats: Array = []      # per-surface tint materials on the real model
+var _paint_color: Color = Color("#D4AF37")
 var _debug_label: Label = null
 var _has_model: bool = false
 
@@ -130,6 +133,7 @@ func _apply_model() -> void:
 	inst.translation = Vector3(0.0, float(car_data.get("model_y")), 0.0)
 	vis.add_child(inst)
 	_collect_meshes(inst)
+	_apply_paint_to_model()
 	_apply_fit()
 	for w in wheels:
 		var mi: Spatial = w.get_node_or_null("Mesh") as Spatial
@@ -238,7 +242,8 @@ func _setup_paint_material() -> void:
 	if ResourceLoader.exists("res://shaders/car_paint_gles2.shader"):
 		paint_material.shader = load("res://shaders/car_paint_gles2.shader")
 	var col_hex: String = str(Save.data.get("car_paint", "#D4AF37")) if is_player else "#C81E1E"
-	paint_material.set_shader_param("base_color", Color(col_hex))
+	_paint_color = Color(col_hex)
+	paint_material.set_shader_param("base_color", _paint_color)
 	var body_mesh: MeshInstance = get_node_or_null("Visuals/BodyLOD0") as MeshInstance
 	if body_mesh != null:
 		body_mesh.material_override = paint_material
@@ -331,9 +336,33 @@ func _apply_body_liner_materials() -> void:
 		elif base_mat != null:
 			body_mesh.set_surface_material(idx, base_mat)
 
+# The chosen colour has to reach the car that is actually on the grid. BodyLOD0 is the
+# placeholder mesh and its mesh is cleared as soon as the real model loads, so the paint
+# shader on it never shows; the model's own surfaces get a tint material here instead.
+func _apply_paint_to_model() -> void:
+	if not _has_model:
+		return
+	for m in _body_meshes:
+		var mi: MeshInstance = m
+		if mi == null or mi.mesh == null or mi.mesh.get_surface_count() == 0:
+			continue
+		var src = mi.mesh.surface_get_material(0)
+		if not (src is SpatialMaterial) or (src as SpatialMaterial).albedo_texture == null:
+			continue
+		var sm: ShaderMaterial = ShaderMaterial.new()
+		sm.shader = PAINT_TINT
+		sm.set_shader_param("albedo_tex", (src as SpatialMaterial).albedo_texture)
+		sm.set_shader_param("base_color", _paint_color)
+		mi.material_override = sm
+		_paint_mats.append(sm)
+
 func set_paint_color(col: Color) -> void:
+	_paint_color = col
 	if paint_material != null:
 		paint_material.set_shader_param("base_color", col)
+	for sm in _paint_mats:
+		if sm != null and is_instance_valid(sm):
+			sm.set_shader_param("base_color", col)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_player:

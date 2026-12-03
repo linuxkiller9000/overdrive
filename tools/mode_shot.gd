@@ -15,6 +15,7 @@ var _takedowns: int = 0
 var _drift: bool = false
 var _tscale: float = 1.0
 var _t: float = 0.0
+var _slotpaint: String = ""
 var _manual: bool = false   # drive the car straight from the harness, not through Input actions
 var _did_warp: bool = false
 
@@ -24,6 +25,7 @@ func _ready() -> void:
 		if a.begins_with("--out="): _out = a.substr(6)
 		if a.begins_with("--event="): Game.selected_event_path = "res://data/events/" + a.substr(8) + ".tres"
 		if a.begins_with("--warp="): _warp = float(a.substr(7))
+		if a.begins_with("--slotpaint="): _slotpaint = a.substr(12)
 		if a.begins_with("--takedowns="): _takedowns = int(a.substr(12))
 		if a.begins_with("--drift="): _drift = a.substr(8) == "1"
 		if a.begins_with("--tscale="): _tscale = float(a.substr(9))
@@ -37,6 +39,12 @@ func _ready() -> void:
 		var ev0 = load(Game.selected_event_path)
 		if ev0 != null and str(ev0.get("track_resource_path")) != "":
 			Game.selected_track_path = str(ev0.track_resource_path)
+	# --slotpaint=#D4AF37,#14161A paints grid slots before the race builds, so the render shows
+	# the colours the picker actually produces on the cars in a race.
+	if _slotpaint != "":
+		var parts: PoolStringArray = _slotpaint.split(",")
+		for i in range(parts.size()):
+			Game.set_slot_paint(i, str(parts[i]))
 	Settings.assist_mode = true
 	Engine.time_scale = _tscale
 	_race = (load("res://race/Race.tscn") as PackedScene).instance()

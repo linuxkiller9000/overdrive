@@ -6,6 +6,7 @@ extends Control
 
 const S = preload("res://ui/components/ui_style.gd")
 const Roster = preload("res://core/car_roster.gd")
+const PAINT_TINT: Shader = preload("res://shaders/car_paint_tint_gles2.shader")
 const PALETTE: Array = ["#D4AF37", "#14161A", "#F2F2F2", "#C81E1E", "#F2A33A", "#1E5AC8"]
 const PALETTE_NAMES: Array = ["GOLD", "BLACK", "WHITE", "RED", "ORANGE", "BLUE"]
 
@@ -218,15 +219,19 @@ func _tint_all(n: Node, col: Color) -> void:
 		var mi: MeshInstance = n
 		if mi.mesh != null and mi.mesh.get_surface_count() > 0:
 			var src = mi.mesh.surface_get_material(0)
-			var mat: SpatialMaterial = null
 			if src is SpatialMaterial and (src as SpatialMaterial).albedo_texture != null:
-				mat = (src as SpatialMaterial).duplicate()
+				# palette paint over the baked texture, shading kept as luminance detail
+				var sm: ShaderMaterial = ShaderMaterial.new()
+				sm.shader = PAINT_TINT
+				sm.set_shader_param("albedo_tex", (src as SpatialMaterial).albedo_texture)
+				sm.set_shader_param("base_color", col)
+				mi.material_override = sm
 			else:
-				mat = SpatialMaterial.new()   # untextured model: the paint is the colour
-			mat.albedo_color = col            # with a texture this multiplies, keeping every detail
-			mat.metallic = 0.18               # GLES2 has no reflection probe here
-			mat.roughness = 0.30
-			mi.material_override = mat
+				var mat: SpatialMaterial = SpatialMaterial.new()   # untextured model: paint is the colour
+				mat.albedo_color = col
+				mat.metallic = 0.18
+				mat.roughness = 0.30
+				mi.material_override = mat
 	for c in n.get_children():
 		_tint_all(c, col)
 

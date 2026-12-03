@@ -371,14 +371,24 @@ func _paint() -> void:
 	Progression.save_car_customization(car.id, cur)
 	Game.set_slot_paint(Game.edit_slot, "#" + nextc.to_html(false))
 	if _model != null and is_instance_valid(_model):
-		var mi := _find_mesh(_model)
-		if mi != null:
-			var mat := SpatialMaterial.new()
-			mat.albedo_color = nextc
-			mat.metallic = 0.55
-			mat.roughness = 0.3
-			mi.material_override = mat
+		_tint_model(_model, nextc)
 	_apply_car()
+
+# Same palette paint as the race and the lobby: the texture keeps the detail, the colour comes
+# from the palette, so the car in the garage is the car that goes on the grid.
+func _tint_model(n: Node, col: Color) -> void:
+	if n is MeshInstance:
+		var mi: MeshInstance = n
+		if mi.mesh != null and mi.mesh.get_surface_count() > 0:
+			var src = mi.mesh.surface_get_material(0)
+			if src is SpatialMaterial and (src as SpatialMaterial).albedo_texture != null:
+				var sm: ShaderMaterial = ShaderMaterial.new()
+				sm.shader = load("res://shaders/car_paint_tint_gles2.shader")
+				sm.set_shader_param("albedo_tex", (src as SpatialMaterial).albedo_texture)
+				sm.set_shader_param("base_color", col)
+				mi.material_override = sm
+	for c in n.get_children():
+		_tint_model(c, col)
 
 func _find_mesh(n: Node) -> MeshInstance:
 	if n is MeshInstance:
