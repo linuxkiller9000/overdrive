@@ -1,0 +1,21 @@
+[remap]
+
+importer="wavefront_obj"
+type="Mesh"
+path="res://.import/col_3_-10.obj-e2fd7316b5c363b3583e12d64d77f50e.mesh"
+
+[deps]
+
+files=[ "res://.import/col_3_-10.obj-e2fd7316b5c363b3583e12d64d77f50e.mesh" ]
+
+source_file="res://tracks/spa/mesh/col_3_-10.obj"
+dest_files=[ "res://.import/col_3_-10.obj-e2fd7316b5c363b3583e12d64d77f50e.mesh", "res://.import/col_3_-10.obj-e2fd7316b5c363b3583e12d64d77f50e.mesh" ]
+
+[params]
+
+scale_mesh=Vector3( 1, 1, 1 )
+offset_mesh=Vector3( 0, 0, 0 )
+optimize_mesh_flags=4286
+generate_tangents=true
+vertex_cache_optimization=true
+octahedral_compression=true

@@ -280,7 +280,7 @@ static func spa() -> TrackLook:
 	t.fog_enabled = true
 	t.fog_color = Color(0.66, 0.70, 0.66, 1.0)
 	t.fog_begin = 50.0
-	t.fog_end = 430.0
+	t.fog_end = 400.0
 	t.glow_enabled = false
 	t.sun_color = Color(0.98, 0.97, 0.92, 1.0)
 	t.sun_energy = 0.85

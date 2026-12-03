@@ -19,7 +19,7 @@ const TEX_DIR: String = "res://tracks/spa/tex/"
 const CHECKPOINT_SPACING_M: float = 160.0
 # Distance culling: the overcast look fogs out past ~480 m, so chunks whose AABB
 # never comes nearer than this to the camera stay hidden. Keeps draw calls in budget.
-const CULL_DIST_M: float = 430.0
+const CULL_DIST_M: float = 380.0
 # Physics comes from col_<chunk>.obj files written by the converter (road, kerbs,
 # grass, gravel, barriers, tirewalls). chm-metal catch fencing is excluded on purpose:
 # 23k tris of trimesh physics is not worth it, and the barrier surfaces still collide.

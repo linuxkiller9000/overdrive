@@ -63,12 +63,11 @@ func _process(_delta: float) -> void:
 		var margin: float = LEAVE_M if _shown[i] else ENTER_M
 		var out: bool = _outside_by(planes, _aabbs[i], margin)
 		if not out and max_distance > 0.0:
+			# centre distance, not nearest-point: with a coarse chunk grid the nearest point
+			# of a 300 m chunk is always close, so nothing ever gets culled
 			var b: AABB = _aabbs[i]
-			var q: Vector3 = Vector3(
-				clamp(co.x, b.position.x, b.position.x + b.size.x),
-				clamp(co.y, b.position.y, b.position.y + b.size.y),
-				clamp(co.z, b.position.z, b.position.z + b.size.z))
-			out = co.distance_to(q) > max_distance + (40.0 if _shown[i] else 0.0)
+			var c: Vector3 = b.position + b.size * 0.5
+			out = co.distance_to(c) > max_distance + (30.0 if _shown[i] else 0.0)
 		if _shown[i] and out:
 			_shown[i] = false
 			chunks[i].visible = false

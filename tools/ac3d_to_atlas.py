@@ -32,7 +32,7 @@ def pot(n):
 
 def cap_for(tris, tiling):
     if tiling:
-        return 512 if tris >= 1500 else 256
+        return 512 if tris >= 6000 else 256
     if tris >= 3000:
         return 256
     if tris >= 800:
@@ -80,6 +80,47 @@ def main():
     polys = []
     walk(root, polys)
 
+    def clip_tri(pts, depth=0):
+        """Speed Dreams surfaces are all triangles. A triangle whose uv span crosses more
+        than one texture tile cannot sit in an atlas rect, so clip it in uv space at integer
+        u/v lines; each piece then samples exactly one tile (repeat makes the shift a no-op)
+        and can be atlased. Position and uv interpolate linearly, so clipping is exact."""
+        if len(pts) != 3:
+            return [pts]
+        us = [q[3] for q in pts]; vs = [q[4] for q in pts]
+        su = max(us) - min(us); sv = max(vs) - min(vs)
+        if su <= 1.001 and sv <= 1.001:
+            return [pts]
+        if su > 3.0 or sv > 3.0:
+            return [pts]      # wide tiling surfaces stay standalone
+        if depth > 7:
+            return [pts]
+        axis = 3 if su >= sv else 4
+        vals = us if axis == 3 else vs
+        cut = float(math.ceil(min(vals) + 1e-6))
+        if cut >= max(vals) - 1e-6:
+            cut = float(math.floor(max(vals) - 1e-6))
+        below = []; above = []
+        for i in range(3):
+            a = pts[i]; b = pts[(i + 1) % 3]
+            da = a[axis] - cut; db = b[axis] - cut
+            if da <= 0:
+                below.append(a)
+            if da >= 0:
+                above.append(a)
+            if (da < 0 < db) or (db < 0 < da):
+                t_ = da / (da - db)
+                m = tuple(a[k] + (b[k] - a[k]) * t_ for k in range(5))
+                below.append(m); above.append(m)
+        out = []
+        for piece in (below, above):
+            if len(piece) == 3:
+                out.extend(clip_tri(piece, depth + 1))
+            elif len(piece) > 3:
+                for i in range(1, len(piece) - 1):
+                    out.extend(clip_tri([piece[0], piece[i], piece[i + 1]], depth + 1))
+        return out if out else [pts]
+
     # pass 1: triangle soup per material key + uv range per texture stem
     mats = collections.defaultdict(list)          # key -> list of (tri_pts, two_sided); pts=(x,y,z,u,v)
     uv_range = {}
@@ -98,9 +139,11 @@ def main():
                 # Flipping here fixes both atlas rects and standalone texture orientation.
                 pts.append((x + lx, y + ly, z + lz, u, 1.0 - v))
             key = stem + ("__2s" if two else "")
-            for i in range(1, len(pts) - 1):
-                mats[key].append((pts[0], pts[i], pts[i + 1]))
-                tris_of[stem] += 1
+            pieces = clip_tri(pts)
+            for piece in pieces:
+                for i in range(1, len(piece) - 1):
+                    mats[key].append((piece[0], piece[i], piece[i + 1]))
+                    tris_of[stem] += 1
             r = uv_range.get(stem)
             us = [p[3] for p in pts]; vs = [p[4] for p in pts]
             lo_u, hi_u, lo_v, hi_v = min(us), max(us), min(vs), max(vs)

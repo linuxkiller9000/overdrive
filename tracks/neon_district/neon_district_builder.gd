@@ -16,9 +16,34 @@ func _init() -> void:
 	add_to_group("track_look")
 
 func _ready() -> void:
+	# Race.tscn ships this scene as its default track. When another track is selected,
+	# RaceManager swaps it out in its own _ready; building the whole city first only to
+	# free it costs load time, memory and a frame spike. Skip the build in that case.
+	if _superseded_by_selection():
+		print("[NeonDistrict] not the selected track, skipping build")
+		return
 	look = TrackLook.by_name(look_name)
 	_apply_look()
 	_build_circuit()
+
+func _superseded_by_selection() -> bool:
+	var path: String = Game.selected_track_path
+	for arg in OS.get_cmdline_args():
+		if arg.begins_with("--track="):
+			path = arg.split("=")[1]
+	if path == "" or not ResourceLoader.exists(path):
+		return false
+	var td = load(path)
+	if td == null:
+		return false
+	var want: String = ""
+	if ("track_scene_path" in td) and str(td.track_scene_path) != "":
+		want = str(td.track_scene_path)
+	elif ("scene_path" in td) and str(td.scene_path).begins_with("res://tracks/"):
+		want = str(td.scene_path)
+	if want == "":
+		return false
+	return want != str(filename)
 
 func _apply_look() -> void:
 	var we: WorldEnvironment = get_node_or_null("WorldEnvironment") as WorldEnvironment
