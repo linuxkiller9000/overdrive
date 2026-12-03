@@ -326,15 +326,18 @@ static func dijon() -> TrackLook:
 	t.sky_horizon = Color(0.85, 0.78, 0.64, 1.0)
 	t.sky_ground = Color(0.42, 0.38, 0.30, 1.0)
 	t.background_color = Color(0.62, 0.68, 0.78, 1.0)
-	t.ambient_color = Color(0.66, 0.62, 0.55, 1.0)
-	t.ambient_energy = 0.64
+	# warm gold stays, but the old 0.64 warm ambient plus dust fog from 70 m made the
+	# whole frame monochrome tan; harder sun, less ambient, haze pushed out
+	t.ambient_color = Color(0.60, 0.57, 0.52, 1.0)
+	t.ambient_energy = 0.55
 	t.fog_enabled = true
-	t.fog_color = Color(0.80, 0.76, 0.66, 1.0)
-	t.fog_begin = 70.0
+	# end stays at 480: the 440 m chunk cull relies on full cover by then
+	t.fog_color = Color(0.68, 0.64, 0.58, 1.0)
+	t.fog_begin = 180.0
 	t.fog_end = 480.0
 	t.glow_enabled = false
 	t.sun_color = Color(1.0, 0.90, 0.74, 1.0)
-	t.sun_energy = 1.0
+	t.sun_energy = 1.2
 	t.wetness = 0.0
 	t.lut_strength = 0.0
 	t.exposure = 1.0
