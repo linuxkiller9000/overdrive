@@ -76,3 +76,30 @@ calls worse (296 avg) for the same vram, so 300 m chunks stand.
 
 Anything that makes Spa heavier from here is a regression against this
 baseline, not against the Neon District numbers at the top of this file.
+
+## Six real circuits, after the atlas conversion and the dressing pass
+
+Same harness (`--bench=12 --bench-warmup=2`, 1280x720, llvmpipe, one core).
+Re-measured after every circuit moved onto the atlas texture pipeline and after
+TrackDressing was wired into Cheste and Fuente Alamo. Frame times from llvmpipe
+are meaningless; draw calls, vertices and peak video memory are the numbers that
+transfer.
+
+| circuit | length | draw calls | vertices | peak vram |
+| --- | --- | --- | --- | --- |
+| Spa | 7,011 m | 165.8 | 1,114,552 | 104.4 MB |
+| Braga | 2,809.6 m | 223.0 | 1,086,355 | 113.7 MB |
+| Dijon | 3,804.4 m | 209.6 | 1,136,871 | 120.4 MB |
+| Jarama | 3,821 m | 184.3 | 977,091 | 119.5 MB |
+| Fuente Alamo | 3,852 m | 171.0 | 948,031 | 115.9 MB |
+| Cheste | 4,004.9 m | 241.9 | 1,301,352 | 108.6 MB |
+
+All six are inside the 260 draw call budget, the 1.4 M vertex budget and the
+140 MB video memory budget. Spa's 144.8 MB breach above is closed by the atlas
+conversion (104.4 MB now); that section stays as the record of the pre-atlas
+baseline.
+
+The dressing pass briefly cost 164 draw calls on Cheste (397 total) because every
+tyre-wall box was its own MeshInstance. TrackDressing now batches all of its
+boxes into one mesh per material, which is where Cheste's 241.9 and Fuente
+Alamo's 171.0 come from.

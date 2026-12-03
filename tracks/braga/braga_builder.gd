@@ -109,6 +109,9 @@ func _mat_for(mname: String) -> Material:
 		var cc: Color = Color(c[0], c[1], c[2])
 		if cc.v < 0.72:
 			cc = cc.linear_interpolate(Color(0.82, 0.82, 0.79), 0.78)
+		# quantise: surfaces that used to share one grey material must not turn into
+		# one material each, or the draw calls climb for nothing
+		cc = Color(round(cc.r * 8.0) / 8.0, round(cc.g * 8.0) / 8.0, round(cc.b * 8.0) / 8.0)
 		m.albedo_color = cc
 	else:
 		var tex_path: String = TEX_DIR + str(inf.get("tex", ""))

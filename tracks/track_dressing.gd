@@ -31,6 +31,7 @@ func _mat(c: Color, rough: float = 0.9) -> SpatialMaterial:
 	m.albedo_color = c
 	m.roughness = rough
 	m.metallic = 0.0
+	m.params_cull_mode = SpatialMaterial.CULL_DISABLED
 	# a little self-illumination so faces turned away from the sun do not read black
 	m.emission_enabled = true
 	m.emission = c * 0.30
@@ -59,25 +60,74 @@ func _crowd_mat() -> SpatialMaterial:
 	_cache["crowd"] = m
 	return m
 
+var _batch: Dictionary = {}
+
+# Everything the dressing adds is batched into one mesh per material. A tyre wall is
+# ~170 boxes; as individual MeshInstances that was 170 draw calls on a 260 budget.
+func _st_for(mat: Material, key: String) -> SurfaceTool:
+	if _batch.has(key):
+		return _batch[key][0]
+	var st: SurfaceTool = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_batch[key] = [st, mat]
+	return st
+
+func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, n: Vector3,
+		ua: Vector2, ub: Vector2, uc: Vector2) -> void:
+	st.add_normal(n)
+	st.add_uv(ua)
+	st.add_vertex(a)
+	st.add_normal(n)
+	st.add_uv(ub)
+	st.add_vertex(b)
+	st.add_normal(n)
+	st.add_uv(uc)
+	st.add_vertex(c)
+
+func _cube(st: SurfaceTool, center: Vector3, size: Vector3, basis: Basis) -> void:
+	var h: Vector3 = size * 0.5
+	var faces: Array = [
+		[Vector3(1, 0, 0), Vector3(0, 0, -1), Vector3(0, 1, 0)],
+		[Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 1, 0)],
+		[Vector3(0, 1, 0), Vector3(1, 0, 0), Vector3(0, 0, -1)],
+		[Vector3(0, -1, 0), Vector3(1, 0, 0), Vector3(0, 0, 1)],
+		[Vector3(0, 0, 1), Vector3(1, 0, 0), Vector3(0, 1, 0)],
+		[Vector3(0, 0, -1), Vector3(-1, 0, 0), Vector3(0, 1, 0)],
+	]
+	for f in faces:
+		var n: Vector3 = f[0]
+		var u: Vector3 = f[1]
+		var v: Vector3 = f[2]
+		var eu: float = abs(u.x) * h.x + abs(u.y) * h.y + abs(u.z) * h.z
+		var ev: float = abs(v.x) * h.x + abs(v.y) * h.y + abs(v.z) * h.z
+		var c: Vector3 = center + basis.xform(Vector3(n.x * h.x, n.y * h.y, n.z * h.z))
+		var wu: Vector3 = basis.xform(u).normalized() * eu
+		var wv: Vector3 = basis.xform(v).normalized() * ev
+		var wn: Vector3 = basis.xform(n).normalized()
+		var p0: Vector3 = c - wu - wv
+		var p1: Vector3 = c + wu - wv
+		var p2: Vector3 = c + wu + wv
+		var p3: Vector3 = c - wu + wv
+		_tri(st, p0, p1, p2, wn, Vector2(0, 1), Vector2(1, 1), Vector2(1, 0))
+		_tri(st, p0, p2, p3, wn, Vector2(0, 1), Vector2(1, 0), Vector2(0, 0))
+
 func _box_mat(parent: Node, center: Vector3, size: Vector3, basis: Basis, mat: Material) -> MeshInstance:
-	var bm: CubeMesh = CubeMesh.new()
-	bm.size = size
-	var mi: MeshInstance = MeshInstance.new()
-	mi.mesh = bm
-	mi.material_override = mat
-	mi.transform = Transform(basis, center)
-	parent.add_child(mi)
-	return mi
+	_cube(_st_for(mat, "mat" + str(mat.get_instance_id())), center, size, basis)
+	return null
 
 func _box(parent: Node, center: Vector3, size: Vector3, basis: Basis, c: Color) -> MeshInstance:
-	var bm: CubeMesh = CubeMesh.new()
-	bm.size = size
-	var mi: MeshInstance = MeshInstance.new()
-	mi.mesh = bm
-	mi.material_override = _mat(c)
-	mi.transform = Transform(basis, center)
-	parent.add_child(mi)
-	return mi
+	_cube(_st_for(_mat(c), c.to_html()), center, size, basis)
+	return null
+
+func _flush(parent: Node) -> void:
+	for k in _batch.keys():
+		var st: SurfaceTool = _batch[k][0]
+		var mat: Material = _batch[k][1]
+		var mi: MeshInstance = MeshInstance.new()
+		mi.mesh = st.commit()
+		mi.material_override = mat
+		parent.add_child(mi)
+	_batch.clear()
 
 # points: centreline [Vector3]; width: road half width in metres.
 func build(parent: Node, raw: Array, half_width: float = 6.0) -> void:
@@ -173,4 +223,5 @@ func build(parent: Node, raw: Array, half_width: float = 6.0) -> void:
 			_box(root, c4 + back + Vector3(0, h + 1.32, 0), Vector3(34.0, 0.3, 3.0), b4, CROWD_C)
 		_box(root, c4 - b4.x * 5.6 + Vector3(0, 6.4, 0), Vector3(35.0, 0.3, 9.0), b4, STEEL)
 
+	_flush(root)
 	print("[Dressing] tyre walls=", placed, " posts + gantry + stands placed")
