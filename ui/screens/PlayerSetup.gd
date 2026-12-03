@@ -7,7 +7,7 @@ extends Control
 const S = preload("res://ui/components/ui_style.gd")
 const Roster = preload("res://core/car_roster.gd")
 const CarPainter = preload("res://vehicle/car_painter.gd")
-const PALETTE: Array = ["#D4AF37", "#14161A", "#F2F2F2", "#C81E1E", "#F2A33A", "#1E5AC8"]
+const PALETTE: Array = ["#D4AF37", "#14161A", "#F2F2F2", "#D42A1E", "#E8761A", "#1E5AC8"]
 const PALETTE_NAMES: Array = ["GOLD", "BLACK", "WHITE", "RED", "ORANGE", "BLUE"]
 
 var players: int = 2

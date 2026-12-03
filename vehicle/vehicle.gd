@@ -224,7 +224,7 @@ func _setup_paint_material() -> void:
 	paint_material = ShaderMaterial.new()
 	if ResourceLoader.exists("res://shaders/car_paint_gles2.shader"):
 		paint_material.shader = load("res://shaders/car_paint_gles2.shader")
-	var col_hex: String = str(Save.data.get("car_paint", "#D4AF37")) if is_player else "#C81E1E"
+	var col_hex: String = str(Save.data.get("car_paint", "#D4AF37")) if is_player else "#D42A1E"
 	_paint_color = Color(col_hex)
 	paint_material.set_shader_param("base_color", _paint_color)
 	var body_mesh: MeshInstance = get_node_or_null("Visuals/BodyLOD0") as MeshInstance
