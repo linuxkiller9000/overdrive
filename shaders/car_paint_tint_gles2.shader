@@ -13,7 +13,12 @@ void fragment() {
 	vec3 t = texture(albedo_tex, UV).rgb;
 	float l = clamp(dot(t, vec3(0.299, 0.587, 0.114)), 0.0, 1.0);
 	// 0.22 floor keeps the shadow side from going pure black; the texture supplies the rest
-	ALBEDO = base_color.rgb * (0.10 + 0.82 * l);
+	// mix towards the flat paint so a strongly graded track cannot pull the hue off the palette
+	ALBEDO = mix(base_color.rgb, base_color.rgb * (0.10 + 0.82 * l), 0.72);
+	// A small self-lit term of the palette colour, so the hue survives a cool key light
+	// (Neon District is the worst case) instead of drifting to khaki. Car paint holding its
+	// colour under any light is the normal look, and this is one line rather than a track change.
+	EMISSION = base_color.rgb * 0.22;
 	METALLIC = paint_metallic;
 	ROUGHNESS = paint_roughness;
 }

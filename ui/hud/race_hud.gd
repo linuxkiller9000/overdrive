@@ -57,6 +57,7 @@ func _style_floating() -> void:
 	_timer.margin_bottom = 236.0
 	add_child(_timer)
 	_spd = Label.new()
+	_spd.text = "0"          # a readout with no number under it reads as broken before the start
 	_spd.align = Label.ALIGN_CENTER
 	S.float_label(_spd, 84, S.TEXT)
 	_spd.set_anchors_and_margins_preset(Control.PRESET_TOP_RIGHT)
