@@ -531,7 +531,7 @@ func _physics_process(delta: float) -> void:
 	simulated_gear = int(clamp(1 + int(speed_ratio * 5.0), 1, 6))
 	rpm_norm = clamp(fmod(speed_ratio * 5.0, 1.0) * 0.7 + 0.25, 0.12, 1.0)
 	v_audio.update_audio(rpm_norm, speed_ratio, drift.is_drifting)
-	fx.update_fx(drift.is_drifting and is_grounded, nitro.state, global_transform.origin - fwd * 1.8)
+	fx.update_fx(drift.is_drifting and is_grounded, nitro.state, global_transform.origin - fwd * 1.8, inventory != null and inventory.has_shield())
 
 	if _debug_label != null and _debug_label.visible:
 		_debug_label.text = "F3 DEBUG | %.0f km/h | Gear %d | Grounded %d/4 | Drift %s | Nitro %.0f (%d)" % [
@@ -598,7 +598,7 @@ func trigger_wreck(attacker) -> void:
 	_wreck_xf = global_transform
 	linear_damp = 3.0
 	angular_damp = 3.0
-	fx.trigger_sparks(Vector3.ZERO)
+	fx.trigger_explosion()
 	apply_impulse(Vector3.ZERO, Vector3(0.0, mass * 2.0, 0.0))
 	_set_smoke(true)
 	update_damage_visual()
@@ -737,6 +737,7 @@ func fire_active_powerup(forward: bool = true) -> String:
 	elif pid == "repair":
 		inventory.health = inventory.max_health
 		update_damage_visual()
+		fx.trigger_repair()
 	elif pid == "boost":
 		nitro.add_nitro(40.0)
 		apply_impulse(Vector3.ZERO, -global_transform.basis.z * mass * 16.0)
