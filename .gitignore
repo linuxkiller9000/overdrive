@@ -1,2 +1,3 @@
 .import/
 *.material
+__pycache__/

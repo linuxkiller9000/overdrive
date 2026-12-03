@@ -335,6 +335,11 @@ _global_script_classes=[ {
 "path": "res://resources/TrackData.gd"
 }, {
 "base": "Reference",
+"class": "TrackDressing",
+"language": "GDScript",
+"path": "res://tracks/track_dressing.gd"
+}, {
+"base": "Reference",
 "class": "TrackGen",
 "language": "GDScript",
 "path": "res://tracks/procedural/track_gen.gd"
@@ -430,6 +435,7 @@ _global_script_class_icons={
 "TakedownCam": "",
 "ThreatWarning": "",
 "TrackData": "",
+"TrackDressing": "",
 "TrackGen": "",
 "TrackLook": "",
 "TrafficManager": "",
