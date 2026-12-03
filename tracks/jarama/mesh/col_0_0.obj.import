@@ -1,0 +1,21 @@
+[remap]
+
+importer="wavefront_obj"
+type="Mesh"
+path="res://.import/col_0_0.obj-f25dfd326d9b7c2f6b812ed3dccc7f64.mesh"
+
+[deps]
+
+files=[ "res://.import/col_0_0.obj-f25dfd326d9b7c2f6b812ed3dccc7f64.mesh" ]
+
+source_file="res://tracks/jarama/mesh/col_0_0.obj"
+dest_files=[ "res://.import/col_0_0.obj-f25dfd326d9b7c2f6b812ed3dccc7f64.mesh", "res://.import/col_0_0.obj-f25dfd326d9b7c2f6b812ed3dccc7f64.mesh" ]
+
+[params]
+
+scale_mesh=Vector3( 1, 1, 1 )
+offset_mesh=Vector3( 0, 0, 0 )
+optimize_mesh_flags=4286
+generate_tangents=true
+vertex_cache_optimization=true
+octahedral_compression=true

@@ -1,0 +1,798 @@
+{
+ "ja-asphalt-finish": {
+  "rect": [
+   0,
+   424,
+   408
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 6
+ },
+ "tr-road1": {
+  "rect": [
+   0,
+   8,
+   936
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 206
+ },
+ "ja-asphalt-grass": {
+  "rect": [
+   0,
+   496,
+   408
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 128,
+  "h": 128,
+  "tris": 2494
+ },
+ "tr-curb-l-by": {
+  "rect": [
+   0,
+   440,
+   672
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 256,
+  "h": 256,
+  "tris": 6388
+ },
+ "tr-barrier": {
+  "rect": [
+   0,
+   144,
+   144
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 128,
+  "h": 128,
+  "tris": 1428
+ },
+ "tr-tirewall-blue": {
+  "rect": [
+   1,
+   8,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 256,
+  "h": 256,
+  "tris": 7606
+ },
+ "pylon1": {
+  "rect": [
+   0,
+   152,
+   672
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 16
+ },
+ "pylon2": {
+  "rect": null,
+  "alpha": null,
+  "kind": "color",
+  "w": null,
+  "h": null,
+  "tris": 18
+ },
+ "pylon3": {
+  "rect": [
+   0,
+   224,
+   672
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 8
+ },
+ "ja-asphalt-pit-entry": {
+  "rect": [
+   0,
+   632,
+   408
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 122
+ },
+ "tr-bar-gr": {
+  "rect": [
+   0,
+   8,
+   144
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 128,
+  "h": 128,
+  "tris": 2004
+ },
+ "ja-grass": {
+  "rect": [
+   0,
+   704,
+   408
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 256,
+  "h": 256,
+  "tris": 27697
+ },
+ "turn200R": {
+  "rect": [
+   1,
+   416,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 2
+ },
+ "back-sign": {
+  "rect": [
+   0,
+   552,
+   144
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 32
+ },
+ "ja-asphalt": {
+  "rect": [
+   0,
+   288,
+   408
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 128,
+  "h": 128,
+  "tris": 1856
+ },
+ "tr-curb-r-by": {
+  "rect": [
+   0,
+   704,
+   672
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 256,
+  "h": 256,
+  "tris": 7302
+ },
+ "turn100R": {
+  "rect": [
+   1,
+   344,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 8
+ },
+ "grasssnd": {
+  "rect": [
+   0,
+   152,
+   408
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 128,
+  "h": 128,
+  "tris": 1223
+ },
+ "turn50R": {
+  "rect": [
+   1,
+   560,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 12
+ },
+ "tr-concrete_blue": {
+  "rect": [
+   0,
+   368,
+   672
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 559
+ },
+ "turn100L": {
+  "rect": [
+   1,
+   272,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 4
+ },
+ "turn50L": {
+  "rect": [
+   1,
+   488,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 6
+ },
+ "tarmac-wall-2-g2": {
+  "rect": [
+   0,
+   848,
+   8
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 128,
+  "h": 128,
+  "tris": 1370
+ },
+ "tr-road1-pit": {
+  "rect": [
+   0,
+   80,
+   936
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 116
+ },
+ "concrete2": {
+  "rect": null,
+  "alpha": null,
+  "kind": "color",
+  "w": null,
+  "h": null,
+  "tris": 8
+ },
+ "concrete": {
+  "rect": [
+   0,
+   888,
+   144
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 128,
+  "h": 128,
+  "tris": 974
+ },
+ "pc-tree3_n": {
+  "rect": [
+   0,
+   432,
+   8
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 128,
+  "h": 128,
+  "tris": 1356
+ },
+ "pc-tree5_n": {
+  "rect": [
+   0,
+   568,
+   8
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 128,
+  "h": 128,
+  "tris": 924
+ },
+ "pc-tree7_n": {
+  "rect": [
+   0,
+   704,
+   8
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 80
+ },
+ "pc-tree2_n": {
+  "rect": [
+   0,
+   360,
+   8
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 68
+ },
+ "treeUGLIES01_n": {
+  "rect": [
+   0,
+   280,
+   144
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 128,
+  "h": 128,
+  "tris": 1632
+ },
+ "BrushedStainlessSteels": {
+  "rect": [
+   0,
+   216,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 128,
+  "h": 128,
+  "tris": 2280
+ },
+ "treeUGLIES02_n": {
+  "rect": [
+   0,
+   416,
+   144
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 422
+ },
+ "chm-metal": {
+  "rect": [
+   0,
+   624,
+   144
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 256,
+  "h": 256,
+  "tris": 8064
+ },
+ "Ambulance": {
+  "rect": [
+   0,
+   8,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 376
+ },
+ "hk-people_arbor": {
+  "rect": [
+   0,
+   224,
+   8
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 128,
+  "h": 128,
+  "tris": 1292
+ },
+ "LOGO_TORREON": {
+  "rect": [
+   0,
+   296,
+   144
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 30
+ },
+ "poutre3_arbor_n": {
+  "rect": [
+   0,
+   776,
+   8
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 240
+ },
+ "hk-fence_arbor": {
+  "rect": [
+   0,
+   152,
+   8
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 360
+ },
+ "218": {
+  "rect": [
+   0,
+   8,
+   8
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 20
+ },
+ "new-stairs2": {
+  "rect": [
+   0,
+   8,
+   672
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 40
+ },
+ "BRDGA": {
+  "rect": [
+   0,
+   80,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 128,
+  "h": 128,
+  "tris": 2160
+ },
+ "LOGO_TONHO": {
+  "rect": [
+   0,
+   224,
+   144
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 56
+ },
+ "LOGOPANA": {
+  "rect": [
+   0,
+   656,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 40
+ },
+ "LOGOTSUB": {
+  "rect": [
+   0,
+   728,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 30
+ },
+ "LOGO-Reles": {
+  "rect": [
+   0,
+   512,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 52
+ },
+ "TENTG": {
+  "rect": [
+   0,
+   408,
+   144
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 416
+ },
+ "TENTH": {
+  "rect": [
+   0,
+   480,
+   144
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 32,
+  "tris": 128
+ },
+ "dekk02": {
+  "rect": [
+   0,
+   80,
+   408
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 216
+ },
+ "dekk01": {
+  "rect": [
+   0,
+   8,
+   408
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 444
+ },
+ "SEMA02": {
+  "rect": [
+   0,
+   368,
+   144
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 32,
+  "h": 32,
+  "tris": 639
+ },
+ "OBJA24_arbor_n": {
+  "rect": [
+   0,
+   80,
+   8
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 36
+ },
+ "LOGO_SILBER": {
+  "rect": [
+   0,
+   152,
+   144
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 56
+ },
+ "FNCEB": {
+  "rect": [
+   0,
+   488,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 16,
+  "h": 16,
+  "tris": 338
+ },
+ "pits-signal": {
+  "rect": [
+   0,
+   80,
+   672
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 32,
+  "tris": 4
+ },
+ "BrushedStainlessSteels2": {
+  "rect": [
+   0,
+   352,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 128,
+  "h": 128,
+  "tris": 1369
+ },
+ "LOGO_BULL_NRJ": {
+  "rect": [
+   0,
+   872,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 64
+ },
+ "LOGOVIERINGE": {
+  "rect": [
+   0,
+   800,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 24
+ },
+ "LOGO_MURASAMA": {
+  "rect": [
+   0,
+   8,
+   144
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 12
+ },
+ "truck_arbor_tita_n": {
+  "rect": [
+   0,
+   704,
+   144
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 72
+ },
+ "truck_arbor_ctd_n": {
+  "rect": [
+   0,
+   488,
+   144
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 72
+ },
+ "truck_arbor_speedy_n": {
+  "rect": [
+   0,
+   632,
+   144
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 72
+ },
+ "truck_arbor_cylos_n": {
+  "rect": [
+   0,
+   560,
+   144
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 72
+ },
+ "towerWindow": {
+  "rect": [
+   0,
+   296,
+   672
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 12
+ },
+ "LOGOFSTN": {
+  "rect": [
+   0,
+   584,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 12
+ },
+ "LOGO_OLIS_OIL": {
+  "rect": [
+   0,
+   80,
+   144
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 12
+ },
+ "LOGO_CASERO": {
+  "rect": [
+   0,
+   944,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 6
+ }
+}

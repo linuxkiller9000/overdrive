@@ -2,8 +2,11 @@ class_name JaramaBuilder
 extends Spatial
 
 # Circuito del Jarama (Speed Dreams track by Leandro Vergara, CC-BY-4.0, see CREDITS.md).
+# Regenerated through tools/ac3d_to_atlas.py so it shares the atlas pipeline, the v
+# convention and the texture retune with the other real circuits. Converted with tools/ac3d_to_atlas.py: non-tiling textures
+# are packed into 1024px atlas pages, big ground textures stay standalone.
 # Same interface as NeonDistrictBuilder: racing_path, checkpoints, grid_transforms.
-# GLES2 safe: plain SpatialMaterials, no extra lights, ~256 surfaces after merging.
+# GLES2 safe: plain SpatialMaterials, one directional light, no extra lights.
 
 export(String) var look_name: String = "day"
 var look: TrackLook
@@ -15,11 +18,14 @@ var grid_transforms: Array = []
 const MESH_DIR: String = "res://tracks/jarama/mesh/"
 const TEX_DIR: String = "res://tracks/jarama/tex/"
 const CHECKPOINT_SPACING_M: float = 160.0
-const ALPHA_HINTS: Array = ["_n", "arbor", "people", "fence"]
-# Surfaces the cars drive on or hit. Everything else (trees, signs, tents) is visual only.
-const COLLIDE_PREFIXES: Array = ["ja-asphalt", "ja-grass", "ja-curb", "curb", "dirt", "grass", "tr-bar", "tr-barrier", "chm-metal", "barrier"]
+# Distance culling: Jarama's fog runs out at 1100 m, so the cull is deliberately loose.
+const CULL_DIST_M: float = 900.0
+# Physics comes from col_<chunk>.obj files written by the converter (road, kerbs,
+# grass, gravel, barriers, tirewalls). chm-metal catch fencing is excluded on purpose:
+# 23k tris of trimesh physics is not worth it, and the barrier surfaces still collide.
 
 var _mat_cache: Dictionary = {}
+var _mat_info: Dictionary = {}
 var culler: ChunkCuller
 
 func _init() -> void:
@@ -58,7 +64,7 @@ func _build_path() -> void:
 	racing_path = Path.new()
 	racing_path.name = "RacingLine"
 	var curve: Curve3D = Curve3D.new()
-	# every second point (~7 m), closed back to the start
+	# every second point (~8 m), closed back to the start
 	for i in range(0, pts.size(), 2):
 		var p: Array = pts[i]
 		curve.add_point(Vector3(p[0], p[1], p[2]))
@@ -90,15 +96,20 @@ func _mat_for(mname: String) -> Material:
 	if _mat_cache.has(mname):
 		return _mat_cache[mname]
 	var two: bool = mname.ends_with("__2s")
-	var stem: String = mname.replace("__2s", "")
+	var key: String = mname.replace("__2s", "")
 	var m: SpatialMaterial = SpatialMaterial.new()
-	var path: String = TEX_DIR + stem + ".png"
-	if ResourceLoader.exists(path):
-		m.albedo_texture = load(path)
+	var inf: Dictionary = _mat_info.get(key, _mat_info.get(mname, {}))
+	var kind: String = str(inf.get("kind", ""))
+	if kind == "color" or key == "color":
+		var c: Array = inf.get("color", [0.55, 0.55, 0.58])
+		m.albedo_color = Color(c[0], c[1], c[2])
 	else:
-		m.albedo_color = Color(0.55, 0.55, 0.58)
-	for h in ALPHA_HINTS:
-		if stem.find(h) != -1:
+		var tex_path: String = TEX_DIR + str(inf.get("tex", ""))
+		if ResourceLoader.exists(tex_path):
+			m.albedo_texture = load(tex_path)
+		else:
+			m.albedo_color = Color(0.55, 0.55, 0.58)
+		if bool(inf.get("alpha", false)):
 			m.flags_transparent = true
 			m.params_use_alpha_scissor = true
 			m.params_alpha_scissor_threshold = 0.5
@@ -109,23 +120,18 @@ func _mat_for(mname: String) -> Material:
 	_mat_cache[mname] = m
 	return m
 
-func _collides(mname: String) -> bool:
-	var stem: String = mname.replace("__2s", "")
-	for p in COLLIDE_PREFIXES:
-		if stem.begins_with(p):
-			return true
-	return false
-
 func _build_meshes() -> void:
 	var f: File = File.new()
 	f.open(MESH_DIR + "manifest.json", File.READ)
 	var data: Dictionary = parse_json(f.get_as_text())
 	f.close()
+	_mat_info = data.get("materials", {})
 	var col_faces: PoolVector3Array = PoolVector3Array()
 	var surfaces: int = 0
 	culler = ChunkCuller.new()
 	culler.name = "ChunkCuller"
-	culler.enabled = false  # no-op vs engine frustum culling, see report; kept for reference
+	culler.enabled = true
+	culler.max_distance = CULL_DIST_M
 	add_child(culler)
 	for c in data["chunks"]:
 		var mesh: Mesh = load(MESH_DIR + c["name"] + ".obj") as Mesh
@@ -139,17 +145,12 @@ func _build_meshes() -> void:
 			var key: String = orig.resource_name if orig != null and orig.resource_name != "" else mesh.surface_get_name(i)
 			mi.set_surface_material(i, _mat_for(key))
 			surfaces += 1
-			if _collides(key):
-				var arr: Array = mesh.surface_get_arrays(i)
-				var verts: PoolVector3Array = arr[Mesh.ARRAY_VERTEX]
-				var idx = arr[Mesh.ARRAY_INDEX]
-				if idx != null and idx.size() > 0:
-					for ii in idx:
-						col_faces.append(verts[ii])
-				else:
-					col_faces.append_array(verts)
 		add_child(mi)
 		culler.register(mi)
+		var col_mesh: Mesh = load(MESH_DIR + "col_%d_%d.obj" % [c["ix"], c["iz"]]) as Mesh
+		if col_mesh != null:
+			var carr: Array = col_mesh.surface_get_arrays(0)
+			col_faces.append_array(carr[Mesh.ARRAY_VERTEX])
 	if col_faces.size() >= 3:
 		var sb: StaticBody = StaticBody.new()
 		sb.name = "TrackCollision"
