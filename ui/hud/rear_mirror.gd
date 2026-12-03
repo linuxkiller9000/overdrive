@@ -71,14 +71,14 @@ func _draw() -> void:
 		draw_polygon(_shape, PoolColorArray([Color(1, 1, 1, 0.97)]), _uv, _vp.get_texture())
 	else:
 		# No live camera at this quality: a tinted glass surface, not an empty hole.
-		draw_colored_polygon(_shape, Color(0.022, 0.035, 0.055, 0.95))
-		draw_line(Vector2(56, H * 0.58), Vector2(W - 56, H * 0.58), Color(0.35, 0.45, 0.55, 0.35), 2.0)
+		draw_colored_polygon(_shape, Color(0.033, 0.033, 0.033, 0.95))
+		draw_line(Vector2(56, H * 0.58), Vector2(W - 56, H * 0.58), Color(0.45, 0.45, 0.45, 0.35), 2.0)
 		draw_line(Vector2(56, H * 0.58), Vector2(W - 56, H * 0.58), Color(S.CYAN.r, S.CYAN.g, S.CYAN.b, 0.10), 10.0)
 		var y: float = fmod(t * 30.0, H)
 		draw_line(Vector2(40, y), Vector2(W - 40, y), Color(S.CYAN.r, S.CYAN.g, S.CYAN.b, 0.05), 10.0)
 	var ring: PoolVector2Array = PoolVector2Array(_shape)
 	ring.append(_shape[0])
-	draw_polyline(ring, Color(0.02, 0.05, 0.08, 0.9), 8.0)
+	draw_polyline(ring, Color(0.044, 0.044, 0.044, 0.9), 8.0)
 	draw_polyline(ring, Color(S.CYAN.r, S.CYAN.g, S.CYAN.b, 0.95), 3.0)
 	# glass highlight streak
 	draw_colored_polygon(PoolVector2Array([Vector2(60, 8), Vector2(170, 8), Vector2(120, 40), Vector2(40, 40)]), Color(1, 1, 1, 0.05))

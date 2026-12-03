@@ -19,4 +19,4 @@ func _draw() -> void:
 		if i < stars:
 			draw_colored_polygon(p, S.ORANGE)
 		else:
-			draw_polyline(PoolVector2Array([p[0], p[1], p[2], p[3], p[0]]), Color(0.4, 0.44, 0.53), 3.0)
+			draw_polyline(PoolVector2Array([p[0], p[1], p[2], p[3], p[0]]), Color(0.45, 0.45, 0.45), 3.0)

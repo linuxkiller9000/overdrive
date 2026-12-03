@@ -19,19 +19,19 @@ func _ready() -> void:
 	add_child(_title)
 
 	_bg = ColorRect.new()
-	_bg.color = Color(0.07, 0.10, 0.18, 0.9)
+	_bg.color = Color(0.1, 0.1, 0.1, 0.9)
 	_bg.rect_position = Vector2(150, 6)
 	_bg.rect_size = Vector2(240, 18)
 	add_child(_bg)
 
 	_preview = ColorRect.new()
-	_preview.color = Color(0.24, 0.86, 0.52, 0.45)
+	_preview.color = Color(0.831, 0.686, 0.216, 0.45)
 	_preview.rect_position = Vector2(150, 6)
 	_preview.rect_size = Vector2(0, 18)
 	add_child(_preview)
 
 	_fill = ColorRect.new()
-	_fill.color = Color("#00E5FF")
+	_fill.color = Color("#1E5AC8")
 	_fill.rect_position = Vector2(150, 6)
 	_fill.rect_size = Vector2(0, 18)
 	add_child(_fill)

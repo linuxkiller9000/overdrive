@@ -1,7 +1,7 @@
 class_name StuntPopup
 extends Label
 
-func show_popup(label_text: String, accent: Color = Color("#00E5FF")) -> void:
+func show_popup(label_text: String, accent: Color = Color("#1E5AC8")) -> void:
 	text = label_text
 	add_color_override("font_color", accent)
 	modulate.a = 1.0

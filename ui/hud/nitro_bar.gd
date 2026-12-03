@@ -52,7 +52,7 @@ func _draw() -> void:
 	elif n.state == 2:
 		col = Color(0.55, 0.8, 1.0)
 	elif n.state == 3:
-		col = Color(1.0, 1.0, 1.0)
+		col = Color(1, 1, 1)
 	# title row
 	draw_string(_f_big, Vector2(0, 30), "NITRO", S.TEXT)
 	var pct: String = "%d%%" % int(round(r * 100.0))
@@ -63,7 +63,7 @@ func _draw() -> void:
 	# glow behind when burning
 	if burning:
 		draw_colored_polygon(S.skew_rect(Rect2(bar.position - Vector2(6, 6), bar.size + Vector2(12, 12)), sk), Color(col.r, col.g, col.b, 0.16 * (0.7 + pulse * 0.3)))
-	draw_colored_polygon(S.skew_rect(bar, sk), Color(0.02, 0.03, 0.05, 0.30))
+	draw_colored_polygon(S.skew_rect(bar, sk), Color(0.029, 0.029, 0.029, 0.30))
 	# fill: clipped parallelogram, drawn as slices so the skew stays straight
 	var fw: float = (bar.size.x - sk) * r
 	if fw > 1.0:
@@ -82,20 +82,20 @@ func _draw() -> void:
 	if n.is_in_perfect_window():
 		var cx: float = bar.position.x + sk + fw
 		var band: Rect2 = Rect2(cx - 34, bar.position.y - 6, 52, bar.size.y + 12)
-		var pc: Color = Color(0.25, 0.55, 1.0)
+		var pc: Color = Color(0.118, 0.353, 0.784)
 		draw_colored_polygon(S.skew_rect(band, 10.0), Color(pc.r, pc.g, pc.b, 0.35 + 0.35 * pulse))
-		draw_polyline(PoolVector2Array(S.skew_rect(band, 10.0) + PoolVector2Array([S.skew_rect(band, 10.0)[0]])), Color(0.6, 0.85, 1.0), 3.0)
+		draw_polyline(PoolVector2Array(S.skew_rect(band, 10.0) + PoolVector2Array([S.skew_rect(band, 10.0)[0]])), Color(0.9098, 0.46275, 0.10196), 3.0)
 		var t: String = "TAP!"
-		draw_string(_f_big, Vector2(cx - 22, bar.end.y + 28), t, Color(0.6, 0.85, 1.0))
+		draw_string(_f_big, Vector2(cx - 22, bar.end.y + 28), t, Color(0.9098, 0.46275, 0.10196))
 	elif r >= 0.98 and n.state == 0:
 		var t2: String = "DOUBLE TAP = SHOCKWAVE"
 		draw_string(_f_small, Vector2(0, bar.end.y + 24), t2, Color(1, 1, 1, 0.5 + 0.5 * pulse))
 	elif n.state == 2:
-		draw_string(_f_small, Vector2(0, bar.end.y + 24), "PERFECT NITRO", Color(0.6, 0.85, 1.0))
+		draw_string(_f_small, Vector2(0, bar.end.y + 24), "PERFECT NITRO", Color(0.9098, 0.46275, 0.10196))
 	elif n.state == 3:
 		draw_string(_f_small, Vector2(0, bar.end.y + 24), "SHOCKWAVE", Color(1, 1, 1))
 	if _flash > 0.0:
 		draw_colored_polygon(S.skew_rect(bar, sk), Color(0.6, 0.85, 1.0, _flash * 0.6))
-	var oc: Color = col if (burning or r >= 0.98) else Color(0.3, 0.34, 0.42, 0.9)
+	var oc: Color = col if (burning or r >= 0.98) else Color(0.337, 0.337, 0.337, 0.9)
 	var p: PoolVector2Array = S.skew_rect(bar, sk)
 	draw_polyline(p + PoolVector2Array([p[0]]), oc, 2.0)

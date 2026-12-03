@@ -41,7 +41,7 @@ func _draw() -> void:
 	var poly: PoolVector2Array = S.skew_rect(r, skew)
 	draw_colored_polygon(poly, S.CARD_HOT if hot else S.CARD)
 	# left accent edge
-	var acc: Color = S.ORANGE if hot else Color(0.25, 0.28, 0.36, 0.9)
+	var acc: Color = S.ORANGE if hot else Color(0.28, 0.28, 0.28, 0.9)
 	draw_colored_polygon(PoolVector2Array([Vector2(0, r.end.y), Vector2(skew, 0), Vector2(skew + 7.0, 0), Vector2(7.0, r.end.y)]), acc)
 	if hot:
 		draw_polyline(PoolVector2Array([poly[0], poly[1], poly[2], poly[3], poly[0]]), Color(S.ORANGE.r, S.ORANGE.g, S.ORANGE.b, 0.55), 2.0)
@@ -58,11 +58,11 @@ func _draw() -> void:
 		var on: bool = pressed
 		var px: float = r.size.x - 150.0
 		var pill: Rect2 = Rect2(px, r.size.y * 0.5 - 17.0, 84.0, 34.0)
-		var col: Color = S.GREEN if on else Color(0.3, 0.33, 0.4)
+		var col: Color = S.GREEN if on else Color(0.329, 0.329, 0.329)
 		if on:
 			draw_rect(Rect2(pill.position - Vector2(6, 6), pill.size + Vector2(12, 12)), Color(col.r, col.g, col.b, 0.12))
 			draw_rect(Rect2(pill.position - Vector2(3, 3), pill.size + Vector2(6, 6)), Color(col.r, col.g, col.b, 0.22))
-		draw_rect(pill, Color(0.03, 0.04, 0.06, 0.95))
+		draw_rect(pill, Color(0.039, 0.039, 0.039, 0.95))
 		draw_rect(pill, col, false, 2.0)
 		var kx: float = pill.position.x + (pill.size.x - 30.0) if on else pill.position.x + 4.0
 		draw_rect(Rect2(kx, pill.position.y + 4.0, 26.0, 26.0), col)

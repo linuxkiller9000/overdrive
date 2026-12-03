@@ -58,7 +58,7 @@ func _draw() -> void:
 		_build()
 	var ctr: Vector2 = Vector2(R, R)
 	var tt: float = OS.get_ticks_msec() * 0.001
-	draw_circle(ctr, R, Color(0.02, 0.05, 0.08, 0.22))
+	draw_circle(ctr, R, Color(0.044, 0.044, 0.044, 0.22))
 	for gi in range(3):
 		draw_arc(ctr, R + 3.0 + gi * 3.0, 0, TAU, 48, Color(S.CYAN.r, S.CYAN.g, S.CYAN.b, 0.10 - gi * 0.03), 4.0)
 	draw_arc(ctr, R, 0, TAU, 64, Color(S.CYAN.r, S.CYAN.g, S.CYAN.b, 0.95), 3.0)
@@ -71,7 +71,7 @@ func _draw() -> void:
 	for p in _pts:
 		line.append((p - _min) * _scale + _off)
 	draw_polyline(line, Color(0, 0, 0, 0.8), 9.0)
-	draw_polyline(line, Color(0.62, 0.66, 0.74, 0.95), 5.0)
+	draw_polyline(line, Color(0.657, 0.657, 0.657, 0.95), 5.0)
 	# start/finish tick
 	draw_circle(line[0], 5.0, Color(1, 1, 1, 0.9))
 	for c in racers:

@@ -32,12 +32,12 @@ func _draw() -> void:
 	for i in range(count):
 		var c: Vector2 = Vector2(PITCH * 0.5 + i * PITCH, 15.0)
 		if i < lit:
-			var col: Color = Color("#FF3B2F") if red else Color("#4DFF7A")
+			var col: Color = Color("#D42A1E") if red else Color("#D4AF37")
 			var k: float = pulse if red else 1.0
 			draw_circle(c, 14.0, Color(col.r, col.g, col.b, 0.10 * k))
 			draw_circle(c, 11.5, Color(col.r, col.g, col.b, 0.20 * k))
 			draw_circle(c, 9.0, Color(col.r, col.g, col.b, 0.95))
 			draw_circle(c, 4.5, Color(1, 1, 1, 0.45 * k))
 		else:
-			draw_circle(c, 8.0, Color(0.02, 0.03, 0.04, 0.8))
-			draw_circle(c, 6.0, Color(0.09, 0.11, 0.14, 0.9))
+			draw_circle(c, 8.0, Color(0.028, 0.028, 0.028, 0.8))
+			draw_circle(c, 6.0, Color(0.107, 0.107, 0.107, 0.9))

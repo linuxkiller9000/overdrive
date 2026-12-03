@@ -168,7 +168,7 @@ func _ready() -> void:
 			_drift_chain_label = Label.new()
 			_drift_chain_label.name = "DriftChainLabel"
 			_drift_chain_label.align = Label.ALIGN_RIGHT
-			_drift_chain_label.add_color_override("font_color", Color("#FFB800"))
+			_drift_chain_label.add_color_override("font_color", Color("#D4AF37"))
 			_drift_chain_label.visible = false
 			br.add_child(_drift_chain_label)
 		else:
@@ -279,16 +279,16 @@ func _on_drift_chain_changed(car, multiplier: float) -> void:
 
 func _on_stunt(car, stunt_type: String, _val: int) -> void:
 	if car is ArcadeVehicle and car.is_player:
-		stunt_popup.show_popup(stunt_type + "!", Color("#00E5FF"))
+		stunt_popup.show_popup(stunt_type + "!", Color("#1E5AC8"))
 
 func _on_takedown(attacker, _victim) -> void:
 	if attacker is ArcadeVehicle and attacker.is_player:
-		stunt_popup.show_popup("TAKEDOWN! +NITRO", Color("#FF2E88"))
+		stunt_popup.show_popup("TAKEDOWN! +NITRO", Color("#D42A1E"))
 
 func _on_nitro_gain(car, amount: float, reason: String) -> void:
 	# stunts and takedowns already have their own popup; show the others here
 	if car is ArcadeVehicle and car.is_player and (reason == "NEAR MISS" or reason == "AIRTIME"):
-		stunt_popup.show_popup("%s +%d" % [reason, int(round(amount))], Color("#4DFF7A"))
+		stunt_popup.show_popup("%s +%d" % [reason, int(round(amount))], Color("#D4AF37"))
 
 func set_map_data(curve: Curve3D, racers: Array, player) -> void:
 	if _minimap == null:

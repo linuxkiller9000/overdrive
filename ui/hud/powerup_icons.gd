@@ -1,9 +1,9 @@
 extends Reference
 # Eight hand-drawn power-up glyphs (pure draw calls, no assets). Each has its own colour and shape.
 const COLORS: Dictionary = {
-	"homing_triple": Color("#FF7A2F"), "rapid_bolts": Color("#FFE23A"), "radial_shockwave": Color("#7FD4FF"),
-	"leader_strike": Color("#FF2E88"), "mine": Color("#FF3B2F"), "shield": Color("#00E5FF"),
-	"repair": Color("#4DFF7A"), "boost": Color("#3D7BFF")
+	"homing_triple": Color("#E8761A"), "rapid_bolts": Color("#D4AF37"), "radial_shockwave": Color("#1E5AC8"),
+	"leader_strike": Color("#D42A1E"), "mine": Color("#D42A1E"), "shield": Color("#1E5AC8"),
+	"repair": Color("#D4AF37"), "boost": Color("#1E5AC8")
 }
 const NAMES: Dictionary = {
 	"homing_triple": "HOMING x3", "rapid_bolts": "RAPID BOLTS", "radial_shockwave": "SHOCKWAVE",
@@ -12,7 +12,7 @@ const NAMES: Dictionary = {
 const IDS: Array = ["homing_triple", "rapid_bolts", "radial_shockwave", "leader_strike", "mine", "shield", "repair", "boost"]
 
 static func color_of(id: String) -> Color:
-	return COLORS.get(id, Color("#F2A33A"))
+	return COLORS.get(id, Color("#E8761A"))
 
 static func _rot(v: Vector2, a: float) -> Vector2:
 	return v.rotated(a)

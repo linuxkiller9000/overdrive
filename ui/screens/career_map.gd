@@ -145,7 +145,7 @@ func _draw() -> void:
 	var w: float = rect_size.x
 	var h: float = rect_size.y
 	# background
-	draw_rect(Rect2(0, 0, w, h), Color("#080B14"))
+	draw_rect(Rect2(0, 0, w, h), Color("#14161A"))
 	# soft warm wash behind the header, fading down into the board
 	var bands: int = 48
 	for i in range(bands):
@@ -153,8 +153,8 @@ func _draw() -> void:
 		var a: float = 0.011 * pow(1.0 - t01, 1.6)
 		draw_rect(Rect2(RAIL_W, float(i) * 6.0, w - RAIL_W, 6.0), Color(0.95, 0.64, 0.23, a))
 	# rail
-	draw_rect(Rect2(0, 0, RAIL_W, h), Color("#05070D"))
-	draw_rect(Rect2(RAIL_W - 2, 0, 2, h), Color("#1A2133"))
+	draw_rect(Rect2(0, 0, RAIL_W, h), Color("#14161A"))
+	draw_rect(Rect2(RAIL_W - 2, 0, 2, h), Color("#14161A"))
 	_txt(_f_tiny, 48, 76, "OVERDRIVE", S.ORANGE)
 	_txt(_f_name, 48, 120, "CAREER", S.TEXT)
 	draw_rect(Rect2(48, 138, 60, 3), S.ORANGE)
@@ -172,7 +172,7 @@ func _draw() -> void:
 	_txt_r(_f_tiny, CX + CW, 140, "CAREER STARS", S.MUTED)
 	_txt_r(_f_small, CX + CW, 172, "%s CR   ·   %s FANS   ·   %s" % [
 		_commas(int(Save.data.get("credits", 0))), _commas(Progression.get_fans()), Progression.reputation_name()], S.MUTED)
-	draw_rect(Rect2(CX, 196, CW, 2), Color("#1E2637"))
+	draw_rect(Rect2(CX, 196, CW, 2), Color("#14161A"))
 	# rows
 	var open_ch: bool = _chapter_open(_ch)
 	for i in range(evs.size()):
@@ -198,19 +198,19 @@ func _draw_chapter_tab(ci: int) -> void:
 	var open: bool = _chapter_open(ci)
 	var sel: bool = ci == _ch
 	if sel:
-		draw_rect(Rect2(0, y, RAIL_W, 120), Color("#111726"))
+		draw_rect(Rect2(0, y, RAIL_W, 120), Color("#14161A"))
 		draw_rect(Rect2(0, y, 6, 120), S.ORANGE)
-	var num_col: Color = S.ORANGE if sel else (S.MUTED if open else Color(0.32, 0.36, 0.44))
+	var num_col: Color = S.ORANGE if sel else (S.MUTED if open else Color(0.357, 0.357, 0.357))
 	_txt(_f_num, 48, y + 44, "%02d" % int(ch["n"]), num_col)
 	var name_col: Color = S.TEXT if open else Color(0.42, 0.46, 0.54)
 	if not open:
-		name_col = Color(0.38, 0.42, 0.5)
+		name_col = Color(0.417, 0.417, 0.417)
 	_txt(_f_small, 48, y + 76, str(ch["name"]), name_col)
 	var stars: int = _chapter_stars(ci)
 	if open:
 		_txt(_f_tiny, 48, y + 102, "%d / %d STARS" % [stars, _chapter_possible(ci)], S.MUTED)
 		var filled: float = float(stars) / max(1.0, float(_chapter_possible(ci)))
-		draw_rect(Rect2(48, y + 110, 240, 3), Color("#1E2637"))
+		draw_rect(Rect2(48, y + 110, 240, 3), Color("#14161A"))
 		draw_rect(Rect2(48, y + 110, 240 * filled, 3), S.ORANGE)
 	else:
 		_txt(_f_tiny, 48, y + 102, "NEEDS %d STARS" % int(ch["stars_req"]), Color(0.55, 0.42, 0.3))
@@ -224,8 +224,8 @@ func _draw_row(i: int, ev, open_ch: bool) -> void:
 		draw_colored_polygon(S.skew_rect(r, 18.0), Color(0.95, 0.64, 0.23, 0.13))
 		draw_polyline(PoolVector2Array([S.skew_rect(r, 18.0)[0], S.skew_rect(r, 18.0)[1], S.skew_rect(r, 18.0)[2], S.skew_rect(r, 18.0)[3], S.skew_rect(r, 18.0)[0]]), Color(0.95, 0.64, 0.23, 0.55), 2.0)
 	else:
-		draw_rect(r, Color(0.05, 0.062, 0.088, 0.72))
-	draw_rect(Rect2(CX, y, 5 if sel else 3, ROW_H), S.ORANGE if sel else Color("#232B3D"))
+		draw_rect(r, Color(0.061, 0.061, 0.061, 0.72))
+	draw_rect(Rect2(CX, y, 5 if sel else 3, ROW_H), S.ORANGE if sel else Color("#14161A"))
 	var dim: float = 1.0
 	if locked:
 		dim = 0.42
@@ -242,7 +242,7 @@ func _draw_row(i: int, ev, open_ch: bool) -> void:
 	for s in range(3):
 		var c: Vector2 = Vector2(CX + CW - 330 + float(s) * 40.0, y + ROW_H * 0.5)
 		if locked:
-			_diamond(c, 12, Color(0.35, 0.38, 0.46), false)
+			_diamond(c, 12, Color(0.38, 0.38, 0.38), false)
 		elif s < got:
 			_diamond(c, 12, S.ORANGE, true)
 		else:
@@ -254,12 +254,12 @@ func _draw_row(i: int, ev, open_ch: bool) -> void:
 		_txt_r(_f_small, CX + CW - 30, y + 60, lab, S.ORANGE if got >= 3 else S.MUTED)
 
 func _draw_footer(evs: Array) -> void:
-	draw_rect(Rect2(CX, 944, CW, 2), Color("#1E2637"))
+	draw_rect(Rect2(CX, 944, CW, 2), Color("#14161A"))
 	var ev = _cur_event()
 	if ev == null:
 		return
 	var open_ch: bool = _chapter_open(_ch)
-	var desc_col: Color = S.TEXT if open_ch else Color(0.45, 0.49, 0.57)
+	var desc_col: Color = S.TEXT if open_ch else Color(0.487, 0.487, 0.487)
 	var desc_txt: String = str(ev.desc)
 	if str(ev.rival_id) != "":
 		var rv = _rival(ev)
@@ -280,18 +280,18 @@ func _draw_footer(evs: Array) -> void:
 		draw_colored_polygon(S.skew_rect(Rect2(_start_rect.position.x - 6, _start_rect.position.y - 6, _start_rect.size.x + 12, _start_rect.size.y + 12), 26.0), Color(0.95, 0.64, 0.23, pulse))
 		draw_colored_polygon(poly, S.ORANGE_HOT)
 	else:
-		draw_colored_polygon(poly, Color(0.1, 0.11, 0.15, 0.9))
-		draw_polyline(PoolVector2Array([poly[0], poly[1], poly[2], poly[3], poly[0]]), Color(0.3, 0.33, 0.4), 2.0)
+		draw_colored_polygon(poly, Color(0.112, 0.112, 0.112, 0.9))
+		draw_polyline(PoolVector2Array([poly[0], poly[1], poly[2], poly[3], poly[0]]), Color(0.329, 0.329, 0.329), 2.0)
 	var lbl: String = "RACE" if open_ch else "LOCKED"
-	var fc: Color = Color(0.1, 0.07, 0.02) if open_ch else Color(0.4, 0.43, 0.5)
+	var fc: Color = Color(0.073, 0.073, 0.073) if open_ch else Color(0.429, 0.429, 0.429)
 	var f: DynamicFont = _f_btn
 	draw_string(f, Vector2(_start_rect.position.x + (_start_rect.size.x - f.get_string_size(lbl).x) * 0.5, _start_rect.position.y + 52), lbl, fc)
 
 func _draw_back() -> void:
 	_back_rect = Rect2(48, 1016, 240, 52)
 	var poly: PoolVector2Array = S.skew_rect(_back_rect, 16.0)
-	draw_colored_polygon(poly, Color(0.08, 0.09, 0.13, 0.9))
-	draw_polyline(PoolVector2Array([poly[0], poly[1], poly[2], poly[3], poly[0]]), Color(0.3, 0.34, 0.42), 2.0)
+	draw_colored_polygon(poly, Color(0.092, 0.092, 0.092, 0.9))
+	draw_polyline(PoolVector2Array([poly[0], poly[1], poly[2], poly[3], poly[0]]), Color(0.337, 0.337, 0.337), 2.0)
 	var f: DynamicFont = _f_btn_sm
 	var lbl: String = "BACK"
 	draw_string(f, Vector2(_back_rect.position.x + (_back_rect.size.x - f.get_string_size(lbl).x) * 0.5, _back_rect.position.y + 35), lbl, S.MUTED)

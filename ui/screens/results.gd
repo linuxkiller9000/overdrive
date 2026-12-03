@@ -129,7 +129,7 @@ func _process(d: float) -> void:
 func _draw() -> void:
 	var w: float = rect_size.x
 	var h: float = rect_size.y
-	draw_rect(Rect2(0, 0, w, h), Color("#080B14"))
+	draw_rect(Rect2(0, 0, w, h), Color("#14161A"))
 	var bands: int = 60
 	for i in range(bands):
 		var t01: float = float(i) / float(bands)
@@ -149,7 +149,7 @@ func _draw() -> void:
 		if i < stars:
 			draw_colored_polygon(p, S.ORANGE)
 		else:
-			draw_polyline(PoolVector2Array([p[0], p[1], p[2], p[3], p[0]]), Color(0.4, 0.44, 0.53), 3.0)
+			draw_polyline(PoolVector2Array([p[0], p[1], p[2], p[3], p[0]]), Color(0.45, 0.45, 0.45), 3.0)
 	draw_string(_f_tiny, Vector2(104, 606), "STARS THIS RACE", S.MUTED)
 	# full standings: every racer, not only the local player's row
 	var standings: Array = res.get("standings", [])
@@ -172,9 +172,9 @@ func _draw() -> void:
 			draw_string(_f_tiny, Vector2(486, y2), "%d PTS" % int(row.get("points", 0)), S.CYAN)
 			y2 += 26.0
 	# divider
-	draw_rect(Rect2(700, 96, 2, 700), Color("#1E2637"))
+	draw_rect(Rect2(700, 96, 2, 700), Color("#14161A"))
 	# the rule sits under the right column only, so it does not cut through the standings
-	draw_rect(Rect2(700, 812, w - 796, 2), Color("#1E2637"))
+	draw_rect(Rect2(700, 812, w - 796, 2), Color("#14161A"))
 
 func _event(res: Dictionary):
 	var id: String = str(res.get("event_id", ""))

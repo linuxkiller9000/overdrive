@@ -45,12 +45,12 @@ func _draw() -> void:
 		var es: PoolVector2Array = _rr(eb, 16.0)
 		var el: PoolVector2Array = PoolVector2Array(es)
 		el.append(es[0])
-		draw_colored_polygon(es, Color(0.03, 0.05, 0.08, 0.20))
-		draw_polyline(el, Color(0.38, 0.44, 0.54, 0.18), 2.0)
+		draw_colored_polygon(es, Color(0.047, 0.047, 0.047, 0.20))
+		draw_polyline(el, Color(0.45, 0.45, 0.45, 0.18), 2.0)
 		return
 	var now: float = OS.get_ticks_msec() * 0.001
 	var has: bool = id != ""
-	var accent: Color = S.ORANGE_HOT if selected else (Icons.color_of(id) if has else Color(0.35, 0.4, 0.5))
+	var accent: Color = S.ORANGE_HOT if selected else (Icons.color_of(id) if has else Color(0.42, 0.42, 0.42))
 	var pop: float = 1.0 + max(0.0, 0.22 - (now - _t0)) * 1.6 if has else 1.0
 	var lift: float = -6.0 if selected else 0.0
 	var box: Rect2 = Rect2(Vector2(4, 8 + lift), Vector2(rect_size.x - 8, rect_size.y - 16))
@@ -60,10 +60,10 @@ func _draw() -> void:
 	var pulse: float = 0.6 + 0.4 * sin(now * 5.0) if selected else 0.5
 	for g in range(3):
 		draw_polyline(line, Color(accent.r, accent.g, accent.b, (0.12 + 0.1 * pulse) - g * 0.03), 5.0 + g * 4.0)
-	draw_colored_polygon(shape, Color(0.03, 0.05, 0.08, 0.55) if not selected else Color(0.12, 0.08, 0.03, 0.62))
+	draw_colored_polygon(shape, Color(0.047, 0.047, 0.047, 0.55) if not selected else Color(0.086, 0.086, 0.086, 0.62))
 	draw_polyline(line, accent, 3.0 if selected else 2.0)
 	if not has:
-		draw_arc(box.position + box.size * Vector2(0.5, 0.42), 14.0, 0, TAU, 16, Color(0.4, 0.45, 0.55, 0.6), 2.0)
+		draw_arc(box.position + box.size * Vector2(0.5, 0.42), 14.0, 0, TAU, 16, Color(0.46, 0.46, 0.46, 0.6), 2.0)
 		return
 	var c: Vector2 = box.position + Vector2(box.size.x * 0.5, box.size.y * 0.42)
 	# icon medallion

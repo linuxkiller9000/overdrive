@@ -6,7 +6,7 @@
 
 [sub_resource type="Environment" id=1]
 background_mode = 1
-background_color = Color( 0.0392157, 0.0588235, 0.117647, 1 )
+background_color = Color(0.06, 0.06, 0.06, 1 )
 ambient_light_color = Color( 0.2, 0.32, 0.5, 1 )
 glow_enabled = true
 
@@ -68,7 +68,7 @@ margin_bottom = 32.0
 margin_right = 1200.0
 margin_bottom = 32.0
 size_flags_horizontal = 3
-custom_colors/font_color = Color( 0, 0.898039, 1, 1 )
+custom_colors/font_color = Color(0.11765, 0.35294, 0.78431, 1 )
 text = "OVERDRIVE // NEON GARAGE HUB"
 
 [node name="PlayerStats" type="Label" parent="SafeMargin/VBox/Header"]
@@ -135,7 +135,7 @@ margin_bottom = 972.0
 margin_right = 1728.0
 margin_bottom = 32.0
 size_flags_horizontal = 3
-custom_colors/font_color = Color( 0.603922, 0.643137, 0.698039, 1 )
+custom_colors/font_color = Color(0.638, 0.638, 0.638, 1 )
 text = "DRIVER: GLES2"
 
 [connection signal="pressed" from="SafeMargin/VBox/MenuButtons/QuickRaceButton" to="." method="_on_QuickRaceButton_pressed"]

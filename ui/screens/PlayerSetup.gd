@@ -55,8 +55,8 @@ func _build_stage() -> void:
 	var env: WorldEnvironment = WorldEnvironment.new()
 	var e: Environment = Environment.new()
 	e.background_mode = Environment.BG_COLOR
-	e.background_color = Color("#07090F")
-	e.ambient_light_color = Color("#2E4155")
+	e.background_color = Color("#14161A")
+	e.ambient_light_color = Color("#14161A")
 	e.ambient_light_energy = 0.55
 	e.glow_enabled = true
 	e.glow_intensity = 0.9
@@ -64,13 +64,13 @@ func _build_stage() -> void:
 	_stage.add_child(env)
 
 	var key: DirectionalLight = DirectionalLight.new()
-	key.light_color = Color("#B8E8FF")
+	key.light_color = Color("#F2F2F2")
 	key.light_energy = 2.15
 	key.rotation_degrees = Vector3(-38.0, -34.0, 0.0)
 	_stage.add_child(key)
 
 	var rim: OmniLight = OmniLight.new()
-	rim.light_color = Color("#F2A33A")
+	rim.light_color = Color("#E8761A")
 	rim.light_energy = 0.95
 	rim.omni_range = 14.0
 	rim.translation = Vector3(7.0, 3.0, -6.0)
@@ -85,7 +85,7 @@ func _build_stage() -> void:
 
 	# fill from the camera side so a black car still reads against the dark backdrop
 	var fill: OmniLight = OmniLight.new()
-	fill.light_color = Color("#9FB4C8")
+	fill.light_color = Color("#F2F2F2")
 	fill.light_energy = 0.55
 	fill.omni_range = 26.0
 	fill.translation = Vector3(0.0, 3.4, 7.0)
@@ -95,7 +95,7 @@ func _build_stage() -> void:
 	var pm: PlaneMesh = PlaneMesh.new()
 	pm.size = Vector2(60.0, 60.0)
 	var fmat: SpatialMaterial = SpatialMaterial.new()
-	fmat.albedo_color = Color("#0C1119")
+	fmat.albedo_color = Color("#14161A")
 	fmat.roughness = 0.85
 	pm.material = fmat
 	floor_mi.mesh = pm
@@ -336,12 +336,12 @@ func _make_photo(i: int, x: float) -> void:
 	var at: Vector2 = _cam.unproject_position(Vector3(x, 1.0, 0.0))
 	var panel: Panel = Panel.new()
 	var sb: StyleBoxFlat = StyleBoxFlat.new()
-	sb.bg_color = Color(0.05, 0.07, 0.10, 0.9)
+	sb.bg_color = Color(0.067, 0.067, 0.067, 0.9)
 	sb.border_width_left = 2
 	sb.border_width_right = 2
 	sb.border_width_top = 2
 	sb.border_width_bottom = 2
-	sb.border_color = Color(0.35, 0.42, 0.52, 0.55)
+	sb.border_color = Color(0.43, 0.43, 0.43, 0.55)
 	sb.corner_radius_top_left = 6
 	sb.corner_radius_top_right = 6
 	sb.corner_radius_bottom_left = 6

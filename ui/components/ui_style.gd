@@ -1,17 +1,17 @@
 extends Reference
 # Shared arcade menu style: colours, fonts, icons. Matches the HUD (orange accent, cyan secondary, green glow for "on").
 
-const ORANGE: Color = Color("#F2A33A")
-const ORANGE_HOT: Color = Color("#FFB84A")
+const ORANGE: Color = Color("#E8761A")
+const ORANGE_HOT: Color = Color("#D4AF37")
 # Palette blue. This was #00E5FF neon cyan, which came from the previous style guide and
 # is not one of the six colours (gold, black, white, red, orange, blue).
 const CYAN: Color = Color("#1E5AC8")
-const GREEN: Color = Color("#4DFF7A")
-const RED: Color = Color("#FF3B2F")
-const TEXT: Color = Color("#E8ECF4")
-const MUTED: Color = Color("#8A93A6")
-const CARD: Color = Color(0.055, 0.065, 0.09, 0.84)
-const CARD_HOT: Color = Color(0.16, 0.115, 0.06, 0.92)
+const GREEN: Color = Color("#D4AF37")
+const RED: Color = Color("#D42A1E")
+const TEXT: Color = Color("#F2F2F2")
+const MUTED: Color = Color(0.949, 0.949, 0.949, 0.55)
+const CARD: Color = Color(0.065, 0.065, 0.065, 0.84)
+const CARD_HOT: Color = Color(0.122, 0.122, 0.122, 0.92)
 
 static func font(size: int, italic: bool = true) -> DynamicFont:
 	var f: DynamicFont = DynamicFont.new()

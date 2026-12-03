@@ -5,11 +5,11 @@ extends Control
 const S = preload("res://ui/components/ui_style.gd")
 const Act = preload("res://ui/components/od_action.gd")
 const Bg = preload("res://ui/components/od_bg.gd")
-const ACCENT: Color = Color(0.949, 0.639, 0.227)
-const BG: Color = Color(0.06, 0.07, 0.09)
-const PANEL: Color = Color(0.12, 0.13, 0.16)
-const INK: Color = Color(0.86, 0.88, 0.92)
-const DIM: Color = Color(0.45, 0.48, 0.55)
+const ACCENT: Color = Color(0.9098, 0.46275, 0.10196)
+const BG: Color = Color(0.069, 0.069, 0.069)
+const PANEL: Color = Color(0.13, 0.13, 0.13)
+const INK: Color = Color(0.879, 0.879, 0.879)
+const DIM: Color = Color(0.479, 0.479, 0.479)
 
 var _listening: String = ""
 var _rows: Dictionary = {}
@@ -39,24 +39,24 @@ class PadGraphic extends Control:
 		draw_string(font, p - Vector2(font.get_string_size(t).x * 0.5, -5), t, c)
 	func _btn(p: Vector2, r: float, idx: int, t: String) -> void:
 		var on: bool = _on("button", idx)
-		draw_circle(p, r, Color(1.0, 0.62, 0.16) if on else Color(0.2, 0.22, 0.27))
-		draw_arc(p, r, 0, TAU, 24, Color(0.55, 0.58, 0.65), 2.0)
-		_lbl(t, p, Color(0.05, 0.05, 0.06) if on else Color(0.8, 0.82, 0.88))
+		draw_circle(p, r, Color(1.0, 0.62, 0.16) if on else Color(0.22, 0.22, 0.22))
+		draw_arc(p, r, 0, TAU, 24, Color(0.579, 0.579, 0.579), 2.0)
+		_lbl(t, p, Color(0.051, 0.051, 0.051) if on else Color(0.821, 0.821, 0.821))
 	func _draw() -> void:
 		var c: Vector2 = rect_size * 0.5
-		var body: Color = Color(0.17, 0.18, 0.22)
-		var edge: Color = Color(0.5, 0.53, 0.6)
+		var body: Color = Color(0.182, 0.182, 0.182)
+		var edge: Color = Color(0.529, 0.529, 0.529)
 		# triggers and bumpers
 		for s in [-1, 1]:
 			var ax_i: int = 6 if s < 0 else 7
 			var tr: Rect2 = Rect2(c + Vector2(s * 150 - 40, -150), Vector2(80, 28))
-			draw_rect(tr, Color(1.0, 0.62, 0.16) if _ax(ax_i) or _on("button", ax_i) else Color(0.22, 0.24, 0.29))
+			draw_rect(tr, Color(1.0, 0.62, 0.16) if _ax(ax_i) or _on("button", ax_i) else Color(0.24, 0.24, 0.24))
 			draw_rect(tr, edge, false)
-			_lbl("LT" if s < 0 else "RT", tr.position + tr.size * 0.5, Color(0.9, 0.9, 0.95))
+			_lbl("LT" if s < 0 else "RT", tr.position + tr.size * 0.5, Color(0.906, 0.906, 0.906))
 			var bb: Rect2 = Rect2(c + Vector2(s * 150 - 50, -118), Vector2(100, 18))
-			draw_rect(bb, Color(1.0, 0.62, 0.16) if _on("button", 4 if s < 0 else 5) else Color(0.24, 0.26, 0.31))
+			draw_rect(bb, Color(1.0, 0.62, 0.16) if _on("button", 4 if s < 0 else 5) else Color(0.26, 0.26, 0.26))
 			draw_rect(bb, edge, false)
-			_lbl("LB" if s < 0 else "RB", bb.position + bb.size * 0.5, Color(0.9, 0.9, 0.95))
+			_lbl("LB" if s < 0 else "RB", bb.position + bb.size * 0.5, Color(0.906, 0.906, 0.906))
 		# body
 		var pts: PoolVector2Array = PoolVector2Array([
 			c + Vector2(-190, -95), c + Vector2(190, -95), c + Vector2(250, -20), c + Vector2(262, 80),
@@ -67,20 +67,20 @@ class PadGraphic extends Control:
 		# left stick
 		var ls: Vector2 = c + Vector2(-130, -35)
 		var lon: bool = _ax(0) or _ax(1) or _on("button", 8)
-		draw_circle(ls, 36, Color(0.1, 0.11, 0.14))
-		draw_circle(ls, 26, Color(1.0, 0.62, 0.16) if lon else Color(0.26, 0.28, 0.34))
-		_lbl("L", ls, Color(0.05, 0.05, 0.06) if lon else Color(0.8, 0.82, 0.88))
+		draw_circle(ls, 36, Color(0.11, 0.11, 0.11))
+		draw_circle(ls, 26, Color(1.0, 0.62, 0.16) if lon else Color(0.281, 0.281, 0.281))
+		_lbl("L", ls, Color(0.051, 0.051, 0.051) if lon else Color(0.821, 0.821, 0.821))
 		# right stick
 		var rs: Vector2 = c + Vector2(60, 40)
 		var ron: bool = _ax(2) or _ax(3) or _on("button", 9)
-		draw_circle(rs, 36, Color(0.1, 0.11, 0.14))
-		draw_circle(rs, 26, Color(1.0, 0.62, 0.16) if ron else Color(0.26, 0.28, 0.34))
-		_lbl("R", rs, Color(0.05, 0.05, 0.06) if ron else Color(0.8, 0.82, 0.88))
+		draw_circle(rs, 36, Color(0.11, 0.11, 0.11))
+		draw_circle(rs, 26, Color(1.0, 0.62, 0.16) if ron else Color(0.281, 0.281, 0.281))
+		_lbl("R", rs, Color(0.051, 0.051, 0.051) if ron else Color(0.821, 0.821, 0.821))
 		# d-pad
 		var dp: Vector2 = c + Vector2(-60, 40)
 		for k in [[12, Vector2(0, -22)], [13, Vector2(0, 22)], [14, Vector2(-22, 0)], [15, Vector2(22, 0)]]:
 			var r: Rect2 = Rect2(dp + k[1] - Vector2(12, 12), Vector2(24, 24))
-			draw_rect(r, Color(1.0, 0.62, 0.16) if _on("button", k[0]) else Color(0.26, 0.28, 0.34))
+			draw_rect(r, Color(1.0, 0.62, 0.16) if _on("button", k[0]) else Color(0.281, 0.281, 0.281))
 			draw_rect(r, edge, false)
 		# face buttons
 		var fb: Vector2 = c + Vector2(130, -35)
@@ -91,8 +91,8 @@ class PadGraphic extends Control:
 		# back / start
 		_btn(c + Vector2(-34, -35), 10, 10, "")
 		_btn(c + Vector2(34, -35), 10, 11, "")
-		_lbl("BACK", c + Vector2(-34, -12), Color(0.6, 0.63, 0.7))
-		_lbl("START", c + Vector2(34, -12), Color(0.6, 0.63, 0.7))
+		_lbl("BACK", c + Vector2(-34, -12), Color(0.629, 0.629, 0.629))
+		_lbl("START", c + Vector2(34, -12), Color(0.629, 0.629, 0.629))
 
 func _ready() -> void:
 	var bg: Control = Bg.new()
@@ -191,7 +191,7 @@ func _ready() -> void:
 func _sb(hot: bool) -> StyleBoxFlat:
 	var b: StyleBoxFlat = StyleBoxFlat.new()
 	b.bg_color = S.CARD_HOT if hot else S.CARD
-	b.border_color = S.ORANGE if hot else Color(0.25, 0.28, 0.36)
+	b.border_color = S.ORANGE if hot else Color(0.28, 0.28, 0.28)
 	b.border_width_left = 6 if hot else 3
 	b.border_width_bottom = 2
 	b.content_margin_left = 18

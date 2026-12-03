@@ -45,8 +45,8 @@ func _draw() -> void:
 		draw_rect(Rect2(poly[0].x, 0, r.size.x - 22.0, r.size.y * 0.42), Color(1, 1, 1, 0.10))
 	else:
 		draw_colored_polygon(poly, S.CARD_HOT if hot else S.CARD)
-		draw_polyline(PoolVector2Array([poly[0], poly[1], poly[2], poly[3], poly[0]]), Color(S.ORANGE.r, S.ORANGE.g, S.ORANGE.b, 0.6) if hot else Color(0.25, 0.28, 0.36, 0.9), 2.0)
-	var tc: Color = Color(0.1, 0.07, 0.02) if sel else S.TEXT
+		draw_polyline(PoolVector2Array([poly[0], poly[1], poly[2], poly[3], poly[0]]), Color(S.ORANGE.r, S.ORANGE.g, S.ORANGE.b, 0.6) if hot else Color(0.28, 0.28, 0.28, 0.9), 2.0)
+	var tc: Color = Color(0.073, 0.073, 0.073) if sel else S.TEXT
 	var sc: Color = Color(0.25, 0.17, 0.05) if sel else S.MUTED
 	var w: float = _fb.get_string_size(big).x
 	draw_string(_fb, Vector2((r.size.x - w) * 0.5, r.size.y * 0.5 + 6.0), big, tc)

@@ -82,8 +82,8 @@ func _build_stage() -> void:
 	var env := WorldEnvironment.new()
 	var e := Environment.new()
 	e.background_mode = Environment.BG_COLOR
-	e.background_color = Color("#07090F")
-	e.ambient_light_color = Color("#22303F")
+	e.background_color = Color("#14161A")
+	e.ambient_light_color = Color("#14161A")
 	e.ambient_light_energy = 0.85
 	e.glow_enabled = true
 	e.glow_intensity = 0.9
@@ -91,34 +91,34 @@ func _build_stage() -> void:
 	_stage_root.add_child(env)
 
 	var key := DirectionalLight.new()
-	key.light_color = Color("#B8E8FF")
+	key.light_color = Color("#F2F2F2")
 	key.light_energy = 1.55
 	key.rotation_degrees = Vector3(-38.0, -34.0, 0.0)
 	_stage_root.add_child(key)
 
 	var rim := OmniLight.new()
-	rim.light_color = Color("#F2A33A")
+	rim.light_color = Color("#E8761A")
 	rim.light_energy = 0.65
 	rim.omni_range = 10.0
 	rim.translation = Vector3(5.2, 2.6, -6.5)
 	_stage_root.add_child(rim)
 
 	var rim2 := OmniLight.new()
-	rim2.light_color = Color("#00E5FF")
+	rim2.light_color = Color("#1E5AC8")
 	rim2.light_energy = 0.28
 	rim2.omni_range = 10.0
 	rim2.translation = Vector3(-5.2, 2.4, -6.0)
 	_stage_root.add_child(rim2)
 
 	var fill := OmniLight.new()
-	fill.light_color = Color("#DCE8FF")
+	fill.light_color = Color("#F2F2F2")
 	fill.light_energy = 0.75
 	fill.omni_range = 14.0
 	fill.translation = Vector3(0.0, 2.2, 6.0)
 	_stage_root.add_child(fill)
 
 	var spot := SpotLight.new()
-	spot.light_color = Color("#FFFFFF")
+	spot.light_color = Color("#F2F2F2")
 	spot.light_energy = 3.4
 	spot.spot_range = 16.0
 	spot.spot_angle = 44.0
@@ -132,7 +132,7 @@ func _build_stage() -> void:
 	pm.size = Vector2(300.0, 300.0)
 	floor_mi.mesh = pm
 	var fm := SpatialMaterial.new()
-	fm.albedo_color = Color("#080A11")
+	fm.albedo_color = Color("#14161A")
 	fm.roughness = 0.35
 	fm.metallic = 0.2
 	floor_mi.material_override = fm
@@ -146,11 +146,11 @@ func _build_stage() -> void:
 	cm.radial_segments = 48
 	disc.mesh = cm
 	var dm := SpatialMaterial.new()
-	dm.albedo_color = Color("#202838")
+	dm.albedo_color = Color("#14161A")
 	dm.metallic = 0.5
 	dm.roughness = 0.34
 	dm.emission_enabled = true
-	dm.emission = Color("#123044")
+	dm.emission = Color("#14161A")
 	dm.emission_energy = 0.12
 	disc.material_override = dm
 	disc.translation = Vector3(0.0, 0.06, 0.0)
@@ -161,7 +161,7 @@ func _build_stage() -> void:
 	wb.size = Vector3(60.0, 16.0, 0.5)
 	wall.mesh = wb
 	var wm := SpatialMaterial.new()
-	wm.albedo_color = Color("#0A0D15")
+	wm.albedo_color = Color("#14161A")
 	wm.roughness = 0.9
 	wall.material_override = wm
 	wall.translation = Vector3(0.0, 8.0, -12.0)
@@ -358,7 +358,7 @@ func _paint() -> void:
 	if car == null:
 		return
 	Audio.play_ui_click()
-	var palette: Array = [Color("#D4AF37"), Color("#14161A"), Color("#F2F2F2"), Color("#C81E1E"), Color("#F2A33A"), Color("#1E5AC8")]
+	var palette: Array = [Color("#D4AF37"), Color("#14161A"), Color("#F2F2F2"), Color("#D42A1E"), Color("#E8761A"), Color("#1E5AC8")]
 	var cur: Dictionary = Progression.get_car_customization(car.id)
 	var hex: String = Game.slot_paint(Game.edit_slot)
 	if hex == "":
@@ -430,7 +430,7 @@ class _Bar extends Control:
 	const S = preload("res://ui/components/ui_style.gd")
 	var label: String = ""
 	var value: float = 0.0
-	var accent: Color = Color("#00E5FF")
+	var accent: Color = Color("#1E5AC8")
 	var _f: DynamicFont
 	var _fv: DynamicFont
 

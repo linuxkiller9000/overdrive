@@ -10,7 +10,7 @@ script = ExtResource( 1 )
 [node name="Bg" type="ColorRect" parent="."]
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color( 0.0392157, 0.0588235, 0.117647, 1 )
+color = Color(0.06, 0.06, 0.06, 1 )
 
 [node name="Center" type="CenterContainer" parent="."]
 anchor_right = 1.0
@@ -27,7 +27,7 @@ custom_constants/separation = 16
 [node name="Title" type="Label" parent="Center/VBox"]
 margin_right = 600.0
 margin_bottom = 24.0
-custom_colors/font_color = Color( 0, 0.898039, 1, 1 )
+custom_colors/font_color = Color(0.11765, 0.35294, 0.78431, 1 )
 text = "LOADING NEON DISTRICT..."
 align = 1
 

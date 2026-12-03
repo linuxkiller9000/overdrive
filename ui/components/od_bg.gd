@@ -9,8 +9,8 @@ func _ready() -> void:
 func _draw() -> void:
 	var w: float = rect_size.x
 	var h: float = rect_size.y
-	var top: Color = Color(0.03, 0.035, 0.05)
-	var bot: Color = Color(0.09, 0.075, 0.07)
+	var top: Color = Color(0.035, 0.035, 0.035)
+	var bot: Color = Color(0.079, 0.079, 0.079)
 	draw_polygon(PoolVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(w, h), Vector2(0, h)]), PoolColorArray([top, top, bot, bot]))
 	# accent glows
 	for i in range(12):
