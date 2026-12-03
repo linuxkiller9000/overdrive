@@ -598,14 +598,10 @@ common/physics_interpolation=true
 
 [rendering]
 
-; one directional light per track owns the whole atlas: 130 m over 4096 px
-; is 3.2 cm/texel; the default 16-quadrant split left 12.7 cm texels (blocky shadows)
-quality/shadows/shadow_atlas_size=4096
-quality/shadows/shadow_atlas_quadrant_subdiv=0
-quality/directional_shadow/size=4096
-quality/directional_shadow/size.mobile=4096
-
 quality/driver/driver_name="GLES2"
 quality/driver/fallback_to_gles2=true
 vram_compression/import_etc2=false
+quality/directional_shadow/size.mobile=4096
 environment/default_clear_color=Color( 0.0392157, 0.0588235, 0.117647, 1 )
+quality/shadows/shadow_atlas_size=4096
+quality/shadows/shadow_atlas_quadrant_subdiv=0

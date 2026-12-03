@@ -329,7 +329,7 @@ static func dijon() -> TrackLook:
 	# warm gold stays, but the old 0.64 warm ambient plus dust fog from 70 m made the
 	# whole frame monochrome tan; harder sun, less ambient, haze pushed out
 	t.ambient_color = Color(0.60, 0.57, 0.52, 1.0)
-	t.ambient_energy = 0.55
+	t.ambient_energy = 0.22
 	t.fog_enabled = true
 	# end stays at 480: the 440 m chunk cull relies on full cover by then
 	t.fog_color = Color(0.68, 0.64, 0.58, 1.0)
@@ -337,7 +337,7 @@ static func dijon() -> TrackLook:
 	t.fog_end = 480.0
 	t.glow_enabled = false
 	t.sun_color = Color(1.0, 0.90, 0.74, 1.0)
-	t.sun_energy = 1.2
+	t.sun_energy = 1.55
 	t.wetness = 0.0
 	t.lut_strength = 0.0
 	t.exposure = 1.0
@@ -354,15 +354,15 @@ static func fuente_alamo() -> TrackLook:
 	# bleached is the brief, but 0.72 warm ambient plus dust fog from 120 m blew the
 	# whole frame out; harder sun, less ambient, haze pushed out keeps it dry, not milk
 	t.ambient_color = Color(0.66, 0.62, 0.54, 1.0)
-	t.ambient_energy = 0.55
+	t.ambient_energy = 0.22
 	t.fog_enabled = true
 	# end stays at 600: the 560 m chunk cull relies on full cover by then
-	t.fog_color = Color(0.78, 0.74, 0.65, 1.0)
+	t.fog_color = Color(0.70, 0.66, 0.58, 1.0)
 	t.fog_begin = 220.0
 	t.fog_end = 600.0
 	t.glow_enabled = false
 	t.sun_color = Color(1.0, 0.96, 0.88, 1.0)
-	t.sun_energy = 1.3
+	t.sun_energy = 1.6
 	t.wetness = 0.0
 	t.lut_strength = 0.0
 	t.exposure = 1.0
