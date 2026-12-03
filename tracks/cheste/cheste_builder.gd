@@ -109,7 +109,12 @@ func _mat_for(mname: String) -> Material:
 	var kind: String = str(inf.get("kind", ""))
 	if kind == "color" or key == "color":
 		var c: Array = inf.get("color", [0.55, 0.55, 0.58])
-		m.albedo_color = Color(c[0], c[1], c[2])
+		# sign faces and painted panels: keep them light and neutral so they read as
+		# signage rather than as a texture that failed to load
+		var cc: Color = Color(c[0], c[1], c[2])
+		if cc.v < 0.72:
+			cc = cc.linear_interpolate(Color(0.82, 0.82, 0.79), 0.78)
+		m.albedo_color = cc
 	else:
 		var tex_path: String = TEX_DIR + str(inf.get("tex", ""))
 		if ResourceLoader.exists(tex_path):

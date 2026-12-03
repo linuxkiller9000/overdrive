@@ -13,9 +13,13 @@ const TYRE_BAND := Color(0.85, 0.12, 0.12)
 const POST_COLOR := Color(0.86, 0.86, 0.84)
 const POST_ROOF := Color(0.72, 0.18, 0.12)
 const STEEL := Color(0.55, 0.57, 0.60)
-const CROWD_A := Color(0.58, 0.60, 0.66)
-const CROWD_B := Color(0.80, 0.44, 0.30)
-const CROWD_C := Color(0.76, 0.77, 0.74)
+const CROWD_A := Color(0.44, 0.45, 0.48)
+const CROWD_B := Color(0.52, 0.33, 0.26)
+const CROWD_C := Color(0.62, 0.63, 0.61)
+# a people texture already licensed in the tree (leillo1975, CC BY 4.0) stands in for
+# the crowd: tiled and mip-averaged it reads as a mass of people at distance instead
+# of white speckle or a flat white slab
+const CROWD_TEX := "res://tracks/jarama/tex/t_hk-people_arbor.png"
 
 var _cache: Dictionary = {}
 
@@ -33,6 +37,37 @@ func _mat(c: Color, rough: float = 0.9) -> SpatialMaterial:
 	m.emission_energy = 1.0
 	_cache[key] = m
 	return m
+
+func _crowd_mat() -> SpatialMaterial:
+	if _cache.has("crowd"):
+		return _cache["crowd"]
+	var m: SpatialMaterial = SpatialMaterial.new()
+	if ResourceLoader.exists(CROWD_TEX):
+		m.albedo_texture = load(CROWD_TEX)
+		m.uv1_scale = Vector3(7.0, 1.0, 1.0)
+		m.flags_transparent = true
+		m.params_use_alpha_scissor = true
+		m.params_alpha_scissor_threshold = 0.4
+		m.params_cull_mode = SpatialMaterial.CULL_DISABLED
+	else:
+		m.albedo_color = CROWD_A
+	m.roughness = 0.95
+	m.metallic = 0.0
+	m.emission_enabled = true
+	m.emission = Color(0.12, 0.12, 0.13)
+	m.emission_energy = 1.0
+	_cache["crowd"] = m
+	return m
+
+func _box_mat(parent: Node, center: Vector3, size: Vector3, basis: Basis, mat: Material) -> MeshInstance:
+	var bm: CubeMesh = CubeMesh.new()
+	bm.size = size
+	var mi: MeshInstance = MeshInstance.new()
+	mi.mesh = bm
+	mi.material_override = mat
+	mi.transform = Transform(basis, center)
+	parent.add_child(mi)
+	return mi
 
 func _box(parent: Node, center: Vector3, size: Vector3, basis: Basis, c: Color) -> MeshInstance:
 	var bm: CubeMesh = CubeMesh.new()
@@ -133,7 +168,9 @@ func build(parent: Node, raw: Array, half_width: float = 6.0) -> void:
 			var h: float = 1.5 + float(tier_i) * 1.4
 			var back: Vector3 = -b4.x * (float(tier_i) * 2.6)
 			_box(root, c4 + back + Vector3(0, h * 0.5, 0), Vector3(34.0, h, 3.0), b4, seat)
-			_box(root, c4 + back + Vector3(0, h + 0.35, 0), Vector3(34.0, 0.7, 3.0), b4, CROWD_C)
+			# crowd on the front face of each tier
+			_box_mat(root, c4 + back - b4.x * 1.42 + Vector3(0, h + 0.55, 0), Vector3(34.0, 1.1, 0.12), b4, _crowd_mat())
+			_box(root, c4 + back + Vector3(0, h + 1.32, 0), Vector3(34.0, 0.3, 3.0), b4, CROWD_C)
 		_box(root, c4 - b4.x * 5.6 + Vector3(0, 6.4, 0), Vector3(35.0, 0.3, 9.0), b4, STEEL)
 
 	print("[Dressing] tyre walls=", placed, " posts + gantry + stands placed")
