@@ -61,9 +61,9 @@ static func apply(meshes: Array, car_id: String, paint: Color, emission_scale: f
 	return mats
 
 # Unmapped car: NEVER touch textured surfaces (wheels, glass and lights must not pick up
-# a whole-car tint); only big flat opaque materials that read as paint (saturated or
-# bright) take the palette. Cars whose body is baked into a texture stay their factory
-# colour until the paint map covers them.
+# a whole-car tint); only big flat opaque SATURATED materials read as paint and take the
+# palette. Bright whites/greys are too often wheels, trim or lights, so they stay factory.
+# Cars whose body is baked into a texture stay their factory colour until the map covers them.
 static func _legacy_entry(mi: MeshInstance, src: Material):
 	if not (src is SpatialMaterial):
 		return null
@@ -73,7 +73,7 @@ static func _legacy_entry(mi: MeshInstance, src: Material):
 	var c: Color = sm.albedo_color
 	if sm.flags_transparent or c.a < 0.95:
 		return null
-	if c.s < 0.45 and c.v < 0.55:
+	if c.s < 0.45:
 		return null
 	var tris := 0
 	for s in range(mi.mesh.get_surface_count()):
