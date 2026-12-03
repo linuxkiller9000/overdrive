@@ -12,6 +12,9 @@ export(int, 2, 4) var player_count: int = 2
 # preview_mode fills each view with a flat panel and a label instead of a camera. It is
 # for rendering and checking the layout without a race running.
 export(bool) var preview_mode: bool = false
+# The race scene's own World, so every view renders the same track and cars instead of
+# each viewport building a world of its own with nothing in it.
+var shared_world: World = null
 onready var grid: Control = $Grid
 
 const GAP := 4.0
@@ -28,7 +31,8 @@ static func layout_rect(i: int, n: int) -> Rect2:
 	if n <= 1:
 		return Rect2(0.0, 0.0, 1.0, 1.0)
 	if n == 2:
-		return Rect2(0.0, 0.0 if i == 0 else half, 1.0, half)
+		# plain left/right, each half full height
+		return Rect2(0.0 if i == 0 else half, 0.0, half, 1.0)
 	if n == 3:
 		if i < 2:
 			return Rect2(0.0 if i == 0 else half, half, half, half)
@@ -50,7 +54,7 @@ func configure_viewports(players: int) -> void:
 	for c in grid.get_children():
 		c.queue_free()
 
-	var shared_world: World = null
+	var world_ref: World = shared_world
 	for i in range(player_count):
 		var r: Rect2 = layout_rect(i, player_count)
 		var vc: ViewportContainer = ViewportContainer.new()
@@ -65,12 +69,12 @@ func configure_viewports(players: int) -> void:
 		vc.margin_bottom = -GAP * 0.5
 		var vp: Viewport = Viewport.new()
 		vp.name = "PlayerViewport%d" % (i + 1)
-		vp.own_world = (i == 0)
+		vp.own_world = (i == 0 and world_ref == null)
 		vp.handle_input_locally = false
-		if i == 0:
-			shared_world = vp.find_world()
-		elif shared_world != null:
-			vp.world = shared_world
+		if world_ref == null and i == 0:
+			world_ref = vp.find_world()
+		if world_ref != null:
+			vp.world = world_ref
 		if preview_mode:
 			var panel: ColorRect = ColorRect.new()
 			panel.color = PREVIEW_COLORS[i % PREVIEW_COLORS.size()]

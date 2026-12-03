@@ -17,6 +17,9 @@ var duel_vehicle = null
 var duel_name: String = ""
 var _duel_curve_len: float = 1.0
 var player_car: ArcadeVehicle = null
+# Split-screen seats. 1 is the normal single player race; 2-4 puts a view per seat on one
+# screen, all in the race scene's own World.
+var players: int = 1
 var lap_tracker: LapTracker
 var _timer: float = 0.0
 var race_time: float = 0.0
@@ -139,6 +142,9 @@ func _rival_for_current_event():
 	return load(p)
 
 func _spawn_grid(ai_count: int, ai_skill: int) -> void:
+	for a in OS.get_cmdline_args():
+		if a.begins_with("--players="):
+			players = int(a.substr(10))
 	var vehicle_scene: PackedScene = load("res://vehicle/Vehicle.tscn")
 	var ai_names: Array = ["Viper", "Kestrel", "Nova", "DriftKing", "Pulse", "Spectre", "Apex"]
 	var total_cars: int = min(8, ai_count + 1)
@@ -188,6 +194,31 @@ func _spawn_grid(ai_count: int, ai_skill: int) -> void:
 			ai.setup(v, track.racing_path.curve, this_skill, rand_range(-3.2, 3.2))
 			add_child(ai)
 			_ai_drivers.append(ai)
+	if players >= 2:
+		_setup_split()
+
+# One view per seat, all sharing this scene's World so the track and the whole field are
+# drawn once. Each view gets its own ChaseCamera on its own car, so a frame proves the seat
+# it belongs to is being driven.
+func _setup_split() -> void:
+	var layer: CanvasLayer = CanvasLayer.new()
+	layer.layer = 5
+	add_child(layer)
+	var ss = (load("res://race/SplitScreen.tscn") as PackedScene).instance()
+	layer.add_child(ss)
+	ss.shared_world = get_world()
+	ss.configure_viewports(players)
+	chase_cam.current = false
+	var seat: int = 0
+	for vc in ss.get_node("Grid").get_children():
+		if seat >= racers.size():
+			break
+		var vp: Viewport = vc.get_child(0)
+		for c in vp.get_children():
+			if c is ChaseCamera:
+				c.target = racers[seat]
+		seat += 1
+	print("[Race] split screen ", players, " seats")
 
 func _start_countdown() -> void:
 	phase = Phase.COUNTDOWN
