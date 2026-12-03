@@ -94,6 +94,10 @@ func _ready() -> void:
 
 	v_audio = VehicleAudio.new()
 	add_child(v_audio)
+	# Engine character follows the car: a 330 km/h hypercar revs higher than a
+	# 200 km/h hatch, so the same four loops read as different machines.
+	var top_kmh: float = float(car_data.get("top_speed_kmh")) if car_data != null else 240.0
+	v_audio.pitch_bias = clamp(0.92 + (top_kmh - 200.0) / 900.0, 0.92, 1.12)
 
 	for child in get_children():
 		if child is ArcadeWheel:
@@ -635,6 +639,8 @@ func trigger_wreck(attacker) -> void:
 	apply_impulse(Vector3.ZERO, Vector3(0.0, mass * 2.0, 0.0))
 	_set_smoke(true)
 	update_damage_visual()
+	if v_audio != null:
+		v_audio.silence_engine()
 	Events.emit_signal("car_destroyed", self)
 
 # Elimination and other mode rules drop a car for good: wrecked on the spot, controls off,
@@ -752,6 +758,8 @@ func respawn_at(t: Transform) -> void:
 	angular_velocity = Vector3.ZERO
 	global_transform = Transform(t.basis.orthonormalized(), t.origin + Vector3(0.0, 0.6, 0.0))
 	sleeping = false
+	if v_audio != null:
+		v_audio.restore_engine()
 
 
 func pickup_powerup(powerup_id: String) -> bool:

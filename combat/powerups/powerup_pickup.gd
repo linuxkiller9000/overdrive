@@ -129,7 +129,28 @@ func _on_body_entered(body: Node) -> void:
 		var v: ArcadeVehicle = body as ArcadeVehicle
 		if v.pickup_powerup(powerup_id):
 			if v.get("v_audio") != null:
-				v.v_audio.play_oneshot("res://audio/sfx/pu_pickup.wav")
+				# Each power-up reads differently on pickup instead of one generic blip.
+				v.v_audio.play_oneshot("res://audio/sfx/pu_pickup.wav", _pickup_pitch(powerup_id))
 			visible = false
 			set_deferred("monitoring", false)
 			_respawn_timer = 6.0
+
+func _pickup_pitch(id: String) -> float:
+	match id:
+		"boost":
+			return 0.92
+		"shield":
+			return 1.26
+		"repair":
+			return 1.12
+		"radial_shockwave":
+			return 0.84
+		"homing_triple":
+			return 1.06
+		"leader_strike":
+			return 1.34
+		"rapid_bolts":
+			return 1.18
+		"mine":
+			return 0.88
+	return 1.0

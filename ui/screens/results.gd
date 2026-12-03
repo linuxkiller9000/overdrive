@@ -21,6 +21,7 @@ var _credits_l: Label
 var _xp_l: Label
 
 func _ready() -> void:
+	Audio.play_music("res://audio/music/menu_neon_pulse.wav")
 	_f_pos = S.font(190)
 	_f_title = S.font(58)
 	_f_big = S.font(64)

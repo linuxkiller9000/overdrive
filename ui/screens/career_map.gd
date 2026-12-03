@@ -32,6 +32,7 @@ var _back_rect: Rect2
 var _time: float = 0.0
 
 func _ready() -> void:
+	Audio.play_music("res://audio/music/menu_neon_pulse.wav")
 	_f_big = S.font(56)
 	_f_num = S.font(34)
 	_f_name = S.font(30)
