@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/TrackData.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+id = "fuente_alamo"
+display_name = "Fuente Alamo"
+environment_name = "FuenteAlamo"
+length_meters = 3852.0
+default_laps = 3
+scene_path = "res://race/Race.tscn"
+tip_text = "Real layout, 3.85 km. Abandoned HRT test circuit in Murcia: tight, dry, unforgiving."
+track_scene_path = "res://tracks/fuente_alamo/FuenteAlamo.tscn"

@@ -114,6 +114,11 @@ _global_script_classes=[ {
 "language": "GDScript",
 "path": "res://race/fan_challenges.gd"
 }, {
+"base": "Spatial",
+"class": "FuenteAlamoBuilder",
+"language": "GDScript",
+"path": "res://tracks/fuente_alamo/fuente_alamo_builder.gd"
+}, {
 "base": "Reference",
 "class": "GutHookScript",
 "language": "GDScript",
@@ -376,6 +381,7 @@ _global_script_class_icons={
 "DriftController": "",
 "EventData": "",
 "FanChallenges": "",
+"FuenteAlamoBuilder": "",
 "GutHookScript": "",
 "GutTest": "",
 "IndustrialDocksBuilder": "",

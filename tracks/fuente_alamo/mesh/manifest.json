@@ -1,0 +1,231 @@
+{
+ "chunk_m": 300.0,
+ "tris": 62463,
+ "chunks": [
+  {
+   "name": "chunk_-1_-2",
+   "ix": -1,
+   "iz": -2,
+   "tris": 226,
+   "materials": 1
+  },
+  {
+   "name": "chunk_-1_-1",
+   "ix": -1,
+   "iz": -1,
+   "tris": 327,
+   "materials": 3
+  },
+  {
+   "name": "chunk_-1_0",
+   "ix": -1,
+   "iz": 0,
+   "tris": 209,
+   "materials": 1
+  },
+  {
+   "name": "chunk_0_-2",
+   "ix": 0,
+   "iz": -2,
+   "tris": 78,
+   "materials": 1
+  },
+  {
+   "name": "chunk_0_-1",
+   "ix": 0,
+   "iz": -1,
+   "tris": 13508,
+   "materials": 13
+  },
+  {
+   "name": "chunk_0_0",
+   "ix": 0,
+   "iz": 0,
+   "tris": 359,
+   "materials": 3
+  },
+  {
+   "name": "chunk_1_-2",
+   "ix": 1,
+   "iz": -2,
+   "tris": 4513,
+   "materials": 9
+  },
+  {
+   "name": "chunk_1_-1",
+   "ix": 1,
+   "iz": -1,
+   "tris": 21572,
+   "materials": 15
+  },
+  {
+   "name": "chunk_1_0",
+   "ix": 1,
+   "iz": 0,
+   "tris": 180,
+   "materials": 2
+  },
+  {
+   "name": "chunk_2_-2",
+   "ix": 2,
+   "iz": -2,
+   "tris": 1826,
+   "materials": 10
+  },
+  {
+   "name": "chunk_2_-1",
+   "ix": 2,
+   "iz": -1,
+   "tris": 14542,
+   "materials": 18
+  },
+  {
+   "name": "chunk_2_0",
+   "ix": 2,
+   "iz": 0,
+   "tris": 197,
+   "materials": 1
+  },
+  {
+   "name": "chunk_3_-2",
+   "ix": 3,
+   "iz": -2,
+   "tris": 241,
+   "materials": 1
+  },
+  {
+   "name": "chunk_3_-1",
+   "ix": 3,
+   "iz": -1,
+   "tris": 4509,
+   "materials": 10
+  },
+  {
+   "name": "chunk_3_0",
+   "ix": 3,
+   "iz": 0,
+   "tris": 176,
+   "materials": 1
+  }
+ ],
+ "materials": {
+  "t_fa-asphalt-finish": {
+   "kind": "single",
+   "tex": "t_fa-asphalt-finish.png",
+   "alpha": false,
+   "repeat": true
+  },
+  "atlas_o0": {
+   "kind": "atlas",
+   "tex": "atlas_o0.png",
+   "alpha": false,
+   "repeat": false
+  },
+  "t_fa-tarmac-wall-g2": {
+   "kind": "single",
+   "tex": "t_fa-tarmac-wall-g2.png",
+   "alpha": true,
+   "repeat": true
+  },
+  "atlas_a0": {
+   "kind": "atlas",
+   "tex": "atlas_a0.png",
+   "alpha": true,
+   "repeat": false
+  },
+  "t_fa-road1-pit": {
+   "kind": "single",
+   "tex": "t_fa-road1-pit.png",
+   "alpha": false,
+   "repeat": true
+  },
+  "color": {
+   "kind": "color",
+   "color": [
+    0.55,
+    0.55,
+    0.58
+   ]
+  },
+  "color__2s": {
+   "kind": "color",
+   "color": [
+    0.55,
+    0.55,
+    0.58
+   ]
+  },
+  "t_fa-fence_arbor__2s": {
+   "kind": "single",
+   "tex": "t_fa-fence_arbor.png",
+   "alpha": true,
+   "repeat": true
+  },
+  "atlas_a0__2s": {
+   "kind": "atlas",
+   "tex": "atlas_a0.png",
+   "alpha": true,
+   "repeat": false
+  },
+  "t_fa-tirewall": {
+   "kind": "single",
+   "tex": "t_fa-tirewall.png",
+   "alpha": false,
+   "repeat": true
+  },
+  "t_fa-asphalt-pit-entry": {
+   "kind": "single",
+   "tex": "t_fa-asphalt-pit-entry.png",
+   "alpha": false,
+   "repeat": true
+  },
+  "t_fa-road1": {
+   "kind": "single",
+   "tex": "t_fa-road1.png",
+   "alpha": false,
+   "repeat": true
+  },
+  "t_fa-asphalt-grass": {
+   "kind": "single",
+   "tex": "t_fa-asphalt-grass.png",
+   "alpha": false,
+   "repeat": true
+  },
+  "t_fa-curb-l": {
+   "kind": "single",
+   "tex": "t_fa-curb-l.png",
+   "alpha": false,
+   "repeat": true
+  },
+  "t_fa-grass": {
+   "kind": "single",
+   "tex": "t_fa-grass.png",
+   "alpha": false,
+   "repeat": true
+  },
+  "t_fa-asphalt": {
+   "kind": "single",
+   "tex": "t_fa-asphalt.png",
+   "alpha": false,
+   "repeat": true
+  },
+  "t_fa-curb-r": {
+   "kind": "single",
+   "tex": "t_fa-curb-r.png",
+   "alpha": false,
+   "repeat": true
+  },
+  "t_fa-gravel": {
+   "kind": "single",
+   "tex": "t_fa-gravel.png",
+   "alpha": false,
+   "repeat": true
+  },
+  "t_fa-tarmac-wall-dark-g2": {
+   "kind": "single",
+   "tex": "t_fa-tarmac-wall-dark-g2.png",
+   "alpha": true,
+   "repeat": true
+  }
+ }
+}

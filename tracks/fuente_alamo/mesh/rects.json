@@ -1,0 +1,310 @@
+{
+ "fa-asphalt-finish": {
+  "rect": [
+   0,
+   216,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 8
+ },
+ "fa-tarmac-wall-g2": {
+  "rect": [
+   0,
+   344,
+   8
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 256,
+  "h": 256,
+  "tris": 7420
+ },
+ "fa-road1-pit": {
+  "rect": [
+   0,
+   608,
+   272
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 98
+ },
+ "pylon1": {
+  "rect": null,
+  "alpha": null,
+  "kind": "color",
+  "w": null,
+  "h": null,
+  "tris": 16
+ },
+ "pylon2": {
+  "rect": null,
+  "alpha": null,
+  "kind": "color",
+  "w": null,
+  "h": null,
+  "tris": 20
+ },
+ "concrete2": {
+  "rect": null,
+  "alpha": null,
+  "kind": "color",
+  "w": null,
+  "h": null,
+  "tris": 8
+ },
+ "pylon3": {
+  "rect": [
+   0,
+   944,
+   272
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 8
+ },
+ "fa-fence_arbor": {
+  "rect": [
+   0,
+   8,
+   8
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 256,
+  "h": 256,
+  "tris": 7718
+ },
+ "fa-tirewall": {
+  "rect": [
+   0,
+   680,
+   272
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 256,
+  "h": 256,
+  "tris": 8586
+ },
+ "fa-asphalt-pit-entry": {
+  "rect": [
+   0,
+   424,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 200
+ },
+ "fa-road1": {
+  "rect": [
+   0,
+   536,
+   272
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 444
+ },
+ "fa-asphalt-grass": {
+  "rect": [
+   0,
+   288,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 128,
+  "h": 128,
+  "tris": 2114
+ },
+ "fa-curb-l": {
+  "rect": [
+   0,
+   496,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 256,
+  "h": 256,
+  "tris": 7254
+ },
+ "fa-grass": {
+  "rect": [
+   0,
+   8,
+   272
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 256,
+  "h": 256,
+  "tris": 13640
+ },
+ "fa-asphalt": {
+  "rect": [
+   0,
+   80,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 128,
+  "h": 128,
+  "tris": 1788
+ },
+ "fa-curb-r": {
+  "rect": [
+   0,
+   760,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 256,
+  "h": 256,
+  "tris": 7896
+ },
+ "fa-gravel": {
+  "rect": [
+   0,
+   272,
+   272
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 256,
+  "h": 256,
+  "tris": 4291
+ },
+ "turn150L": {
+  "rect": [
+   0,
+   152,
+   536
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 2
+ },
+ "back-sign": {
+  "rect": [
+   0,
+   8,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 28
+ },
+ "turn100L": {
+  "rect": [
+   0,
+   8,
+   536
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 8
+ },
+ "turn50L": {
+  "rect": [
+   0,
+   224,
+   536
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 10
+ },
+ "fa-tarmac-wall-dark-g2": {
+  "rect": [
+   0,
+   272,
+   8
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 622
+ },
+ "turn50R": {
+  "rect": [
+   0,
+   296,
+   536
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 6
+ },
+ "turn100R": {
+  "rect": [
+   0,
+   80,
+   536
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 2
+ },
+ "concrete": {
+  "rect": null,
+  "alpha": null,
+  "kind": "color",
+  "w": null,
+  "h": null,
+  "tris": 128
+ },
+ "fa-tree1_n": {
+  "rect": [
+   0,
+   608,
+   8
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 120
+ },
+ "fa-tree2_n": {
+  "rect": [
+   0,
+   680,
+   8
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 28
+ }
+}

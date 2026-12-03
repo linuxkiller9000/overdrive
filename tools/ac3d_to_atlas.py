@@ -180,7 +180,10 @@ def main():
              # Dijon-Prenois stems
              "tr-road1", "tr-grass6", "tr-dirt", "tr-sand", "tr-tirewall",
              "tr-wall", "tr-bar-gr", "tarmac-wall", "barr1", "di-asphalt",
-             "di-aphalt", "di-grass"))
+             "di-aphalt", "di-grass",
+             # Fuente Alamo stems
+             "fa-asphalt", "fa-curb", "fa-grass", "fa-gravel", "fa-road1",
+             "fa-tarmac-wall", "fa-tirewall"))
         cap = cap_for(tris_of[stem], False)
         w = min(pot(img.size[0]), cap)
         h = min(pot(img.size[1]), cap)

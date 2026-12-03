@@ -1,0 +1,21 @@
+[remap]
+
+importer="wavefront_obj"
+type="Mesh"
+path="res://.import/chunk_-1_-1.obj-3b7e9c7c4c8828cf80bb61834e7e36fd.mesh"
+
+[deps]
+
+files=[ "res://.import/chunk_-1_-1.obj-3b7e9c7c4c8828cf80bb61834e7e36fd.mesh" ]
+
+source_file="res://tracks/fuente_alamo/mesh/chunk_-1_-1.obj"
+dest_files=[ "res://.import/chunk_-1_-1.obj-3b7e9c7c4c8828cf80bb61834e7e36fd.mesh", "res://.import/chunk_-1_-1.obj-3b7e9c7c4c8828cf80bb61834e7e36fd.mesh" ]
+
+[params]
+
+scale_mesh=Vector3( 1, 1, 1 )
+offset_mesh=Vector3( 0, 0, 0 )
+optimize_mesh_flags=4286
+generate_tangents=true
+vertex_cache_optimization=true
+octahedral_compression=true

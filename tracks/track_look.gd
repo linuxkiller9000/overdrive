@@ -333,6 +333,28 @@ static func dijon() -> TrackLook:
 	t.exposure = 1.0
 	return t
 
+static func fuente_alamo() -> TrackLook:
+	# Fuente Alamo, Murcia: hard dry midday sun, bleached ground, dusty haze.
+	# No shade, no crowd, the place has been shut for years.
+	var t: TrackLook = day()
+	t.sky_top = Color(0.42, 0.62, 0.88, 1.0)
+	t.sky_horizon = Color(0.86, 0.86, 0.80, 1.0)
+	t.sky_ground = Color(0.55, 0.50, 0.40, 1.0)
+	t.background_color = Color(0.72, 0.78, 0.84, 1.0)
+	t.ambient_color = Color(0.72, 0.68, 0.58, 1.0)
+	t.ambient_energy = 0.72
+	t.fog_enabled = true
+	t.fog_color = Color(0.84, 0.80, 0.70, 1.0)
+	t.fog_begin = 120.0
+	t.fog_end = 600.0
+	t.glow_enabled = false
+	t.sun_color = Color(1.0, 0.96, 0.88, 1.0)
+	t.sun_energy = 1.15
+	t.wetness = 0.0
+	t.lut_strength = 0.0
+	t.exposure = 1.0
+	return t
+
 static func by_name(n: String) -> TrackLook:
 	var k: String = n.to_lower()
 	if k == "day":
@@ -353,4 +375,6 @@ static func by_name(n: String) -> TrackLook:
 		return braga()
 	if k == "dijon":
 		return dijon()
+	if k == "fuente_alamo":
+		return fuente_alamo()
 	return night()
