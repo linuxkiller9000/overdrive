@@ -6,7 +6,7 @@ extends Control
 
 const S = preload("res://ui/components/ui_style.gd")
 const Roster = preload("res://core/car_roster.gd")
-const PAINT_TINT: Shader = preload("res://shaders/car_paint_tint_gles2.shader")
+const CarPainter = preload("res://vehicle/car_painter.gd")
 const PALETTE: Array = ["#D4AF37", "#14161A", "#F2F2F2", "#C81E1E", "#F2A33A", "#1E5AC8"]
 const PALETTE_NAMES: Array = ["GOLD", "BLACK", "WHITE", "RED", "ORANGE", "BLUE"]
 
@@ -199,7 +199,7 @@ func _rebuild() -> void:
 		m.rotation_degrees = Vector3(0.0, 0.0, 0.0)   # models face -Z, the camera sits on +Z
 		_stage.add_child(m)
 		_models.append(m)
-		_paint_model(m, Color(_paint_of(i)))
+		_paint_model(m, Color(_paint_of(i)), cd)
 	_need_plates = true
 	_count_l.text = "%d PLAYER%s" % [players, "" if players == 1 else "S"]
 	var cur = load(_car_path(slot))
@@ -215,33 +215,16 @@ func _colour_name(hex: String) -> String:
 			return str(PALETTE_NAMES[i])
 	return "CUSTOM"
 
-# The car models bake the body colour into their texture, so the paint is a tint over the
-# real texture rather than a flat override: the shape, lights, grille and wheels keep their
-# detail and only the body colour changes. Surfaces with no texture (the glass) are left alone.
-func _paint_model(n: Node, col: Color) -> void:
-	_tint_all(n, col)
-
-func _tint_all(n: Node, col: Color) -> void:
-	if n is MeshInstance:
-		var mi: MeshInstance = n
-		if mi.mesh != null and mi.mesh.get_surface_count() > 0:
-			var src = mi.mesh.surface_get_material(0)
-			if src is SpatialMaterial and (src as SpatialMaterial).albedo_texture != null:
-				# palette paint over the baked texture, shading kept as luminance detail
-				var sm: ShaderMaterial = ShaderMaterial.new()
-				sm.shader = PAINT_TINT
-				sm.set_shader_param("albedo_tex", (src as SpatialMaterial).albedo_texture)
-				sm.set_shader_param("base_color", col)
-				sm.set_shader_param("lum_mean", ArcadeVehicle.paint_lum_mean((src as SpatialMaterial).albedo_texture))
-				mi.material_override = sm
-			else:
-				var mat: SpatialMaterial = SpatialMaterial.new()   # untextured model: paint is the colour
-				mat.albedo_color = col
-				mat.metallic = 0.18
-				mat.roughness = 0.30
-				mi.material_override = mat
-	for c in n.get_children():
-		_tint_all(c, col)
+# Real-car paint: only the body-paint surfaces take the palette colour; glass, wheels,
+# trim, lights and interior keep their own material and colour (shared CarPainter logic).
+func _paint_model(n: Node, col: Color, cd: CarData = null) -> void:
+	var car_id: String = ""
+	if cd != null:
+		var mp: String = cd.model_path_hi if cd.model_path_hi != "" else cd.model_path
+		car_id = mp.get_file().get_basename()
+	var meshes: Array = []
+	CarPainter.collect_meshes(n, meshes)
+	CarPainter.apply(meshes, car_id, col)
 
 func _find_mesh(n: Node) -> MeshInstance:
 	if n is MeshInstance:

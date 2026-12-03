@@ -43,7 +43,7 @@ var _base_ang_damp: float = 0.45
 var _smoke: CPUParticles = null
 const DESTROY_TIME: float = 5.0
 const DMG_SHADER: Shader = preload("res://shaders/car_damage.shader")
-const PAINT_TINT: Shader = preload("res://shaders/car_paint_tint_gles2.shader")
+const CarPainter = preload("res://vehicle/car_painter.gd")
 var drift: DriftController
 var stunt_detector: StuntDetector
 var fx: VehicleFX
@@ -56,34 +56,10 @@ var _paint_mats: Array = []      # per-surface tint materials on the real model
 var _paint_color: Color = Color("#D4AF37")
 var _debug_label: Label = null
 var _has_model: bool = false
+var _model_path_used: String = ""
 var _blob: MeshInstance = null
 var _blob_ray: RayCast = null
 
-# Mean luminance of a paint texture, so the tint shader can normalise the texture's shading
-# around 1.0 instead of multiplying the palette colour down (dark texture = olive gold).
-# Static because the garage and the lobby tint models without an ArcadeVehicle instance.
-static func paint_lum_mean(tex: Texture) -> float:
-	if tex == null:
-		return 0.5
-	var img: Image = tex.get_data()
-	if img == null or img.get_width() == 0:
-		return 0.5
-	# Work on a copy: the source Image backs the texture and must not be resized/decompressed.
-	img = img.duplicate() as Image
-	if img.is_compressed():
-		img.decompress()
-	if img.is_compressed():
-		return 0.5
-	img.convert(Image.FORMAT_RGB8)
-	img.resize(32, 32, Image.INTERPOLATE_BILINEAR)
-	img.lock()
-	var sum: float = 0.0
-	for y in range(32):
-		for x in range(32):
-			var c: Color = img.get_pixel(x, y)
-			sum += 0.299 * c.r + 0.587 * c.g + 0.114 * c.b
-	img.unlock()
-	return clamp(sum / 1024.0, 0.10, 0.90)
 
 func _ready() -> void:
 	if car_data == null:
@@ -145,6 +121,7 @@ func _apply_model() -> void:
 		mp = hp
 	if mp == "" or not ResourceLoader.exists(mp):
 		return
+	_model_path_used = mp
 	print("[Car] ", racer_name, " model ", mp)
 	var ps: PackedScene = load(mp) as PackedScene
 	if ps == null:
@@ -346,20 +323,10 @@ func _apply_body_liner_materials() -> void:
 func _apply_paint_to_model() -> void:
 	if not _has_model:
 		return
-	for m in _body_meshes:
-		var mi: MeshInstance = m
-		if mi == null or mi.mesh == null or mi.mesh.get_surface_count() == 0:
-			continue
-		var src = mi.mesh.surface_get_material(0)
-		if not (src is SpatialMaterial) or (src as SpatialMaterial).albedo_texture == null:
-			continue
-		var sm: ShaderMaterial = ShaderMaterial.new()
-		sm.shader = PAINT_TINT
-		sm.set_shader_param("albedo_tex", (src as SpatialMaterial).albedo_texture)
-		sm.set_shader_param("base_color", _paint_color)
-		sm.set_shader_param("lum_mean", paint_lum_mean((src as SpatialMaterial).albedo_texture))
-		mi.material_override = sm
-		_paint_mats.append(sm)
+	# Paint like a real car: only the surfaces the paint map marks as body paint take the
+	# palette colour; glass, wheels, trim, lights and interior keep their own material.
+	var car_id: String = _model_path_used.get_file().get_basename()
+	_paint_mats = CarPainter.apply(_body_meshes, car_id, _adjusted_paint())
 
 func is_player_seat_two() -> bool:
 	return input_prefix != ""

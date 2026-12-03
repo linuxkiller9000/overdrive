@@ -6,6 +6,7 @@ extends Control
 const S = preload("res://ui/components/ui_style.gd")
 const Act = preload("res://ui/components/od_action.gd")
 const CarRoster = preload("res://core/car_roster.gd")
+const CarPainter = preload("res://vehicle/car_painter.gd")
 
 var cars: Array = []
 var idx: int = 0
@@ -374,22 +375,13 @@ func _paint() -> void:
 		_tint_model(_model, nextc)
 	_apply_car()
 
-# Same palette paint as the race and the lobby: the texture keeps the detail, the colour comes
-# from the palette, so the car in the garage is the car that goes on the grid.
+# Same palette paint as the race and the lobby: only body-paint surfaces take the colour,
+# so the car in the garage is the car that goes on the grid.
 func _tint_model(n: Node, col: Color) -> void:
-	if n is MeshInstance:
-		var mi: MeshInstance = n
-		if mi.mesh != null and mi.mesh.get_surface_count() > 0:
-			var src = mi.mesh.surface_get_material(0)
-			if src is SpatialMaterial and (src as SpatialMaterial).albedo_texture != null:
-				var sm: ShaderMaterial = ShaderMaterial.new()
-				sm.shader = load("res://shaders/car_paint_tint_gles2.shader")
-				sm.set_shader_param("albedo_tex", (src as SpatialMaterial).albedo_texture)
-				sm.set_shader_param("base_color", col)
-				sm.set_shader_param("lum_mean", ArcadeVehicle.paint_lum_mean((src as SpatialMaterial).albedo_texture))
-				mi.material_override = sm
-	for c in n.get_children():
-		_tint_model(c, col)
+	var car_id: String = _model_for.get_file().get_basename()
+	var meshes: Array = []
+	CarPainter.collect_meshes(n, meshes)
+	CarPainter.apply(meshes, car_id, col)
 
 func _find_mesh(n: Node) -> MeshInstance:
 	if n is MeshInstance:
