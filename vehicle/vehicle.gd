@@ -550,6 +550,15 @@ func _read_player_inputs() -> void:
 	steer_input = Input.get_action_strength(input_prefix + "steer_right") - Input.get_action_strength(input_prefix + "steer_left")
 	handbrake_input = Input.is_action_pressed(input_prefix + "handbrake")
 	brake_just_pressed = Input.is_action_just_pressed(input_prefix + "brake")
+	# Touch overlay feeds the main seat only; analog values override keyboard when touched.
+	if input_prefix == "" and has_node("/root/TouchInput"):
+		throttle_input = max(throttle_input, TouchInput.throttle)
+		brake_input = max(brake_input, TouchInput.brake)
+		if TouchInput.steer != 0.0:
+			steer_input = TouchInput.steer
+		handbrake_input = handbrake_input or TouchInput.handbrake
+		var touch_brake: bool = TouchInput.consume_brake_press()
+		brake_just_pressed = brake_just_pressed or touch_brake
 	if InputMap.has_action("respawn") and Input.is_action_just_pressed("respawn") and not is_wrecked:
 		respawn_at(_last_safe_transform)
 

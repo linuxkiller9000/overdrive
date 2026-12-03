@@ -154,6 +154,9 @@ func _ready() -> void:
 	Events.connect("drift_chain_changed", self, "_on_drift_chain_changed")
 	wrong_way_label.visible = false
 	stunt_popup.modulate.a = 0.0
+	if show_mirror:
+		# Main HUD only: touch overlay (self-hides on non-touch devices).
+		add_child(preload("res://ui/hud/touch_controls.gd").new())
 
 	if not has_node("DriftChain"):
 		_drift_chain = DriftChain.new()
