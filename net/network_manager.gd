@@ -123,7 +123,21 @@ puppet func start_race(track_path: String) -> void:
 func _go_race(track_path: String) -> void:
 	Game.selected_track_path = track_path
 	Game.selected_event_path = "res://data/events/neon_district_quick.tres"
+	# A peer can receive start_race while its own menu transition is still in
+	# flight; two SceneLoader changes in the same window collide and the menu
+	# wins, stranding the client outside the race. Let the current change settle,
+	# then verify the race actually arrived and retry once if it did not.
+	_change_race_after_settle()
+
+func _change_race_after_settle() -> void:
+	yield(get_tree(), "idle_frame")
+	yield(get_tree(), "idle_frame")
 	SceneLoader.change_scene("res://race/Race.tscn", true)
+	yield(get_tree().create_timer(2.5), "timeout")
+	var cur: Node = get_tree().current_scene
+	if cur == null or str(cur.filename).find("Race.tscn") == -1:
+		_log("race change lost the scene race, retrying")
+		SceneLoader.change_scene("res://race/Race.tscn", false)
 
 func _log(msg: String) -> void:
 	print("[Net] ", msg)

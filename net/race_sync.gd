@@ -17,6 +17,10 @@ static func _append_log(path: String, line: String) -> void:
 		f.close()
 
 const TICK_RATE_HZ: float = 20.0
+func _ready() -> void:
+	for a in OS.get_cmdline_args():
+		if a.begins_with("--mp-shot="):
+			_shot_every = int(a.substr(10))
 var anti_cheat: ServerAntiCheat = ServerAntiCheat.new()
 var _tick_accum: float = 0.0
 var _last_positions: Dictionary = {}     # server side: peer_id -> last accepted pos
@@ -29,6 +33,7 @@ var _bcasts: int = 0
 var _null_car: int = 0
 var _frames: int = 0
 var _accept_by_sender: Dictionary = {}
+var _shot_every: int = 0     # dev: --mp-shot=<frames> saves the local view to /tmp/mpshot_*.png
 
 func _player_car() -> Spatial:
 	var p: Node = get_parent()
@@ -36,6 +41,10 @@ func _player_car() -> Spatial:
 
 func _physics_process(delta: float) -> void:
 	_frames += 1
+	if _shot_every > 0 and not get_tree().is_network_server() and _frames % _shot_every == 0:
+		var shot: Image = get_viewport().get_texture().get_data()
+		shot.flip_y()
+		shot.save_png("/tmp/mpshot_%d.png" % _frames)
 	if _frames % 60 == 1:
 		var path: String = "/tmp/mp_host.txt" if get_tree().is_network_server() else "/tmp/mp_client.txt"
 		var car0: Spatial = _player_car()
@@ -117,6 +126,32 @@ func _spawn_avatar(peer_id: int, pos: Vector3, rot_y: float) -> void:
 		return
 	m.name = "RemotePeer%d" % peer_id
 	m.global_transform = Transform(Basis(Vector3.UP, rot_y), pos)
+	# Remote players must not read as another red AI car: a blue marker orb
+	# (palette blue #1E5AC8) floats over the avatar's roof.
+	var mark: MeshInstance = MeshInstance.new()
+	var sm: SphereMesh = SphereMesh.new()
+	sm.radius = 0.20
+	sm.height = 0.40
+	mark.mesh = sm
+	var mm: SpatialMaterial = SpatialMaterial.new()
+	mm.flags_unshaded = true
+	mm.albedo_color = Color(0.12, 0.35, 0.78)
+	mark.material_override = mm
+	mark.translation = Vector3(0.0, 2.05, 0.0)
+	m.add_child(mark)
+	var halo: MeshInstance = MeshInstance.new()
+	var hm: SphereMesh = SphereMesh.new()
+	hm.radius = 0.42
+	hm.height = 0.84
+	halo.mesh = hm
+	var hmat: SpatialMaterial = SpatialMaterial.new()
+	hmat.flags_unshaded = true
+	hmat.flags_transparent = true
+	hmat.params_blend_mode = SpatialMaterial.BLEND_MODE_ADD
+	hmat.albedo_color = Color(0.12, 0.35, 0.78, 0.35)
+	halo.material_override = hmat
+	halo.translation = Vector3(0.0, 2.05, 0.0)
+	m.add_child(halo)
 	get_parent().add_child(m)
 	_avatars[peer_id] = m
 	if not _logged.has(peer_id):
