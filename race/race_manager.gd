@@ -20,6 +20,9 @@ var player_car: ArcadeVehicle = null
 # Split-screen seats. 1 is the normal single player race; 2-4 puts a view per seat on one
 # screen, all in the race scene's own World.
 var players: int = 1
+var huds: Array = []          # one HUD per seat in split mode; empty means the single hud
+var seat_cars: Array = []
+var seat_views: Array = []
 var lap_tracker: LapTracker
 var _timer: float = 0.0
 var race_time: float = 0.0
@@ -217,6 +220,9 @@ func _setup_split() -> void:
 		for c in vp.get_children():
 			if c is ChaseCamera:
 				c.target = racers[seat]
+				c.keep_aspect = Camera.KEEP_WIDTH
+		seat_cars.append(racers[seat])
+		seat_views.append(vp)
 		seat += 1
 	print("[Race] split screen ", players, " seats")
 
