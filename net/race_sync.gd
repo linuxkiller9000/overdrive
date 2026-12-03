@@ -228,6 +228,8 @@ func _on_local_powerup_fired(car, powerup_id, forward) -> void:
 
 master func _relay_remote_fire(powerup_id: String, forward: bool) -> void:
 	var sender_id: int = get_tree().get_rpc_sender_id()
+	# Puppet funcs never run on the server, so the host draws the peer's shot itself.
+	_spawn_remote_fire(sender_id, powerup_id, forward)
 	rpc("_spawn_remote_fire", sender_id, powerup_id, forward)
 
 puppet func _spawn_remote_fire(peer_id: int, powerup_id: String, forward: bool) -> void:
