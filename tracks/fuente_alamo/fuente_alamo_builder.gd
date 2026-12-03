@@ -18,6 +18,8 @@ var grid_transforms: Array = []
 const MESH_DIR: String = "res://tracks/fuente_alamo/mesh/"
 const TEX_DIR: String = "res://tracks/fuente_alamo/tex/"
 const CHECKPOINT_SPACING_M: float = 160.0
+# Source is a bare layout, so cheap trackside dressing is generated here.
+const TRACK_DRESSING = preload("res://tracks/track_dressing.gd")
 # Distance culling: the look fogs out at 600 m, so chunks further than this from the
 # camera (centre distance, 30 m hysteresis in ChunkCuller) stay hidden.
 const CULL_DIST_M: float = 560.0
@@ -26,6 +28,7 @@ const CULL_DIST_M: float = 560.0
 # 23k tris of trimesh physics is not worth it, and the barrier surfaces still collide.
 
 var _mat_cache: Dictionary = {}
+var _cl_points: Array = []
 var _mat_info: Dictionary = {}
 var culler: ChunkCuller
 
@@ -38,6 +41,7 @@ func _ready() -> void:
 	_apply_look()
 	_build_path()
 	_build_meshes()
+	TRACK_DRESSING.new().build(self, _cl_points, 6.0)
 
 func _apply_look() -> void:
 	var we: WorldEnvironment = get_node_or_null("WorldEnvironment") as WorldEnvironment
@@ -62,6 +66,7 @@ func _build_path() -> void:
 	var data: Dictionary = parse_json(f.get_as_text())
 	f.close()
 	var pts: Array = data["points"]
+	_cl_points = pts
 	racing_path = Path.new()
 	racing_path.name = "RacingLine"
 	var curve: Curve3D = Curve3D.new()
