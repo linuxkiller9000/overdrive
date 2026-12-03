@@ -368,6 +368,16 @@ static func fuente_alamo() -> TrackLook:
 	t.exposure = 1.0
 	return t
 
+static func jarama() -> TrackLook:
+	# Jarama, Madrid: generic dry-day Spanish light. Same approved ratio as the
+	# other converted circuits: low ambient against a strong sun so faces get a
+	# dark side; day()'s sky, fog and sun colours kept. Sun 1.75: day()'s base
+	# exposure sat near blowout, this keeps the ground mean within ~15 of it.
+	var t: TrackLook = day()
+	t.ambient_energy = 0.22
+	t.sun_energy = 1.75
+	return t
+
 static func cheste() -> TrackLook:
 	# Circuit Ricardo Tormo, Cheste: bright Mediterranean daylight, warm and hazy.
 	# Blue sky washed pale at the horizon, strong high sun, heat shimmer over the asphalt.
@@ -377,14 +387,14 @@ static func cheste() -> TrackLook:
 	t.sky_ground = Color(0.52, 0.50, 0.42, 1.0)
 	t.background_color = Color(0.66, 0.78, 0.90, 1.0)
 	t.ambient_color = Color(0.70, 0.70, 0.66, 1.0)
-	t.ambient_energy = 0.68
+	t.ambient_energy = 0.22
 	t.fog_enabled = true
 	t.fog_color = Color(0.80, 0.84, 0.86, 1.0)
 	t.fog_begin = 130.0
 	t.fog_end = 620.0
 	t.glow_enabled = false
 	t.sun_color = Color(1.0, 0.97, 0.90, 1.0)
-	t.sun_energy = 1.10
+	t.sun_energy = 1.55
 	t.wetness = 0.0
 	t.lut_strength = 0.0
 	t.exposure = 1.0
@@ -412,6 +422,8 @@ static func by_name(n: String) -> TrackLook:
 		return dijon()
 	if k == "fuente_alamo":
 		return fuente_alamo()
+	if k == "jarama":
+		return jarama()
 	if k == "cheste":
 		return cheste()
 	return night()

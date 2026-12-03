@@ -8,7 +8,7 @@ extends Spatial
 # Same interface as NeonDistrictBuilder: racing_path, checkpoints, grid_transforms.
 # GLES2 safe: plain SpatialMaterials, one directional light, no extra lights.
 
-export(String) var look_name: String = "day"
+export(String) var look_name: String = "jarama"
 var look: TrackLook
 
 var racing_path: Path
@@ -20,6 +20,7 @@ const TEX_DIR: String = "res://tracks/jarama/tex/"
 const CHECKPOINT_SPACING_M: float = 160.0
 # Distance culling: Jarama's fog runs out at 1100 m, so the cull is deliberately loose.
 const CULL_DIST_M: float = 900.0
+const CircuitSkyScript = preload("res://tracks/circuit_sky.gd")
 # Physics comes from col_<chunk>.obj files written by the converter (road, kerbs,
 # grass, gravel, barriers, tirewalls). chm-metal catch fencing is excluded on purpose:
 # 23k tris of trimesh physics is not worth it, and the barrier surfaces still collide.
@@ -35,6 +36,7 @@ func _init() -> void:
 func _ready() -> void:
 	look = TrackLook.by_name(look_name)
 	_apply_look()
+	add_child(CircuitSkyScript.create(look, get_node_or_null("DirectionalLight") as DirectionalLight))
 	_build_path()
 	_build_meshes()
 
@@ -54,6 +56,12 @@ func _apply_look() -> void:
 	if dl != null:
 		dl.light_color = look.sun_color
 		dl.light_energy = look.sun_energy
+		# the circuit scenes shipped with shadows off: without cast shadows nothing has a
+		# dark side no matter the ambient ratio. Same proven settings as the proc tracks.
+		dl.shadow_enabled = true
+		dl.directional_shadow_mode = DirectionalLight.SHADOW_ORTHOGONAL
+		dl.directional_shadow_max_distance = 130.0
+		dl.shadow_bias = 0.08
 
 func _build_path() -> void:
 	var f: File = File.new()
@@ -153,11 +161,39 @@ func _build_meshes() -> void:
 			continue
 		var mi: MeshInstance = MeshInstance.new()
 		mi.mesh = mesh
+		# Alpha-scissor surfaces (tree cards, fences, crowd) cast blocky, speckled
+		# shadows: the depth pass runs the same scissor at atlas resolution. The proc
+		# tracks' proven recipe is that cards do not cast, so those surfaces are split
+		# into their own MeshInstance with casting off; cast_shadow is per-instance.
+		var has_alpha: bool = false
+		for i in range(mesh.get_surface_count()):
+			var o0: Material = mesh.surface_get_material(i)
+			var k0: String = o0.resource_name if o0 != null and o0.resource_name != "" else mesh.surface_get_name(i)
+			var inf0: Dictionary = _mat_info.get(k0.replace("__2s", ""), _mat_info.get(k0, {}))
+			if bool(inf0.get("alpha", false)):
+				has_alpha = true
+				break
+		var alpha_mi: MeshInstance = null
+		if has_alpha:
+			alpha_mi = MeshInstance.new()
+			alpha_mi.mesh = ArrayMesh.new()
+			alpha_mi.cast_shadow = GeometryInstance.SHADOW_CASTING_SETTING_OFF
+			mi.mesh = ArrayMesh.new()
 		for i in range(mesh.get_surface_count()):
 			var orig: Material = mesh.surface_get_material(i)
 			var key: String = orig.resource_name if orig != null and orig.resource_name != "" else mesh.surface_get_name(i)
-			mi.set_surface_material(i, _mat_for(key))
+			var inf: Dictionary = _mat_info.get(key.replace("__2s", ""), _mat_info.get(key, {}))
+			var dst: MeshInstance = alpha_mi if (has_alpha and bool(inf.get("alpha", false))) else mi
+			var si: int = i
+			if has_alpha:
+				dst.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, mesh.surface_get_arrays(i))
+				si = dst.mesh.get_surface_count() - 1
+				dst.mesh.surface_set_name(si, mesh.surface_get_name(i))
+			dst.set_surface_material(si, _mat_for(key))
 			surfaces += 1
+		if alpha_mi != null:
+			add_child(alpha_mi)
+			culler.register(alpha_mi)
 		add_child(mi)
 		culler.register(mi)
 		var col_mesh: Mesh = load(MESH_DIR + "col_%d_%d.obj" % [c["ix"], c["iz"]]) as Mesh
