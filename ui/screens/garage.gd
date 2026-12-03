@@ -386,6 +386,7 @@ func _tint_model(n: Node, col: Color) -> void:
 				sm.shader = load("res://shaders/car_paint_tint_gles2.shader")
 				sm.set_shader_param("albedo_tex", (src as SpatialMaterial).albedo_texture)
 				sm.set_shader_param("base_color", col)
+				sm.set_shader_param("lum_mean", ArcadeVehicle.paint_lum_mean((src as SpatialMaterial).albedo_texture))
 				mi.material_override = sm
 	for c in n.get_children():
 		_tint_model(c, col)

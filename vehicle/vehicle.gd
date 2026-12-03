@@ -56,6 +56,34 @@ var _paint_mats: Array = []      # per-surface tint materials on the real model
 var _paint_color: Color = Color("#D4AF37")
 var _debug_label: Label = null
 var _has_model: bool = false
+var _blob: MeshInstance = null
+var _blob_ray: RayCast = null
+
+# Mean luminance of a paint texture, so the tint shader can normalise the texture's shading
+# around 1.0 instead of multiplying the palette colour down (dark texture = olive gold).
+# Static because the garage and the lobby tint models without an ArcadeVehicle instance.
+static func paint_lum_mean(tex: Texture) -> float:
+	if tex == null:
+		return 0.5
+	var img: Image = tex.get_data()
+	if img == null or img.get_width() == 0:
+		return 0.5
+	# Work on a copy: the source Image backs the texture and must not be resized/decompressed.
+	img = img.duplicate() as Image
+	if img.is_compressed():
+		img.decompress()
+	if img.is_compressed():
+		return 0.5
+	img.convert(Image.FORMAT_RGB8)
+	img.resize(32, 32, Image.INTERPOLATE_BILINEAR)
+	img.lock()
+	var sum: float = 0.0
+	for y in range(32):
+		for x in range(32):
+			var c: Color = img.get_pixel(x, y)
+			sum += 0.299 * c.r + 0.587 * c.g + 0.114 * c.b
+	img.unlock()
+	return clamp(sum / 1024.0, 0.10, 0.90)
 
 func _ready() -> void:
 	if car_data == null:
@@ -98,6 +126,7 @@ func _ready() -> void:
 	_apply_model()
 	_setup_lights()
 	_setup_wheels()
+	_setup_blob_shadow()
 	_last_safe_transform = global_transform
 
 	if is_player:
@@ -328,6 +357,7 @@ func _apply_paint_to_model() -> void:
 		sm.shader = PAINT_TINT
 		sm.set_shader_param("albedo_tex", (src as SpatialMaterial).albedo_texture)
 		sm.set_shader_param("base_color", _paint_color)
+		sm.set_shader_param("lum_mean", paint_lum_mean((src as SpatialMaterial).albedo_texture))
 		mi.material_override = sm
 		_paint_mats.append(sm)
 
@@ -363,7 +393,52 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif next_state != NitroSystem.State.IDLE:
 				v_audio.play_oneshot("res://audio/sfx/nitro_boost.wav")
 
+# Soft blob under the car: the 130 m sun shadow map resolves to ~5 cm texels at the car,
+# which stair-steps the contact shadow. A small unshaded gradient quad laid on the road
+# hides the stepping where the eye looks, for one raycast plus one transparent quad per car.
+func _setup_blob_shadow() -> void:
+	_blob_ray = RayCast.new()
+	_blob_ray.cast_to = Vector3(0.0, -4.0, 0.0)
+	_blob_ray.enabled = true
+	add_child(_blob_ray)
+	var img: Image = Image.new()
+	img.create(64, 64, false, Image.FORMAT_RGBA8)
+	img.lock()
+	for y in range(64):
+		for x in range(64):
+			var d: float = Vector2(float(x) - 31.5, float(y) - 31.5).length() / 31.5
+			var a: float = clamp(1.0 - d, 0.0, 1.0)
+			img.set_pixel(x, y, Color(0.0, 0.0, 0.0, a * a))
+	img.unlock()
+	var tex: ImageTexture = ImageTexture.new()
+	tex.create_from_image(img, 0)
+	var mat: SpatialMaterial = SpatialMaterial.new()
+	mat.flags_unshaded = true
+	mat.flags_transparent = true
+	mat.params_cull_mode = SpatialMaterial.CULL_DISABLED
+	mat.albedo_color = Color(0.0, 0.0, 0.0, 0.35)
+	mat.albedo_texture = tex
+	var q: QuadMesh = QuadMesh.new()
+	q.size = Vector2(2.1, 4.3)
+	_blob = MeshInstance.new()
+	_blob.mesh = q
+	_blob.material_override = mat
+	_blob.cast_shadow = MeshInstance.SHADOW_CASTING_SETTING_OFF
+	add_child(_blob)
+
+func _update_blob_shadow() -> void:
+	if _blob == null or _blob_ray == null:
+		return
+	_blob_ray.force_raycast_update()
+	if _blob_ray.is_colliding():
+		_blob.visible = true
+		var p: Vector3 = _blob_ray.get_collision_point() + Vector3(0.0, 0.05, 0.0)
+		_blob.global_transform = Transform(Basis(Vector3(1.0, 0.0, 0.0), -PI * 0.5), p)
+	else:
+		_blob.visible = false
+
 func _physics_process(delta: float) -> void:
+	_update_blob_shadow()
 	if is_wrecked:
 		_wreck_timer -= delta
 		if _wreck_timer <= 0.0:

@@ -6,23 +6,30 @@ render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 // detail and drives the hue from the palette colour, so every car lands on the same six.
 uniform vec4 base_color : hint_color = vec4(0.831, 0.686, 0.216, 1.0);
 uniform sampler2D albedo_tex : hint_albedo;
+// Mean luminance of albedo_tex, measured on the CPU when the material is built. The
+// texture's shading is divided by it, so light and shade vary AROUND the palette colour
+// instead of always below it: a dark baked texture multiplied straight onto gold reads
+// olive-khaki no matter how warm the hue is.
+uniform float lum_mean = 0.5;
 uniform float paint_metallic : hint_range(0.0, 1.0) = 0.20;
 uniform float paint_roughness : hint_range(0.0, 1.0) = 0.34;
 
 void fragment() {
 	vec3 t = texture(albedo_tex, UV).rgb;
 	float l = clamp(dot(t, vec3(0.299, 0.587, 0.114)), 0.0, 1.0);
-	// Half the body keeps the texture's own light and shade (panel lines, haunches, rear deck),
-	// half is flat paint so a graded track cannot pull the hue off the palette. The small neutral
-	// term is what lets a black car read as a car: with no luminance of its own it has no value.
-	ALBEDO = mix(base_color.rgb * (0.15 + 0.76 * l), base_color.rgb, 0.68) + vec3(0.05 * l);
-	// A small self-lit term of the palette colour, so the hue survives a cool key light
-	// (Neon District is the worst case) instead of drifting to khaki. Car paint holding its
-	// colour under any light is the normal look, and this is one line rather than a track change.
-	// Warm-weighted self-lit hue: a neutral term lets the cool sky ambient pull gold
-	// toward khaki on raw-rendered (post-bypassed) circuits; leaning the blue channel
-	// down keeps the palette hue warm in plain daylight.
-	EMISSION = base_color.rgb * vec3(1.0, 0.90, 0.55) * 0.17;
+	// Shading multiplier, mean ~1.0 over the body. Dark trim (glass, grilles) stays dark,
+	// lit panels go above the palette colour, and the flat mix keeps the hue anchored.
+	float ln = clamp(l / max(lum_mean, 0.05), 0.0, 1.8);
+	ALBEDO = base_color.rgb * mix(ln, 1.0, 0.55) + vec3(0.04 * min(ln, 1.0));
+	// Self-lit term of the palette colour, strong enough that the panels the player
+	// actually sees (rear and deck, mostly ambient-lit from the chase camera) hold the
+	// palette value instead of falling to half-bright mud. Car paint holding its colour
+	// under any light is the normal arcade look. Warm-weighted so a cool sky cannot pull
+	// gold to khaki; the warm shift scales with the base colour's own saturation, so
+	// white and grey paints get a neutral term and do not go cream.
+	float base_sat = (max(base_color.r, max(base_color.g, base_color.b)) - min(base_color.r, min(base_color.g, base_color.b))) / max(max(base_color.r, max(base_color.g, base_color.b)), 0.01);
+	vec3 warm = mix(vec3(1.0), vec3(1.0, 0.88, 0.50), clamp(base_sat * 1.3, 0.0, 1.0));
+	EMISSION = base_color.rgb * warm * 0.45 * (0.35 + 0.65 * min(ln, 1.2));
 	METALLIC = paint_metallic;
 	ROUGHNESS = paint_roughness;
 }

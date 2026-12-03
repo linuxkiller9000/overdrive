@@ -232,6 +232,7 @@ func _tint_all(n: Node, col: Color) -> void:
 				sm.shader = PAINT_TINT
 				sm.set_shader_param("albedo_tex", (src as SpatialMaterial).albedo_texture)
 				sm.set_shader_param("base_color", col)
+				sm.set_shader_param("lum_mean", ArcadeVehicle.paint_lum_mean((src as SpatialMaterial).albedo_texture))
 				mi.material_override = sm
 			else:
 				var mat: SpatialMaterial = SpatialMaterial.new()   # untextured model: paint is the colour
