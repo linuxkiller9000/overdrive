@@ -26,8 +26,8 @@ func _ready() -> void:
 
 	if powerup_id == "mine":
 		lifetime = 20.0
-	# Soft additive glow trail in palette colours: orange for homing bolts,
-	# gold for the rest, red for mines.
+	# Palette trail: orange for homing bolts, gold for the rest, red for mines.
+	# Kept mesh-based (no per-projectile texture) so the headless GUT run stays clean.
 	var col: Color = Color("#D4AF37")
 	if powerup_id == "homing_triple":
 		col = Color("#E8761A")
@@ -37,38 +37,22 @@ func _ready() -> void:
 	p.amount = int(max(8, Settings.get_particle_budget() / 2))
 	p.lifetime = 0.22
 	p.direction = Vector3(0.0, 0.0, 1.0)
-	p.spread = 12.0
+	p.spread = 14.0
 	p.initial_velocity = 1.5
 	var ramp: Gradient = Gradient.new()
 	ramp.set_color(0, Color(1, 1, 1, 1))
 	ramp.set_color(1, Color(0, 0, 0, 1))
 	p.color_ramp = ramp
-	var m: QuadMesh = QuadMesh.new()
-	m.size = Vector2(0.75, 0.75)
+	var m: CubeMesh = CubeMesh.new()
+	m.size = Vector3(0.30, 0.30, 0.30)
 	var mat: SpatialMaterial = SpatialMaterial.new()
 	mat.flags_unshaded = true
 	mat.flags_transparent = true
-	mat.params_billboard_mode = SpatialMaterial.BILLBOARD_PARTICLES
 	mat.params_blend_mode = SpatialMaterial.BLEND_MODE_ADD
 	mat.albedo_color = col
-	mat.albedo_texture = _glow_tex()
 	m.material = mat
 	p.mesh = m
 	add_child(p)
-
-static func _glow_tex() -> ImageTexture:
-	var img: Image = Image.new()
-	img.create(32, 32, false, Image.FORMAT_RGBA8)
-	img.lock()
-	for y in range(32):
-		for x in range(32):
-			var d: float = Vector2(float(x) - 15.5, float(y) - 15.5).length() / 16.0
-			var a: float = pow(clamp(1.0 - d, 0.0, 1.0), 2.2)
-			img.set_pixel(x, y, Color(1.0, 1.0, 1.0, a))
-	img.unlock()
-	var tex: ImageTexture = ImageTexture.new()
-	tex.create_from_image(img)
-	return tex
 
 func _physics_process(delta: float) -> void:
 	lifetime -= delta
