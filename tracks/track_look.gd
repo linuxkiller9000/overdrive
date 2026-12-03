@@ -218,6 +218,55 @@ static func snowy() -> TrackLook:
 	t.exposure = 1.0
 	return t
 
+static func desert() -> TrackLook:
+	# Desert canyon: hot late afternoon, dust haze, hard sun, almost no neon.
+	var t: TrackLook = night()
+	t.sky_top = Color(0.360, 0.520, 0.780, 1.0)
+	t.sky_horizon = Color(0.880, 0.720, 0.520, 1.0)
+	t.background_color = Color(0.760, 0.680, 0.560, 1.0)
+	t.ambient_color = Color(0.720, 0.620, 0.500, 1.0)
+	t.ambient_energy = 0.55
+	t.fog_enabled = true
+	t.fog_color = Color(0.820, 0.700, 0.540, 1.0)
+	t.fog_begin = 120.0
+	t.fog_end = 700.0
+	t.glow_enabled = false
+	t.glow_intensity = 0.2
+	t.sun_color = Color(1.0, 0.90, 0.72, 1.0)
+	t.sun_energy = 1.30
+	t.asphalt_color = Color(0.280, 0.250, 0.220, 1.0)
+	t.wetness = 0.0
+	t.lane_dash_color = Color("#F2E6D0")
+	t.neon_colors = [Color("#F2A33A"), Color("#F2F2F2"), Color("#C81E1E"), Color("#FFB800")]
+	t.lut_strength = 0.25
+	t.exposure = 1.02
+	return t
+
+static func coastal() -> TrackLook:
+	# Coastal sunset: low sun on the water, warm haze, long shadows.
+	var t: TrackLook = night()
+	t.sky_top = Color(0.180, 0.260, 0.480, 1.0)
+	t.sky_horizon = Color(0.950, 0.560, 0.320, 1.0)
+	t.background_color = Color(0.520, 0.400, 0.360, 1.0)
+	t.ambient_color = Color(0.560, 0.460, 0.440, 1.0)
+	t.ambient_energy = 0.48
+	t.fog_enabled = true
+	t.fog_color = Color(0.680, 0.480, 0.380, 1.0)
+	t.fog_begin = 90.0
+	t.fog_end = 600.0
+	t.glow_enabled = true
+	t.glow_intensity = 0.35
+	t.sun_color = Color(1.0, 0.72, 0.48, 1.0)
+	t.sun_energy = 1.15
+	t.asphalt_color = Color(0.150, 0.140, 0.150, 1.0)
+	t.wetness = 0.20
+	t.lane_dash_color = Color("#E8DCC8")
+	t.neon_colors = [Color("#F2A33A"), Color("#FFB800"), Color("#00E5FF"), Color("#F2F2F2")]
+	t.ramp_color = Color("#F2A33A")
+	t.lut_strength = 0.30
+	t.exposure = 1.05
+	return t
+
 static func by_name(n: String) -> TrackLook:
 	var k: String = n.to_lower()
 	if k == "day":
@@ -228,4 +277,8 @@ static func by_name(n: String) -> TrackLook:
 		return rainy()
 	if k == "snowy":
 		return snowy()
+	if k == "desert":
+		return desert()
+	if k == "coastal":
+		return coastal()
 	return night()

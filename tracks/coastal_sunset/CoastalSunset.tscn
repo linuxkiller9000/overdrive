@@ -16,6 +16,7 @@ glow_intensity = 0.85
 
 [node name="CoastalSunset" type="Spatial"]
 script = ExtResource( 1 )
+look_name = "coastal"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource( 1 )
