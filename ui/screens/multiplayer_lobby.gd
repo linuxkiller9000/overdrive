@@ -6,6 +6,9 @@ onready var peer_list: Label = $Margin/VBox/PeerList
 onready var host_btn: Button = $Margin/VBox/ControlsRow/HostButton
 onready var track_lbl: Label = $Margin/VBox/PickRow/TrackLabel
 onready var laps_lbl: Label = $Margin/VBox/LapsRow/LapsLabel
+onready var det_env: Label = $Margin/VBox/DetailCard/Pad/Lines/DetailEnv
+onready var det_track: Label = $Margin/VBox/DetailCard/Pad/Lines/DetailTrack
+onready var det_info: Label = $Margin/VBox/DetailCard/Pad/Lines/DetailInfo
 onready var track_prev: Button = $Margin/VBox/PickRow/PrevTrack
 onready var track_next: Button = $Margin/VBox/PickRow/NextTrack
 onready var laps_prev: Button = $Margin/VBox/LapsRow/PrevLaps
@@ -14,6 +17,7 @@ onready var laps_next: Button = $Margin/VBox/LapsRow/NextLaps
 var _tracks: Array = []     # [{path, name, env, km}]
 var _track_i: int = 0
 var _laps: int = 3
+var _peer_count: int = 0
 
 func _ready() -> void:
 	Net.connect("peer_list_updated", self, "_on_peers_updated")
@@ -62,6 +66,9 @@ func _refresh() -> void:
 	var t: Dictionary = _tracks[int(clamp(_track_i, 0, _tracks.size() - 1))]
 	track_lbl.text = "%s  //  %s  //  %.2f km" % [str(t["env"]).to_upper(), str(t["name"]), float(t["km"])]
 	laps_lbl.text = str(_laps)
+	det_env.text = str(t["env"]).to_upper()
+	det_track.text = str(t["name"])
+	det_info.text = "%.2f KM  //  %d LAPS  //  DRIVERS: YOU + %d" % [float(t["km"]), _laps, _peer_count]
 	var editable: bool = _is_host()
 	for b in [track_prev, track_next, laps_prev, laps_next]:
 		b.disabled = not editable
@@ -128,6 +135,8 @@ func _on_BackButton_pressed() -> void:
 	SceneLoader.change_scene("res://ui/screens/MainMenu.tscn")
 
 func _on_peers_updated(p: Dictionary) -> void:
+	_peer_count = p.size()
+	_refresh()
 	var lines: Array = []
 	for id in p.keys():
 		var info: Dictionary = p[id]
