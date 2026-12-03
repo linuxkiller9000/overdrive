@@ -2,6 +2,7 @@ class_name RaceManager
 extends Spatial
 
 const Roster = preload("res://core/car_roster.gd")
+const ModeCtl = preload("res://race/mode_controller.gd")
 
 enum Phase { INTRO, COUNTDOWN, RACING, FINISHED }
 
@@ -21,6 +22,8 @@ var _timer: float = 0.0
 var race_time: float = 0.0
 var total_laps: int = 3
 var _ai_drivers: Array = []
+var mode_ctl = null
+var _mode_reason: String = ""
 
 func _swap_track_if_needed() -> void:
 	var path: String = Game.selected_track_path
@@ -58,7 +61,22 @@ func _ready() -> void:
 		_duel_curve_len = max(1.0, track.racing_path.curve.get_baked_length())
 	_place_pickups()
 	Events.connect("car_eliminated", self, "_on_car_eliminated")
-	_spawn_grid(ev.ai_count if ev != null else 7, ev.ai_skill if ev != null else 1)
+	mode_ctl = ModeCtl.new()
+	mode_ctl.name = "ModeController"
+	add_child(mode_ctl)
+	mode_ctl.setup(self, ev)
+	if mode_ctl.active:
+		mode_ctl.connect("finished", self, "_on_mode_finished")
+		print("[Mode] ", mode_ctl.mode, " target ", mode_ctl.target, " clock ", mode_ctl.time_left)
+		if hud != null and mode_ctl.mode == "Time Attack":
+			hud.pos_label.visible = false   # there is nobody to be first of
+		if hud != null and not mode_ctl.uses_laps():
+			# the clock and the target decide these, so a lap count would be a lie
+			hud.lap_label.visible = false
+	var ai_n: int = ev.ai_count if ev != null else 7
+	if mode_ctl.mode == "Time Attack":
+		ai_n = 0   # the clock is the only opponent
+	_spawn_grid(ai_n, ev.ai_skill if ev != null else 1)
 	Audio.play_music("res://audio/music/race_overdrive_rush.wav")
 	_start_countdown()
 
@@ -166,9 +184,10 @@ func _physics_process(delta: float) -> void:
 	elif phase == Phase.RACING:
 		race_time += delta
 		var curve: Curve3D = track.racing_path.curve
+		var laps_end_race: bool = mode_ctl == null or not mode_ctl.active or mode_ctl.uses_laps()
 		for r in racers:
 			var finished: bool = lap_tracker.update_racer(r, track.checkpoints)
-			if finished and r == player_car:
+			if finished and r == player_car and laps_end_race:
 				_finish_race()
 				return
 		var ordered: Array = PositionTracker.sort_racers(racers)
@@ -185,9 +204,22 @@ func _physics_process(delta: float) -> void:
 				var gap_m: float = (p_off - r_off) + float(lap_gap) * _duel_curve_len
 				hud.set_duel(duel_name, gap_m)
 			hud.update_hud(player_car, player_pos, racers.size(), total_laps, race_time, RespawnHelper.is_wrong_way(player_car, curve))
+		if mode_ctl != null and mode_ctl.active:
+			mode_ctl.step(delta)
+			if phase != Phase.RACING:
+				return
+			if hud != null:
+				hud.set_mode_readout(mode_ctl.readout())
 		if post_fx != null:
 			if is_instance_valid(post_fx):
 				post_fx.update_speed_effects(player_car.speed_kmh / max(1.0, player_car.car_data.top_speed_kmh), player_car.nitro.state != NitroSystem.State.IDLE)
+
+# A mode rule ended the race (last car standing, clock out, target hit).
+func _on_mode_finished(reason: String) -> void:
+	if phase != Phase.RACING:
+		return
+	_mode_reason = reason
+	_finish_race()
 
 func _finish_race() -> void:
 	phase = Phase.FINISHED
@@ -218,6 +250,11 @@ func _finish_race() -> void:
 		rewards["career"] = true
 		rewards["event_title"] = str(ev.title)
 		rewards["total_stars"] = Progression.get_total_career_stars()
+	if mode_ctl != null and mode_ctl.active:
+		var extra: Dictionary = mode_ctl.result_extra()
+		for k in extra.keys():
+			result[k] = extra[k]
+		result["mode_reason"] = _mode_reason
 	result["rewards"] = rewards
 	Game.last_race_results = result
 	SceneLoader.change_scene("res://ui/screens/Results.tscn")

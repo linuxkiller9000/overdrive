@@ -516,6 +516,19 @@ func trigger_wreck(attacker) -> void:
 	update_damage_visual()
 	Events.emit_signal("car_destroyed", self)
 
+# Elimination and other mode rules drop a car for good: wrecked on the spot, controls off,
+# and it never respawns even when respawn-after-destroy is on in settings.
+func eliminate_for_good() -> void:
+	if eliminated:
+		return
+	eliminated = true
+	controls_enabled = false
+	if not is_wrecked:
+		trigger_wreck(self)
+	_wreck_timer = 1e9
+	linear_damp = 4.0
+	angular_damp = 4.0
+
 func _set_smoke(on: bool) -> void:
 	if _smoke == null:
 		if not on:

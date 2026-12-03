@@ -25,3 +25,8 @@ export(String) var blueprint_car: String = ""
 export(String) var car_class: String = ""
 export(String) var desc: String = ""
 export(String) var rival_id: String = ""
+
+# mode numbers: Knockdown = takedowns, Gate Drift = score, Time Attack = par seconds.
+# mode_seconds is the clock for Knockdown, Infected and Gate Drift. 0 = the mode default.
+export(int) var mode_target: int = 0
+export(float) var mode_seconds: float = 0.0

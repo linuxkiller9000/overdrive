@@ -173,6 +173,12 @@ func evaluate_stars(ev, result: Dictionary) -> int:
 				ok = float(takedowns) >= need
 			"time":
 				ok = race_time <= need
+			"score":
+				ok = float(int(result.get("mode_score", 0))) >= need
+			"gates":
+				ok = float(int(result.get("mode_gates", 0))) >= need
+			"win":
+				ok = str(result.get("mode_reason", "")) == "win"
 		if ok:
 			stars += 1
 	return int(min(3, stars))

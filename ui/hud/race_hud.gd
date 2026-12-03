@@ -264,3 +264,37 @@ func set_duel(name: String, gap_m: float) -> void:
 	_duel_l.text = "DUEL  %s   %s%d m" % [name.to_upper(), sign_txt, d]
 	_duel_l.add_color_override("font_color", S.GREEN if gap_m >= 0.0 else S.RED)
 	_duel_l.visible = true
+
+# Mode readout for Elimination / Knockdown / Infected / Time Attack / Gate Drift.
+# Floats above the power-up chips: one line that matters, one line of context.
+var _mode_l: Label = null
+var _mode_sub: Label = null
+
+func set_mode_readout(d: Dictionary) -> void:
+	if not _fonts_ok:
+		return
+	if _mode_l == null:
+		_mode_l = Label.new()
+		_mode_l.align = Label.ALIGN_CENTER
+		_mode_l.set_anchors_and_margins_preset(Control.PRESET_CENTER_BOTTOM)
+		_mode_l.margin_left = -420.0
+		_mode_l.margin_right = 420.0
+		_mode_l.margin_top = -274.0
+		_mode_l.margin_bottom = -214.0
+		add_child(_mode_l)
+		S.float_label(_mode_l, 42, S.TEXT)
+		_intro(_mode_l, 0, 70, 0.45)
+		_mode_sub = Label.new()
+		_mode_sub.align = Label.ALIGN_CENTER
+		_mode_sub.set_anchors_and_margins_preset(Control.PRESET_CENTER_BOTTOM)
+		_mode_sub.margin_left = -420.0
+		_mode_sub.margin_right = 420.0
+		_mode_sub.margin_top = -212.0
+		_mode_sub.margin_bottom = -178.0
+		add_child(_mode_sub)
+		S.float_label(_mode_sub, 22, S.MUTED, false)
+		_intro(_mode_sub, 0, 70, 0.5)
+	_mode_l.text = str(d.get("line", ""))
+	_mode_l.add_color_override("font_color", d.get("accent", S.TEXT))
+	_mode_sub.text = str(d.get("sub", ""))
+	_mode_sub.add_color_override("font_color", S.RED if bool(d.get("warn", false)) else S.MUTED)
