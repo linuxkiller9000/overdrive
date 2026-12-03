@@ -94,6 +94,7 @@ func _ready() -> void:
 
 	v_audio = VehicleAudio.new()
 	add_child(v_audio)
+	add_to_group("vehicles")
 	# Engine character follows the car: a 330 km/h hypercar revs higher than a
 	# 200 km/h hatch, so the same four loops read as different machines.
 	var top_kmh: float = float(car_data.get("top_speed_kmh")) if car_data != null else 240.0
@@ -597,15 +598,17 @@ func _on_body_entered(body: Node) -> void:
 		var rel_speed: float = (linear_velocity - other.linear_velocity).length() * 3.6
 		if rel_speed >= 42.0 and (speed_kmh > other.speed_kmh + 15.0 or nitro.state == NitroSystem.State.SHOCKWAVE):
 			if other.inventory != null and other.inventory.has_shield():
+				# A shielded ram is not a takedown: no popup, no slow-mo, no boom sound.
 				other._shield_absorb_cue()
+				v_audio.play_oneshot("res://audio/sfx/shield_absorb.wav")
 			else:
 				takedowns_count += 1
 				nitro.add_nitro(45.0, "TAKEDOWN")
 				other.trigger_wreck(self)
-			Events.emit_signal("takedown", self, other)
-			v_audio.play_oneshot("res://audio/sfx/takedown_boom.wav")
-			if is_player:
-				Input.start_joy_vibration(0, 0.6, 0.8, 0.28)
+				Events.emit_signal("takedown", self, other)
+				v_audio.play_oneshot("res://audio/sfx/takedown_boom.wav")
+				if is_player:
+					Input.start_joy_vibration(0, 0.6, 0.8, 0.28)
 	elif body is StaticBody:
 		if OS.get_environment("DBGWALL") != "":
 			print("[wall] ", body.name, " ", body.get_path(), " kmh=", speed_kmh, " pos=", global_transform.origin)
@@ -620,6 +623,36 @@ func _on_body_entered(body: Node) -> void:
 				linear_velocity = StuntDetector.apply_wall_glance(linear_velocity, n.normalized(), 0.90)
 				fx.trigger_sparks(Vector3(0.9 * sign(steer_input if steer_input != 0.0 else 1.0), 0.4, 0.0))
 				v_audio.play_oneshot("res://audio/sfx/impact_heavy.wav")
+
+# The wreck blast is visual; this gives it the physical half so a takedown in a
+# pack moves the cars around it without wrecking them. Impulse only: no damage,
+# so it can never chain into a second wreck.
+const BLAST_RADIUS: float = 9.0
+const BLAST_PUSH_N: float = 1100.0
+
+# Falloff for the wreck blast, pulled out so the numbers can be tested without
+# running physics: full push next to the wreck, nothing at the radius.
+func _blast_push_for(dist: float, dir: Vector3) -> Vector3:
+	if dist >= BLAST_RADIUS:
+		return Vector3.ZERO
+	return dir * BLAST_PUSH_N * (1.0 - dist / BLAST_RADIUS)
+
+func _takedown_blast() -> void:
+	var origin: Vector3 = global_transform.origin
+	for n in get_tree().get_nodes_in_group("vehicles"):
+		if n == self or not (n is RigidBody):
+			continue
+		var v = n
+		if v.get("is_wrecked") == true:
+			continue
+		var d: float = origin.distance_to(v.global_transform.origin)
+		if d > BLAST_RADIUS:
+			continue
+		var dir: Vector3 = v.global_transform.origin - origin
+		dir.y = 0.0
+		if dir.length() < 0.1:
+			dir = Vector3(0.0, 0.0, 1.0)
+		v.apply_impulse(_blast_push_for(d, dir.normalized()), Vector3(0.0, 0.9 * (1.0 - d / BLAST_RADIUS), 0.0))
 
 func trigger_wreck(attacker) -> void:
 	if is_wrecked:
@@ -636,6 +669,7 @@ func trigger_wreck(attacker) -> void:
 	linear_damp = 3.0
 	angular_damp = 3.0
 	fx.trigger_explosion()
+	_takedown_blast()
 	apply_impulse(Vector3.ZERO, Vector3(0.0, mass * 2.0, 0.0))
 	_set_smoke(true)
 	update_damage_visual()
