@@ -17,7 +17,10 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rect_min_size = Vector2(W, H)
 	_can_draw = VisualServer.get_video_adapter_name() != ""
-	live = _can_draw and Settings.quality_preset != Settings.PRESET_LOW
+	# Live at every preset: the fallback glass reads as a broken black panel in
+	# daylight, and default quality is LOW, so almost nobody ever saw the mirror.
+	# Cost is one 512x108 world render per frame the mirror is on screen.
+	live = _can_draw
 	# rounded, slightly pinched mirror outline
 	var pts: Array = []
 	var r: float = 34.0

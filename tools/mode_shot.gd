@@ -45,6 +45,8 @@ func _ready() -> void:
 		var parts: PoolStringArray = _slotpaint.split(",")
 		for i in range(parts.size()):
 			Game.set_slot_paint(i, str(parts[i]))
+	if "--hq" in OS.get_cmdline_args():
+		Settings.quality_preset = Settings.PRESET_HIGH
 	Settings.assist_mode = true
 	Engine.time_scale = _tscale
 	_race = (load("res://race/Race.tscn") as PackedScene).instance()
@@ -132,6 +134,61 @@ func _process(_d: float) -> void:
 	if _n == _frames - 1 and _race != null and _race.has_method("seat_debug"):
 		_race.seat_debug()
 	if _n == _frames:
+		var cam: Camera = get_viewport().get_camera()
+		if cam != null:
+			var sp: Vector2 = Vector2(1650, 580)
+			var ro: Vector3 = cam.project_ray_origin(sp)
+			var rn: Vector3 = cam.project_ray_normal(sp)
+			var ss: PhysicsDirectSpaceState = cam.get_world().direct_space_state
+			var hit: Dictionary = ss.intersect_ray(ro, ro + rn * 800.0, [], 0x7FFFFFFF, true, true)
+			print("[pick] hit=", hit)
+			if hit.has("collider"):
+				var c = hit["collider"]
+				print("[pick] collider path=", c.get_path())
+		if cam != null:
+			var track = _race.get_node_or_null("NeonDistrict")
+			if track == null:
+				track = _race.get_child(0)
+			for mi in track.get_children():
+				if mi is MeshInstance and mi.visible:
+					var a: AABB = mi.get_aabb()
+					var wc: Vector3 = mi.global_transform.xform(a.position + a.size * 0.5)
+					var we: Vector3 = mi.global_transform.xform(a.position + a.size)
+					if not cam.is_position_behind(wc):
+						var sp2: Vector2 = cam.unproject_position(wc)
+						if sp2.x > 1200 and sp2.y > 400 and sp2.y < 750:
+							print("[proj] ", mi.name, " screen=", sp2, " world_c=", wc, " world_end=", we)
+		if cam != null:
+			var bar: Rect2 = Rect2(1480, 545, 340, 75)
+			var all_mi: Array = []
+			_find_mi(get_tree().root, all_mi)
+			for mi in all_mi:
+				if not (mi as MeshInstance).visible:
+					continue
+				var a: AABB = (mi as MeshInstance).get_aabb()
+				var gt: Transform = (mi as MeshInstance).global_transform
+				var r: Rect2 = Rect2(1e9, 1e9, 0, 0)
+				var behind: int = 0
+				for cx in [0.0, 1.0]:
+					for cy in [0.0, 1.0]:
+						for cz in [0.0, 1.0]:
+							var wp: Vector3 = gt.xform(a.position + Vector3(a.size.x * cx, a.size.y * cy, a.size.z * cz))
+							if cam.is_position_behind(wp):
+								behind += 1
+								continue
+							var pp: Vector2 = cam.unproject_position(wp)
+							r.position.x = min(r.position.x, pp.x)
+							r.position.y = min(r.position.y, pp.y)
+							r.end.x = max(r.end.x, pp.x)
+							r.end.y = max(r.end.y, pp.y)
+				if behind < 8 and r.intersects(bar):
+					print("[hit] ", (mi as Node).get_path(), " screenAABB=", r)
+		var ctrls: Array = []
+		_collect_ctrls(get_tree().root, ctrls)
+		for c in ctrls:
+			var r: Rect2 = (c as Control).get_global_rect()
+			if r.size.x > 40 and r.size.y > 10 and (c as Control).modulate.a > 0.05:
+				print("[UI] ", c.get_path(), " rect=", r)
 		var img: Image = get_viewport().get_texture().get_data()
 		img.flip_y()
 		if _race.player_car != null:
@@ -140,3 +197,15 @@ func _process(_d: float) -> void:
 				" gates ", _race.mode_ctl.gates, " race_time ", int(_race.race_time))
 		print("[mode_shot] wrote ", _out, " err=", img.save_png(_out))
 		get_tree().quit()
+
+func _collect_ctrls(n: Node, out: Array) -> void:
+	if n is Control and n.visible:
+		out.append(n)
+	for c in n.get_children():
+		_collect_ctrls(c, out)
+
+func _find_mi(n: Node, out: Array) -> void:
+	if n is MeshInstance:
+		out.append(n)
+	for c in n.get_children():
+		_find_mi(c, out)
