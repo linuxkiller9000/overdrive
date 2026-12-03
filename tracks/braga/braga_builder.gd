@@ -202,7 +202,13 @@ func _build_meshes() -> void:
 		var col_mesh: Mesh = load(MESH_DIR + "col_%d_%d.obj" % [c["ix"], c["iz"]]) as Mesh
 		if col_mesh != null:
 			var carr: Array = col_mesh.surface_get_arrays(0)
-			col_faces.append_array(carr[Mesh.ARRAY_VERTEX])
+			var cverts: PoolVector3Array = carr[Mesh.ARRAY_VERTEX]
+			var cidx: PoolIntArray = carr[Mesh.ARRAY_INDEX]
+			if cidx != null and cidx.size() > 0:
+				for ci in cidx:
+					col_faces.append(cverts[ci])
+			else:
+				col_faces.append_array(cverts)
 	if col_faces.size() >= 3:
 		var sb: StaticBody = StaticBody.new()
 		sb.name = "TrackCollision"
