@@ -50,6 +50,9 @@ var drift: DriftController
 var stunt_detector: StuntDetector
 var fx: VehicleFX
 var v_audio: VehicleAudio
+# Per-seat input. Godot actions are global, so each seat reads its own action names:
+# seat one is "" (accelerate, brake, ...), seat two is "p2_" (p2_accelerate, p2_brake, ...).
+var input_prefix: String = ""
 var paint_material: ShaderMaterial
 var _paint_mats: Array = []      # per-surface tint materials on the real model
 var _paint_color: Color = Color("#D4AF37")
@@ -356,6 +359,9 @@ func _apply_paint_to_model() -> void:
 		mi.material_override = sm
 		_paint_mats.append(sm)
 
+func is_player_seat_two() -> bool:
+	return input_prefix != ""
+
 func set_paint_color(col: Color) -> void:
 	_paint_color = col
 	if paint_material != null:
@@ -495,11 +501,11 @@ func _read_player_inputs() -> void:
 		steer_input = 0.0
 		handbrake_input = false
 		return
-	throttle_input = 1.0 if Settings.assist_mode else Input.get_action_strength("accelerate")
-	brake_input = Input.get_action_strength("brake")
-	steer_input = Input.get_action_strength("steer_right") - Input.get_action_strength("steer_left")
-	handbrake_input = Input.is_action_pressed("handbrake")
-	brake_just_pressed = Input.is_action_just_pressed("brake")
+	throttle_input = 1.0 if (Settings.assist_mode and not is_player_seat_two()) else Input.get_action_strength(input_prefix + "accelerate")
+	brake_input = Input.get_action_strength(input_prefix + "brake")
+	steer_input = Input.get_action_strength(input_prefix + "steer_right") - Input.get_action_strength(input_prefix + "steer_left")
+	handbrake_input = Input.is_action_pressed(input_prefix + "handbrake")
+	brake_just_pressed = Input.is_action_just_pressed(input_prefix + "brake")
 	if InputMap.has_action("respawn") and Input.is_action_just_pressed("respawn") and not is_wrecked:
 		respawn_at(_last_safe_transform)
 

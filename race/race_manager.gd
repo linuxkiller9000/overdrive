@@ -154,7 +154,8 @@ func _spawn_grid(ai_count: int, ai_skill: int) -> void:
 	var rival = _rival_for_current_event()
 	for i in range(total_cars):
 		var v: ArcadeVehicle = vehicle_scene.instance() as ArcadeVehicle
-		v.is_player = (i == 0)
+		v.is_player = (i < players)   # a split-screen seat is a player, not an AI car
+		v.input_prefix = "" if i == 0 else ("p2_" if i == 1 else "p%d_" % (i + 1))
 		v.racer_name = "YOU" if i == 0 else ai_names[(i - 1) % ai_names.size()]
 		if i == 1 and rival != null:
 			v.racer_name = str(rival.display_name)
@@ -188,6 +189,8 @@ func _spawn_grid(ai_count: int, ai_skill: int) -> void:
 			player_car = v
 			chase_cam.target = v
 		else:
+			if i < players:
+				continue   # a split-screen seat is a person, not an AI: no driver is attached
 			var ai: AIDriver = AIDriver.new()
 			var this_skill: int = ai_skill
 			if i == 1 and rival != null:
@@ -208,10 +211,16 @@ func _setup_split() -> void:
 	layer.layer = 5
 	add_child(layer)
 	var ss = (load("res://race/SplitScreen.tscn") as PackedScene).instance()
-	layer.add_child(ss)
+	# configure before it enters the tree so _ready builds the views once. Calling it a second
+	# time left the first set of viewports queued for deletion but still returned by
+	# get_children() in the same frame, so the seat references pointed at nodes that were about
+	# to be freed and the visible views had no camera target at all.
 	ss.shared_world = get_world()
-	ss.configure_viewports(players)
+	ss.player_count = players
+	layer.add_child(ss)
 	chase_cam.current = false
+	if hud != null:
+		hud.visible = false   # each seat draws its own, inside its own view
 	var seat: int = 0
 	for vc in ss.get_node("Grid").get_children():
 		if seat >= racers.size():
@@ -220,10 +229,43 @@ func _setup_split() -> void:
 		for c in vp.get_children():
 			if c is ChaseCamera:
 				c.target = racers[seat]
+		var h2 = (load("res://ui/hud/RaceHUD.tscn") as PackedScene).instance()
+		vp.add_child(h2)
+		h2.set_compact(true)   # after add_child: _ready has to have built the mirror first
+		huds.append(h2)
 		seat_cars.append(racers[seat])
 		seat_views.append(vp)
 		seat += 1
 	print("[Race] split screen ", players, " seats")
+
+func seat_debug() -> void:
+	for i in range(seat_cars.size()):
+		var car = seat_cars[i]
+		var vp: Viewport = seat_views[i]
+		var cam_d: float = -1.0
+		var cam_origin = Vector3.ZERO
+		for c in vp.get_children():
+			if c is ChaseCamera:
+				cam_d = c.global_transform.origin.distance_to(car.global_transform.origin)
+				cam_origin = c.global_transform.origin
+		var mi: MeshInstance = null
+		for n in car.get_children():
+			mi = _find_mi(n)
+			if mi != null:
+				break
+		var aabb: Vector3 = Vector3.ZERO
+		if mi != null and mi.mesh != null:
+			aabb = mi.mesh.get_aabb().size
+		print("[seat] ", i, " car=", car.racer_name, " scale=", car.car_data.get("model_scale"), " aabb=", aabb, " camdist=", cam_d, " campos=", cam_origin, " carpos=", car.global_transform.origin)
+
+func _find_mi(n: Node) -> MeshInstance:
+	if n is MeshInstance:
+		return n as MeshInstance
+	for c in n.get_children():
+		var r: MeshInstance = _find_mi(c)
+		if r != null:
+			return r
+	return null
 
 func _start_countdown() -> void:
 	phase = Phase.COUNTDOWN
@@ -235,6 +277,8 @@ func _physics_process(delta: float) -> void:
 		_timer -= delta
 		if hud != null:
 			hud.set_countdown(int(ceil(_timer)))
+			for h in huds:
+				h.set_countdown(int(ceil(_timer)))
 		if _timer <= 0.0:
 			phase = Phase.RACING
 			Audio.play_sfx("res://audio/ui/countdown_go.wav")
@@ -256,7 +300,12 @@ func _physics_process(delta: float) -> void:
 		var player_pos: int = ordered.find(player_car) + 1
 		for ai in _ai_drivers:
 			ai.set_rubberband(player_car.race_progress - ai.vehicle.race_progress)
-		if hud != null:
+		for k in range(huds.size()):
+			var seat_car = seat_cars[k]
+			var pos_k: int = ordered.find(seat_car) + 1
+			huds[k].set_map_data(curve, racers, seat_car)
+			huds[k].update_hud(seat_car, pos_k, racers.size(), total_laps, race_time, RespawnHelper.is_wrong_way(seat_car, curve))
+		if hud != null and hud.visible:
 			hud.set_map_data(curve, racers, player_car)
 			if duel_vehicle != null and is_instance_valid(duel_vehicle):
 				# distance along the racing line, plus whole laps, in metres

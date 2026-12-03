@@ -50,6 +50,13 @@ func _ready() -> void:
 	_race = (load("res://race/Race.tscn") as PackedScene).instance()
 	add_child(_race)
 	_act("accelerate", true)
+	# seat two drives from its own action set, so a split frame proves both seats are live
+	# seat two: a real key event (I) rather than an InputEventAction, which does not update
+	# action strength, so this proves the p2 action set actually drives the second car
+	var k2: InputEventKey = InputEventKey.new()
+	k2.scancode = KEY_I
+	k2.pressed = true
+	Input.parse_input_event(k2)
 	if _drift and _race.player_car != null:
 		# A real slide needs a driver that stays on the road, and llvmpipe renders too few frames for
 		# keyboard-style steering to hold a line. Hand the player car to the racing-line AI instead.
@@ -122,6 +129,8 @@ func _process(_d: float) -> void:
 		print("[dbg] n=", _n, " manual=", _manual, " isplayer=", pc.is_player, " ctrl=", pc.controls_enabled, " wreck=", pc.is_wrecked, " throttle=", pc.throttle_input, " drift=", _drift, " sliding=", _sliding, " hb_in=", pc.handbrake_input,
 			" steer=", pc.steer_input, " kmh=", int(pc.speed_kmh), " drift=", pc.drift.is_drifting,
 			" score=", _race.mode_ctl.score)
+	if _n == _frames - 1 and _race != null and _race.has_method("seat_debug"):
+		_race.seat_debug()
 	if _n == _frames:
 		var img: Image = get_viewport().get_texture().get_data()
 		img.flip_y()

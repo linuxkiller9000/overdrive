@@ -148,6 +148,13 @@ func _build_ui() -> void:
 	_hint_l.rect_size = Vector2(1400, 30)
 	_hint_l.align = Label.ALIGN_LEFT
 
+	# Two people on one keyboard: each seat has its own action set, so the keys are shown
+	# next to the pad rather than hidden in a menu.
+	var seats: Label = _label("P1  W A S D / ARROWS     P2  I J K L", 18, S.ORANGE, false)
+	seats.rect_position = Vector2(72, 966)
+	seats.rect_size = Vector2(1400, 26)
+	seats.align = Label.ALIGN_LEFT
+
 # ---------------------------------------------------------------- players
 
 func _car_path(i: int) -> String:

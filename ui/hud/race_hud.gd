@@ -18,6 +18,7 @@ const MirrorScript = preload("res://ui/hud/rear_mirror.gd")
 var _duel_l: Label = null
 const S = preload("res://ui/components/ui_style.gd")
 var _mirror: Control = null
+var _compact: bool = false
 var _timer: Label = null
 var _spd: Label = null
 var _spd_unit: Label = null
@@ -89,6 +90,13 @@ func _style_floating() -> void:
 	_intro(_timer, 0, -60, 0.35)
 	_intro(_spd, 120, 0, 0.3)
 	_intro(_spd_unit, 120, 0, 0.4)
+
+# Split-screen seats are half a screen wide: the rear mirror sits over the position readout
+# and on a dark track renders black anyway, so a seat HUD drops it and keeps the numbers.
+func set_compact(on: bool) -> void:
+	_compact = on
+	if _mirror != null:
+		_mirror.visible = not on
 
 func _ready() -> void:
 	_style_floating()
