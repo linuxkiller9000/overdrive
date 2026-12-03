@@ -107,7 +107,7 @@ func _spawn(painted: bool) -> void:
 		CarPainter.collect_meshes(m, meshes)
 		var mp: String = cd.model_path_hi if cd.model_path_hi != "" else cd.model_path
 		var id: String = mp.get_file().get_basename()
-		var mats: Array = CarPainter.apply(meshes, id, _paint)
+		var mats: Array = CarPainter.apply(meshes, id, _paint, 1.0, 0.20, 0.34, m)
 		_report["mats"] = mats.size()
 	_waiting = 3
 

@@ -56,6 +56,7 @@ var _paint_mats: Array = []      # per-surface tint materials on the real model
 var _paint_color: Color = Color("#D4AF37")
 var _debug_label: Label = null
 var _has_model: bool = false
+var _model_inst: Spatial = null
 var _model_path_used: String = ""
 var _blob: MeshInstance = null
 var _blob_ray: RayCast = null
@@ -139,6 +140,7 @@ func _apply_model() -> void:
 	# the wheel raycast origins sit 0.42 above the tyre contact line at rest, body origin is at the car centre
 	inst.translation = Vector3(0.0, float(car_data.get("model_y")), 0.0)
 	vis.add_child(inst)
+	_model_inst = inst
 	_collect_meshes(inst)
 	_apply_paint_to_model()
 	_apply_fit()
@@ -326,7 +328,7 @@ func _apply_paint_to_model() -> void:
 	# Paint like a real car: only the surfaces the paint map marks as body paint take the
 	# palette colour; glass, wheels, trim, lights and interior keep their own material.
 	var car_id: String = _model_path_used.get_file().get_basename()
-	_paint_mats = CarPainter.apply(_body_meshes, car_id, _adjusted_paint())
+	_paint_mats = CarPainter.apply(_body_meshes, car_id, _adjusted_paint(), 1.0, 0.20, 0.34, _model_inst)
 
 func is_player_seat_two() -> bool:
 	return input_prefix != ""

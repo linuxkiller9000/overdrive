@@ -381,7 +381,7 @@ func _tint_model(n: Node, col: Color) -> void:
 	var car_id: String = _model_for.get_file().get_basename()
 	var meshes: Array = []
 	CarPainter.collect_meshes(n, meshes)
-	CarPainter.apply(meshes, car_id, col)
+	CarPainter.apply(meshes, car_id, col, 1.0, 0.20, 0.34, n)
 
 func _find_mesh(n: Node) -> MeshInstance:
 	if n is MeshInstance:

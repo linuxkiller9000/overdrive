@@ -24,6 +24,17 @@ uniform float force_paint : hint_range(0.0, 1.0) = 0.0;
 // Which texel keys are active: 0 = hue key only, 1 = bright key only (white/silver
 // bodies), 2 = both (liveries: coloured paint panels and a white/silver base on one texture).
 uniform float bright_key : hint_range(0.0, 2.0) = 0.0;
+// Wheel guard: wheels are NEVER paint, even when they share the body mesh (mapped or
+// fallback cars). Two axle cylinders in car-canonical space: x = center y, y = center z,
+// z = radius, w = enabled. mesh_to_car maps mesh-local vertices into that space.
+uniform vec4 wheel0 = vec4(0.0, 0.0, 0.0, 0.0);
+uniform vec4 wheel1 = vec4(0.0, 0.0, 0.0, 0.0);
+uniform mat4 mesh_to_car = mat4(1.0);
+varying vec3 car_pos;
+
+void vertex() {
+	car_pos = (mesh_to_car * vec4(VERTEX, 1.0)).xyz;
+}
 
 float hue_of(vec3 c) {
 	float mx = max(c.r, max(c.g, c.b));
@@ -68,6 +79,24 @@ void fragment() {
 		w = w_bright;
 	}
 	w = max(w, force_paint);
+	// Zero the paint weight inside the wheel cylinders. The guard stops a little under
+	// the axle top (dy < 0.35r) so the fender lip above the wheel keeps its paint.
+	if (wheel0.w > 0.5) {
+		float dy0 = car_pos.y - wheel0.x;
+		float dz0 = car_pos.z - wheel0.y;
+		float r0 = wheel0.z * 0.95;
+		if (dy0 * dy0 + dz0 * dz0 < r0 * r0 && dy0 < 0.35 * wheel0.z) {
+			w = 0.0;
+		}
+	}
+	if (wheel1.w > 0.5) {
+		float dy1 = car_pos.y - wheel1.x;
+		float dz1 = car_pos.z - wheel1.y;
+		float r1 = wheel1.z * 0.95;
+		if (dy1 * dy1 + dz1 * dz1 < r1 * r1 && dy1 < 0.35 * wheel1.z) {
+			w = 0.0;
+		}
+	}
 	// Shading multiplier, mean ~1.0 over the paint. Dark seams stay dark, lit panels go
 	// above the palette colour, and the small flat mix anchors the hue. Opaque throughout.
 	float ln = clamp(l / max(lum_mean, 0.05), 0.0, 1.8);
