@@ -48,3 +48,31 @@ benches old code.
 `tools/test_all.sh` is the other half of the gate: script parse check, the GUT
 unit suite in `tests/unit/`, the static GLES2 and roster audit, then a 45 s
 headless race with the bot driving and a hard fail on any `SCRIPT ERROR`.
+
+## Spa-Francorchamps baseline (jarama-wip, e944b42)
+
+The Spa conversion is the heaviest circuit in the tree: 132k triangles of AC3D
+geometry from the Speed Dreams recreation, 61 chunks at 300 m, 74 standalone
+and atlas textures. Measured on the same llvmpipe harness as the gate
+(1280x720, 12 s window, 2 s warmup, bot driving):
+
+| metric | budget | Spa | gate |
+| --- | --- | --- | --- |
+| draw calls, average per frame | 260 | 259.5 (max 292) | pass |
+| vertices, average per frame | 1,400,000 | 805,092 | pass |
+| video memory, peak | 140 MB | 144.8 MB | **over by 3%** |
+
+Draw calls came down from 338 to 259.5 across this pass: the race scene no
+longer builds NeonDistrict alongside the selected track (-38), the chunk
+culler now measures chunk-centre distance with 30 m hysteresis and culls at
+380 m against a 400 m fog end (-40), and every Spa texture imports VRAM
+compressed (mode=1, 74/74). Vertices are 805k, well inside budget.
+
+Video memory is the one remaining breach and it is recorded rather than
+fixed: 144.8 MB against a 140 MB budget. Texture payload is only 6.1 MB of
+compressed .stex, so the peak is dominated by render targets and the frame
+buffers, not by Spa's textures. Chunking finer (150 m, 184 chunks) made draw
+calls worse (296 avg) for the same vram, so 300 m chunks stand.
+
+Anything that makes Spa heavier from here is a regression against this
+baseline, not against the Neon District numbers at the top of this file.
