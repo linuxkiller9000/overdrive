@@ -176,7 +176,11 @@ def main():
              "spa-tirewall", "spa-barrier", "chm-metal",
              # Braga (Vasco Sameiro) stems
              "aa-road", "aa-grass", "asphalt-finish", "tr-curb", "tr-barrier",
-             "tr-concrete", "az-wall-fence"))
+             "tr-concrete", "az-wall-fence",
+             # Dijon-Prenois stems
+             "tr-road1", "tr-grass6", "tr-dirt", "tr-sand", "tr-tirewall",
+             "tr-wall", "tr-bar-gr", "tarmac-wall", "barr1", "di-asphalt",
+             "di-aphalt", "di-grass"))
         cap = cap_for(tris_of[stem], False)
         w = min(pot(img.size[0]), cap)
         h = min(pot(img.size[1]), cap)

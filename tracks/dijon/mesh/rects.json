@@ -1,0 +1,734 @@
+{
+ "di-asphalt-l-pit_entry": {
+  "rect": [
+   0,
+   896,
+   144
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 316
+ },
+ "tr-road1": {
+  "rect": [
+   0,
+   272,
+   544
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 256,
+  "h": 256,
+  "tris": 3342
+ },
+ "tr-bar-gr": {
+  "rect": [
+   0,
+   488,
+   272
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 128,
+  "h": 128,
+  "tris": 1078
+ },
+ "tr-wall_nmm": {
+  "rect": [
+   0,
+   760,
+   272
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 128,
+  "h": 128,
+  "tris": 2326
+ },
+ "pylon1": {
+  "rect": [
+   0,
+   432,
+   280
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 16
+ },
+ "pylon2": {
+  "rect": [
+   0,
+   504,
+   280
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 20
+ },
+ "pylon3": {
+  "rect": [
+   0,
+   576,
+   280
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 8
+ },
+ "turn150R": {
+  "rect": [
+   0,
+   8,
+   808
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 6
+ },
+ "back-sign": {
+  "rect": [
+   0,
+   408,
+   144
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 18
+ },
+ "di-asphalt-lines": {
+  "rect": [
+   0,
+   8,
+   280
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 128,
+  "h": 128,
+  "tris": 1628
+ },
+ "tr-curb-r": {
+  "rect": [
+   0,
+   648,
+   280
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 256,
+  "h": 256,
+  "tris": 20236
+ },
+ "tr-tirewall": {
+  "rect": [
+   0,
+   680,
+   544
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 256,
+  "h": 256,
+  "tris": 3388
+ },
+ "tr-barrier": {
+  "rect": [
+   0,
+   624,
+   272
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 128,
+  "h": 128,
+  "tris": 2432
+ },
+ "turn100R": {
+  "rect": [
+   0,
+   944,
+   544
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 6
+ },
+ "tr-grass6": {
+  "rect": [
+   0,
+   8,
+   544
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 256,
+  "h": 256,
+  "tris": 118371
+ },
+ "turn50R": {
+  "rect": [
+   0,
+   80,
+   808
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 6
+ },
+ "tr-sand": {
+  "rect": [
+   0,
+   608,
+   544
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 415
+ },
+ "tr-dirt": {
+  "rect": [
+   0,
+   912,
+   280
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 204
+ },
+ "tr-road1-pit": {
+  "rect": [
+   0,
+   536,
+   544
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 192
+ },
+ "concrete2": {
+  "rect": [
+   0,
+   752,
+   144
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 8
+ },
+ "concrete": {
+  "rect": [
+   0,
+   616,
+   144
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 128,
+  "h": 128,
+  "tris": 1110
+ },
+ "di-aphalt-finish": {
+  "rect": [
+   0,
+   824,
+   144
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 2
+ },
+ "pc-tree1_n": {
+  "rect": [
+   0,
+   432,
+   8
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 256,
+  "h": 256,
+  "tris": 12168
+ },
+ "pc-treeg1_n": {
+  "rect": [
+   0,
+   8,
+   272
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 256,
+  "h": 256,
+  "tris": 5748
+ },
+ "pc-tree7_n": {
+  "rect": [
+   0,
+   696,
+   8
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 128,
+  "h": 128,
+  "tris": 932
+ },
+ "treeUGLIES02_n": {
+  "rect": [
+   0,
+   144,
+   536
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 638
+ },
+ "hk-people_arbor": {
+  "rect": [
+   0,
+   296,
+   8
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 128,
+  "h": 128,
+  "tris": 1796
+ },
+ "flamencos1": {
+  "rect": [
+   0,
+   144,
+   280
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 56
+ },
+ "poutre3_arbor_n": {
+  "rect": [
+   0,
+   272,
+   272
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 231
+ },
+ "treeUGLIES01_n": {
+  "rect": [
+   0,
+   8,
+   536
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 128,
+  "h": 128,
+  "tris": 1164
+ },
+ "BDBanque": {
+  "rect": [
+   0,
+   80,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 220
+ },
+ "BrushedStainlessSteels": {
+  "rect": [
+   0,
+   288,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 128,
+  "h": 128,
+  "tris": 1560
+ },
+ "SEMA02": {
+  "rect": [
+   0,
+   8,
+   144
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 32,
+  "h": 32,
+  "tris": 1728
+ },
+ "OBJA24_arbor_n": {
+  "rect": [
+   0,
+   80,
+   8
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 96
+ },
+ "218": {
+  "rect": [
+   0,
+   8,
+   8
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 44
+ },
+ "Ambulance": {
+  "rect": [
+   0,
+   8,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 188
+ },
+ "hk-fence_arbor": {
+  "rect": [
+   0,
+   224,
+   8
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 792
+ },
+ "new-stairs2": {
+  "rect": [
+   0,
+   288,
+   280
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 44
+ },
+ "BRDGA": {
+  "rect": [
+   0,
+   152,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 128,
+  "h": 128,
+  "tris": 2376
+ },
+ "CRNC": {
+  "rect": [
+   0,
+   568,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 64
+ },
+ "CRNF": {
+  "rect": [
+   0,
+   712,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 32
+ },
+ "CRNA": {
+  "rect": [
+   0,
+   424,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 88
+ },
+ "WHEEL": {
+  "rect": [
+   0,
+   336,
+   144
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 352
+ },
+ "CRNB": {
+  "rect": [
+   0,
+   496,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 272
+ },
+ "RoyalOil": {
+  "rect": [
+   0,
+   928,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 56
+ },
+ "CRND": {
+  "rect": [
+   0,
+   640,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 40
+ },
+ "truck_arbor_speedy_n": {
+  "rect": [
+   0,
+   360,
+   536
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 144
+ },
+ "chm-metal": {
+  "rect": [
+   0,
+   480,
+   144
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 128,
+  "h": 128,
+  "tris": 2520
+ },
+ "truck_arbor_cylos_n": {
+  "rect": [
+   0,
+   288,
+   536
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 144
+ },
+ "truck_arbor_ctd_n": {
+  "rect": [
+   0,
+   216,
+   536
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 144
+ },
+ "lap-tower": {
+  "rect": [
+   0,
+   216,
+   280
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 42
+ },
+ "STAIRS": {
+  "rect": [
+   0,
+   48,
+   144
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 32,
+  "tris": 8
+ },
+ "tarmac-wall-2-g2": {
+  "rect": [
+   0,
+   416,
+   272
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 216
+ },
+ "barr1": {
+  "rect": [
+   0,
+   152,
+   8
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 8
+ },
+ "spectator": {
+  "rect": [
+   0,
+   344,
+   272
+  ],
+  "alpha": true,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 8
+ },
+ "SpeedDreams1": {
+  "rect": [
+   0,
+   120,
+   144
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 8
+ },
+ "poutre4": {
+  "rect": [
+   0,
+   360,
+   280
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 8
+ },
+ "TENTG": {
+  "rect": [
+   0,
+   192,
+   144
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 156
+ },
+ "TENTH": {
+  "rect": [
+   0,
+   264,
+   144
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 32,
+  "tris": 48
+ },
+ "LOGO_DIAMOND": {
+  "rect": [
+   0,
+   784,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 12
+ },
+ "LOGO_HIGHTEAR": {
+  "rect": [
+   0,
+   856,
+   8
+  ],
+  "alpha": false,
+  "kind": "atlas",
+  "w": 64,
+  "h": 64,
+  "tris": 32
+ }
+}

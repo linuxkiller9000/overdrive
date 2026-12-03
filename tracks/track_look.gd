@@ -311,6 +311,28 @@ static func braga() -> TrackLook:
 	t.exposure = 1.0
 	return t
 
+static func dijon() -> TrackLook:
+	# Dijon-Prenois, Burgundy: warm late-afternoon sun with dust haze in the air.
+	# Low golden light, hazy warm horizon, long shadows across the Parabolique.
+	var t: TrackLook = day()
+	t.sky_top = Color(0.38, 0.55, 0.75, 1.0)
+	t.sky_horizon = Color(0.85, 0.78, 0.64, 1.0)
+	t.sky_ground = Color(0.42, 0.38, 0.30, 1.0)
+	t.background_color = Color(0.62, 0.68, 0.78, 1.0)
+	t.ambient_color = Color(0.66, 0.62, 0.55, 1.0)
+	t.ambient_energy = 0.64
+	t.fog_enabled = true
+	t.fog_color = Color(0.80, 0.76, 0.66, 1.0)
+	t.fog_begin = 70.0
+	t.fog_end = 480.0
+	t.glow_enabled = false
+	t.sun_color = Color(1.0, 0.90, 0.74, 1.0)
+	t.sun_energy = 1.0
+	t.wetness = 0.0
+	t.lut_strength = 0.0
+	t.exposure = 1.0
+	return t
+
 static func by_name(n: String) -> TrackLook:
 	var k: String = n.to_lower()
 	if k == "day":
@@ -329,4 +351,6 @@ static func by_name(n: String) -> TrackLook:
 		return spa()
 	if k == "braga":
 		return braga()
+	if k == "dijon":
+		return dijon()
 	return night()

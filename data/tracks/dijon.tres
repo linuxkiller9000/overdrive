@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/TrackData.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+id = "dijon"
+display_name = "Dijon-Prenois"
+environment_name = "Dijon"
+length_meters = 3805.0
+default_laps = 3
+scene_path = "res://race/Race.tscn"
+tip_text = "Real layout, 3.80 km. Fast sweepers and one very long Parabolique."
+track_scene_path = "res://tracks/dijon/Dijon.tscn"
