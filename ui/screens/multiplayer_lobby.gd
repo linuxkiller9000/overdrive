@@ -23,6 +23,12 @@ func _ready() -> void:
 	Net.connect("peer_list_updated", self, "_on_peers_updated")
 	Net.connect("connection_status_changed", self, "_on_status_changed")
 	Net.connect("lobby_pick_updated", self, "_on_pick_updated")
+	# Same asphalt backdrop the other hub screens use, instead of flat black.
+	var bg: Control = preload("res://ui/components/od_bg.gd").new()
+	bg.anchor_right = 1.0
+	bg.anchor_bottom = 1.0
+	add_child(bg)
+	move_child(bg, 0)
 	_load_tracks()
 	_laps = max(1, Game.quick_laps)
 	_refresh()
