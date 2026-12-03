@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/TrackData.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+id = "spa_francorchamps"
+display_name = "Spa-Francorchamps"
+environment_name = "Spa"
+length_meters = 7011.0
+default_laps = 2
+scene_path = "res://race/Race.tscn"
+tip_text = "Real layout, 7.01 km. Flat through Eau Rouge, brave into Blanchimont."
+track_scene_path = "res://tracks/spa/Spa.tscn"

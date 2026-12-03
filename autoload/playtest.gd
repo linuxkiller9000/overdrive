@@ -48,6 +48,8 @@ func _ready() -> void:
 			bench_warmup = max(0.0, float(arg.split("=")[1]))
 		elif arg.begins_with("--bench-out="):
 			bench_out = arg.split("=")[1]
+		elif arg.begins_with("--track="):
+			Game.selected_track_path = arg.split("=")[1]
 	if bench_secs > 0.0:
 		# Same workload every run: straight into a race with the bot driving.
 		Game.is_auto_race_test = true

@@ -3,6 +3,10 @@ extends Spatial
 # Usage: godot --path . res://tools/track_shots.tscn -- --out=/tmp/ts --ds=40,250,640,800
 var _poses: Array = []
 var _out: String = "/tmp/ts"
+var _scene_path: String = "res://tracks/procedural/ProcJarama.tscn"
+var _cl_path: String = "res://tracks/jarama/centerline.json"
+var _flat: bool = false
+var _tint: bool = false
 var _k: int = 0
 var _frames: int = 0
 var _cam: Camera
@@ -17,11 +21,23 @@ func _ready() -> void:
 			ds = []
 			for t in a.substr(5).split(","):
 				ds.append(float(t))
+		if a.begins_with("--scene="):
+			_scene_path = a.substr(8)
+		if a.begins_with("--cl="):
+			_cl_path = a.substr(5)
+		if a == "--flat":
+			_flat = true
+		if a == "--tint":
+			_tint = true
 	Directory.new().make_dir_recursive(_out)
-	_track = load("res://tracks/procedural/ProcJarama.tscn").instance()
+	_track = load(_scene_path).instance()
 	add_child(_track)
+	if _flat:
+		_unshade(_track)
+	if _tint:
+		_tint_by_class(_track)
 	var f: File = File.new()
-	f.open("res://tracks/jarama/centerline.json", File.READ)
+	f.open(_cl_path, File.READ)
 	var pts: Array = parse_json(f.get_as_text())["points"]
 	f.close()
 	var acc: float = 0.0
@@ -42,10 +58,45 @@ func _ready() -> void:
 		fw = fw.normalized()
 		_poses.append([p - fw * 9.0 + Vector3(0, 3.4, 0), pb + Vector3(0, 1.0, 0)])
 	_cam = Camera.new()
-	_cam.far = 650.0
+	_cam.far = 700.0
 	_cam.fov = 70.0
 	add_child(_cam)
 	_cam.current = true
+
+func _unshade(n: Node) -> void:
+	if n is MeshInstance:
+		var mi: MeshInstance = n as MeshInstance
+		if mi.mesh != null:
+			for i in range(mi.mesh.get_surface_count()):
+				var m = mi.get_surface_material(i)
+				if m is SpatialMaterial:
+					var u: SpatialMaterial = m.duplicate()
+					u.flags_unshaded = true
+					mi.set_surface_material(i, u)
+	for c in n.get_children():
+		_unshade(c)
+
+func _tint_by_class(n: Node) -> void:
+	if n is MeshInstance:
+		var mi: MeshInstance = n as MeshInstance
+		if mi.mesh != null:
+			for i in range(mi.mesh.get_surface_count()):
+				var nm: String = mi.mesh.surface_get_name(i)
+				var m: SpatialMaterial = SpatialMaterial.new()
+				m.flags_unshaded = true
+				if nm.begins_with("atlas_o0"):
+					m.albedo_color = Color(1, 0, 1)
+				elif nm.begins_with("atlas_o1"):
+					m.albedo_color = Color(0, 1, 0)
+				elif nm.begins_with("atlas_a0"):
+					m.albedo_color = Color(0, 0.3, 1)
+				elif nm.begins_with("color"):
+					m.albedo_color = Color(1, 1, 0)
+				else:
+					m.albedo_color = Color(0.25, 0.25, 0.25)
+				mi.set_surface_material(i, m)
+	for c in n.get_children():
+		_tint_by_class(c)
 
 func _process(_dt: float) -> void:
 	_frames += 1

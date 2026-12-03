@@ -267,6 +267,28 @@ static func coastal() -> TrackLook:
 	t.exposure = 1.05
 	return t
 
+static func spa() -> TrackLook:
+	# Spa-Francorchamps: overcast Ardennes day. Pale grey-green sky, soft cool sun,
+	# mist in the valleys (fog ends at 480 m, which the chunk distance cull relies on).
+	var t: TrackLook = day()
+	t.sky_top = Color(0.55, 0.60, 0.62, 1.0)
+	t.sky_horizon = Color(0.78, 0.80, 0.76, 1.0)
+	t.sky_ground = Color(0.35, 0.38, 0.34, 1.0)
+	t.background_color = Color(0.66, 0.70, 0.70, 1.0)
+	t.ambient_color = Color(0.60, 0.64, 0.58, 1.0)
+	t.ambient_energy = 0.62
+	t.fog_enabled = true
+	t.fog_color = Color(0.66, 0.70, 0.66, 1.0)
+	t.fog_begin = 50.0
+	t.fog_end = 430.0
+	t.glow_enabled = false
+	t.sun_color = Color(0.98, 0.97, 0.92, 1.0)
+	t.sun_energy = 0.85
+	t.wetness = 0.0
+	t.lut_strength = 0.0
+	t.exposure = 1.0
+	return t
+
 static func by_name(n: String) -> TrackLook:
 	var k: String = n.to_lower()
 	if k == "day":
@@ -281,4 +303,6 @@ static func by_name(n: String) -> TrackLook:
 		return desert()
 	if k == "coastal":
 		return coastal()
+	if k == "spa":
+		return spa()
 	return night()

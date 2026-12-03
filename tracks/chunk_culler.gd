@@ -14,6 +14,7 @@ const LEAVE_M: float = 60.0
 const CHECK_EVERY: int = 3
 
 var enabled: bool = true
+var max_distance: float = 0.0   # 0 = off; hide chunks whose AABB never comes nearer than this to the camera
 var chunks: Array = []     # MeshInstance
 var _aabbs: Array = []     # AABB in world space
 var _shown: Array = []     # bool
@@ -57,9 +58,17 @@ func _process(_delta: float) -> void:
 	if cam == null:
 		return
 	var planes: Array = cam.get_frustum()
+	var co: Vector3 = cam.global_transform.origin
 	for i in range(chunks.size()):
 		var margin: float = LEAVE_M if _shown[i] else ENTER_M
 		var out: bool = _outside_by(planes, _aabbs[i], margin)
+		if not out and max_distance > 0.0:
+			var b: AABB = _aabbs[i]
+			var q: Vector3 = Vector3(
+				clamp(co.x, b.position.x, b.position.x + b.size.x),
+				clamp(co.y, b.position.y, b.position.y + b.size.y),
+				clamp(co.z, b.position.z, b.position.z + b.size.z))
+			out = co.distance_to(q) > max_distance + (40.0 if _shown[i] else 0.0)
 		if _shown[i] and out:
 			_shown[i] = false
 			chunks[i].visible = false

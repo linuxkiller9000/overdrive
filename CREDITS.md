@@ -17,3 +17,10 @@ OVERDRIVE is licensed under **GPL-2.0**. All third-party tools, libraries, fonts
 | Exo 2 Bold Italic (`Exo2-BoldItalic.ttf`) | Natanael Gama | SIL OFL 1.1 | https://fonts.google.com/specimen/Exo+2 | None (static instance from Google Fonts) |
 | Rajdhani Bold / SemiBold | Indian Type Foundry | SIL OFL 1.1 | https://fonts.google.com/specimen/Rajdhani | None |
 | Liberation Sans Narrow (fallback) | Red Hat / Liberation Fonts | SIL OFL 1.1 | https://github.com/liberationfonts/liberation-fonts | None |
+
+## Real circuit recreations (Speed Dreams tracks)
+
+| Track | Author | License | Source URL | Modifications |
+| --- | --- | --- | --- | --- |
+| Circuito del Jarama (`res://tracks/jarama/`) | Leandro Vergara (leillo1975) | CC BY 4.0 | https://codeberg.org/leillo1975/jarama | Converted AC3D to chunked OBJ via `tools/ac3d_to_obj.py`; textures copied unmodified; centreline extracted from track mesh |
+| Spa-Francorchamps "ardennen-spa" (`res://tracks/spa/`) | Leandro Vergara (leillo1975) | CC BY 4.0 | https://codeberg.org/leillo1975/ardennen-spa | Converted AC3D to chunked OBJ via `tools/ac3d_to_atlas.py`; non-tiling textures downscaled and packed into atlas pages, tiling textures downscaled to power-of-two; centreline extracted from track mesh |

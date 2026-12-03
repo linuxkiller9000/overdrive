@@ -1,0 +1,21 @@
+[remap]
+
+importer="wavefront_obj"
+type="Mesh"
+path="res://.import/chunk_0_-3.obj-6473670e73912ec39cd268e3ff61caef.mesh"
+
+[deps]
+
+files=[ "res://.import/chunk_0_-3.obj-6473670e73912ec39cd268e3ff61caef.mesh" ]
+
+source_file="res://tracks/spa/mesh/chunk_0_-3.obj"
+dest_files=[ "res://.import/chunk_0_-3.obj-6473670e73912ec39cd268e3ff61caef.mesh", "res://.import/chunk_0_-3.obj-6473670e73912ec39cd268e3ff61caef.mesh" ]
+
+[params]
+
+scale_mesh=Vector3( 1, 1, 1 )
+offset_mesh=Vector3( 0, 0, 0 )
+optimize_mesh_flags=4286
+generate_tangents=true
+vertex_cache_optimization=true
+octahedral_compression=true

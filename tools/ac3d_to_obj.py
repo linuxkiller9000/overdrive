@@ -116,4 +116,5 @@ def main():
     json.dump(manifest, open(os.path.join(outdir, "manifest.json"), "w"), indent=1)
     print("objects=%d tris=%d chunks=%d materials=%d" % (len(polys), tris_total, len(chunks), len(manifest["materials"])))
 
-main()
+if __name__ == "__main__":
+    main()
