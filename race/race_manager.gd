@@ -220,7 +220,6 @@ func _setup_split() -> void:
 		for c in vp.get_children():
 			if c is ChaseCamera:
 				c.target = racers[seat]
-				c.keep_aspect = Camera.KEEP_WIDTH
 		seat_cars.append(racers[seat])
 		seat_views.append(vp)
 		seat += 1
