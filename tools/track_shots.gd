@@ -7,10 +7,21 @@ var _scene_path: String = "res://tracks/procedural/ProcJarama.tscn"
 var _cl_path: String = "res://tracks/jarama/centerline.json"
 var _flat: bool = false
 var _tint: bool = false
+var _bg_on: bool = false
+var _bg: Color = Color(1, 0, 1)
 var _k: int = 0
 var _frames: int = 0
 var _cam: Camera
 var _track: Node
+
+func _paint_env(n: Node) -> void:
+	if n is WorldEnvironment and n.environment != null:
+		n.environment.background_mode = Environment.BG_COLOR
+		n.environment.background_color = _bg
+		n.environment.background_sky = null
+		n.environment.fog_enabled = false
+	for c in n.get_children():
+		_paint_env(c)
 
 func _ready() -> void:
 	var ds: Array = [40, 250, 640, 800]
@@ -29,6 +40,13 @@ func _ready() -> void:
 			_flat = true
 		if a == "--tint":
 			_tint = true
+		if a.begins_with("--bg="):
+			_bg_on = true
+			var nm: String = a.substr(5)
+			if nm == "magenta":
+				_bg = Color(1, 0, 1)
+			elif nm == "green":
+				_bg = Color(0, 1, 0)
 	Directory.new().make_dir_recursive(_out)
 	_track = load(_scene_path).instance()
 	add_child(_track)
@@ -36,6 +54,10 @@ func _ready() -> void:
 		_unshade(_track)
 	if _tint:
 		_tint_by_class(_track)
+	if _bg_on:
+		# diagnostic: paint the sky and the clear colour so a hole in the terrain shows up
+		VisualServer.set_default_clear_color(_bg)
+		_paint_env(_track)
 	var f: File = File.new()
 	f.open(_cl_path, File.READ)
 	var pts: Array = parse_json(f.get_as_text())["points"]
