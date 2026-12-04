@@ -55,6 +55,12 @@ func _initialize() -> void:
 	else:
 		change_scene("res://race/Race.tscn")
 	yield(_wait_scene("res://race/Race.tscn", 300), "completed")
+	if "--early" in OS.get_cmdline_args():
+		for k in range(8):
+			var c0 = current_scene.get("player_car")
+			if c0 != null:
+				print("[Early] k", k, " y ", c0.global_transform.origin.y, " vel ", c0.linear_velocity, " ctrl ", c0.get("controls_enabled"))
+			yield(_wait(8), "completed")
 	yield(_wait(120), "completed")
 	_expect(_scene_is("res://race/Race.tscn"), "race scene up")
 	var car = current_scene.get("player_car")

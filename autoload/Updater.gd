@@ -19,7 +19,7 @@ const STATE_PATH: String = "user://patches/state.json"
 
 # Bumped by the release script (tools/release.sh). The updater only offers a
 # patch whose version is newer than this.
-const APP_VERSION: String = "0.7.17"
+const APP_VERSION: String = "0.7.18"
 
 var installed_file: String = ""
 var installed_tag: String = ""

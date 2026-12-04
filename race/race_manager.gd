@@ -160,13 +160,27 @@ func _rival_for_current_event():
 		return null
 	return load(p)
 
+# Grid slot of this device in an online race: host first, then the clients by peer id.
+func _lan_grid_slot() -> int:
+	if get_tree().network_peer == null:
+		return 0
+	var ids: Array = [1]
+	for k in Net.peers.keys():
+		if int(k) != 1 and not ids.has(int(k)):
+			ids.append(int(k))
+	ids.sort()
+	var me: int = get_tree().get_network_unique_id()
+	var idx: int = ids.find(me)
+	return clamp(idx, 0, 7) if idx > 0 else 0
+
 func _spawn_grid(ai_count: int, ai_skill: int) -> void:
 	for a in OS.get_cmdline_args():
 		if a.begins_with("--players="):
 			players = int(a.substr(10))
 	var vehicle_scene: PackedScene = load("res://vehicle/Vehicle.tscn")
 	var ai_names: Array = ["Viper", "Kestrel", "Nova", "DriftKing", "Pulse", "Spectre", "Apex"]
-	var total_cars: int = min(8, ai_count + 1)
+	var local_slot: int = _lan_grid_slot()
+	var total_cars: int = min(8, max(ai_count + 1, local_slot + 1))
 	var rival = _rival_for_current_event()
 	for i in range(total_cars):
 		var v: ArcadeVehicle = vehicle_scene.instance() as ArcadeVehicle
@@ -201,8 +215,13 @@ func _spawn_grid(ai_count: int, ai_skill: int) -> void:
 		if tl != null:
 			v.set_paint_recipe(tl.paint_emission_scale, tl.paint_metallic, tl.paint_saturation, tl.paint_value, tl.paint_hue_shift)
 		v.road_curve = track.racing_path.curve
-		if i < track.grid_transforms.size():
-			v.global_transform = track.grid_transforms[i]
+		# online: every human takes their own grid slot. Without this each peer's local car sat on slot
+		# 0 and the remote avatar's solid body spawned inside it, which pushed the car through the road
+		var slot: int = i
+		if local_slot > 0:
+			slot = local_slot if i == 0 else (0 if i == local_slot else i)
+		if slot < track.grid_transforms.size():
+			v.global_transform = track.grid_transforms[slot]
 		racers.append(v)
 		if i == 0:
 			player_car = v
