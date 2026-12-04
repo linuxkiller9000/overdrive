@@ -6,10 +6,10 @@ extends Reference
 
 static func is_solid_surface(key: String) -> bool:
 	var k: String = key.to_lower()
-	for bad in ["tree", "fence", "people", "spectator", "metal", "stairs", "logo", "atlas", "color", "brdga", "poutre", "speeddreams", "_218"]:
+	for bad in ["tree", "fence", "valla", "people", "spectator", "metal", "stairs", "logo", "atlas", "color", "brdga", "poutre", "speeddreams", "_218"]:
 		if k.find(bad) != -1:
 			return false
-	for good in ["grass", "dirt", "sand", "gravel", "curb", "kerb", "barr", "wall", "tirewall", "concrete"]:
+	for good in ["grass", "dirt", "sand", "gravel", "curb", "kerb", "barr", "bar-gr", "rail", "wall", "tirewall", "concrete", "hierba", "arena", "piano", "pared", "verde"]:
 		if k.find(good) != -1:
 			return true
 	return false
