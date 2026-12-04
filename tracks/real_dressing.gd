@@ -153,7 +153,6 @@ static func add_forest(parent: Spatial, path: Path, ground_height: float, densit
 		var mi: MeshInstance = MeshInstance.new()
 		mi.name = "RoadsideTrees"
 		mi.mesh = mesh
-		mi.cast_shadow = GeometryInstance.SHADOW_CASTING_SETTING_OFF
 		parent.add_child(mi)
 		tri_total += int(cv.size() / 3)
 		ci += 1
