@@ -61,10 +61,17 @@ if [ "$ERRORS" != "0" ]; then
 fi
 echo "race: exit $RC (124 = timeout, expected), script errors: $ERRORS"
 
-echo "=== [5/5] floor gate: road collision under every circuit's racing line ==="
-for T in braga dijon jarama cheste fuente_alamo spa_francorchamps; do
-  OUT=$(timeout 60 "$HEADLESS" --path . tools/floor_gate.tscn -- --track=res://data/tracks/$T.tres 2>&1 | grep '\[FloorGate\]' | tail -1)
-  echo "${OUT:-[FloorGate] $T no result -> FAIL}"
+echo "=== [5/5] floor gate: road collision under the racing line of every career track ==="
+# one event per distinct track, so a converter or builder change cannot hide a hole in any of them
+declare -A SEEN
+for EVF in data/events/*.tres; do
+  EV=$(basename "$EVF" .tres)
+  TP=$(grep -m1 'track_resource_path' "$EVF" | sed 's/.*= *"\(.*\)".*/\1/')
+  [ -z "$TP" ] && TP="$EV"
+  [ -n "${SEEN[$TP]:-}" ] && continue
+  SEEN[$TP]=1
+  OUT=$(timeout 60 "$HEADLESS" --path . tools/floor_gate.tscn -- --event=$EV 2>&1 | grep '\[FloorGate\] res:' | tail -1)
+  echo "${OUT:-[FloorGate] $EV no result -> FAIL}"
   case "$OUT" in *PASS) ;; *) stage_fail floor ;; esac
 done
 

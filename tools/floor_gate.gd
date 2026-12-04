@@ -8,6 +8,12 @@ func _ready() -> void:
 	for a in OS.get_cmdline_args():
 		if a.begins_with("--track="):
 			Game.selected_track_path = a.substr(8)
+	for a in OS.get_cmdline_args():
+		if a.begins_with("--event="):
+			Game.selected_event_path = "res://data/events/" + a.substr(8) + ".tres"
+			var ev0 = load(Game.selected_event_path)
+			if ev0 != null and str(ev0.get("track_resource_path")) != "":
+				Game.selected_track_path = str(ev0.track_resource_path)
 	Settings.assist_mode = true
 	_race = (load("res://race/Race.tscn") as PackedScene).instance()
 	add_child(_race)
@@ -27,8 +33,9 @@ func _physics_process(_dt: float) -> void:
 	var far: int = 0
 	for i in range(n):
 		var p: Vector3 = rp.global_transform.xform(c.interpolate_baked(float(i) * 20.0))
-		var h: Dictionary = sp.intersect_ray(p + Vector3(0, 8, 0), p - Vector3(0, 40, 0), [], 1)
+		var h: Dictionary = sp.intersect_ray(p + Vector3(0, 1.0, 0), p - Vector3(0, 40, 0), [], 1)
 		if h.empty():
+			# nothing under the line at all; a floor only above it (bridge, overhang) does not count
 			miss += 1
 		elif abs(h["position"].y - p.y) > 2.0:
 			far += 1
