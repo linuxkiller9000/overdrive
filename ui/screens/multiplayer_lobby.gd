@@ -12,6 +12,7 @@ onready var laps_lbl: Label = $Margin/VBox/LapsRow/LapsLabel
 onready var det_env: Label = $Margin/VBox/DetailCard/Pad/Lines/DetailEnv
 onready var det_track: Label = $Margin/VBox/DetailCard/Pad/Lines/DetailTrack
 onready var det_info: Label = $Margin/VBox/DetailCard/Pad/Lines/DetailInfo
+onready var map_preview: Control = $Margin/VBox/DetailCard/Pad/Lines/MapPreview
 onready var track_prev: Button = $Margin/VBox/PickRow/PrevTrack
 onready var track_next: Button = $Margin/VBox/PickRow/NextTrack
 onready var laps_prev: Button = $Margin/VBox/LapsRow/PrevLaps
@@ -82,6 +83,8 @@ func _refresh() -> void:
 	det_env.text = str(t["env"]).to_upper()
 	det_track.text = str(t["name"])
 	det_info.text = "%.2f KM  //  %d LAPS  //  DRIVERS: YOU + %d" % [float(t["km"]), _laps, _peer_count]
+	if map_preview != null and map_preview.has_method("load_track"):
+		map_preview.load_track(str(t["path"]).get_file().get_basename())
 	var editable: bool = _is_host()
 	for b in [track_prev, track_next, laps_prev, laps_next]:
 		b.disabled = not editable
