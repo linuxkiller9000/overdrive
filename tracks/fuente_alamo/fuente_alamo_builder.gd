@@ -20,6 +20,7 @@ const TEX_DIR: String = "res://tracks/fuente_alamo/tex/"
 const CHECKPOINT_SPACING_M: float = 160.0
 # Source is a bare layout, so cheap trackside dressing is generated here.
 const TRACK_DRESSING = preload("res://tracks/track_dressing.gd")
+const REAL_DRESSING = preload("res://tracks/real_dressing.gd")
 # Distance culling: the look fogs out at 600 m, so chunks further than this from the
 # camera (centre distance, 30 m hysteresis in ChunkCuller) stay hidden.
 const CULL_DIST_M: float = 560.0
@@ -45,6 +46,7 @@ func _ready() -> void:
 	_build_path()
 	_build_meshes()
 	TRACK_DRESSING.new().build(self, _cl_points, 6.0)
+	_dress_after_physics()
 
 func _apply_look() -> void:
 	var we: WorldEnvironment = get_node_or_null("WorldEnvironment") as WorldEnvironment
@@ -230,3 +232,10 @@ func _build_meshes() -> void:
 		sb.add_child(cs)
 		add_child(sb)
 	print("[FuenteAlamo] chunks=", data["chunks"].size(), " surfaces=", surfaces, " collision_tris=", col_faces.size() / 3, " cps=", checkpoints.size(), " len=", racing_path.curve.get_baked_length())
+
+func _dress_after_physics() -> void:
+	# trees need the ground under them, so wait until the circuit's collision is in the
+	# physics space before casting rays for their feet
+	yield(get_tree(), "physics_frame")
+	yield(get_tree(), "physics_frame")
+	REAL_DRESSING.add_forest(self, racing_path, 0.0, 0.75, 7717)

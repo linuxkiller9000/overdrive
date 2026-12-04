@@ -21,6 +21,8 @@ const CHECKPOINT_SPACING_M: float = 160.0
 # Distance culling: Jarama's fog runs out at 1100 m, so the cull is deliberately loose.
 const CULL_DIST_M: float = 900.0
 const CircuitSkyScript = preload("res://tracks/circuit_sky.gd")
+const TRACK_DRESSING = preload("res://tracks/track_dressing.gd")
+const REAL_DRESSING = preload("res://tracks/real_dressing.gd")
 # Physics comes from col_<chunk>.obj files written by the converter (road, kerbs,
 # grass, gravel, barriers, tirewalls). chm-metal catch fencing is excluded on purpose:
 # 23k tris of trimesh physics is not worth it, and the barrier surfaces still collide.
@@ -39,6 +41,8 @@ func _ready() -> void:
 	add_child(CircuitSkyScript.create(look, get_node_or_null("DirectionalLight") as DirectionalLight))
 	_build_path()
 	_build_meshes()
+	TRACK_DRESSING.new().build(self, _cl_points(), 6.0)
+	_dress_after_physics()
 
 func _apply_look() -> void:
 	var we: WorldEnvironment = get_node_or_null("WorldEnvironment") as WorldEnvironment
@@ -62,6 +66,13 @@ func _apply_look() -> void:
 		dl.directional_shadow_mode = DirectionalLight.SHADOW_PARALLEL_2_SPLITS
 		dl.directional_shadow_max_distance = 130.0
 		dl.shadow_bias = 0.08
+
+func _cl_points() -> Array:
+	var f: File = File.new()
+	f.open("res://tracks/jarama/centerline.json", File.READ)
+	var data: Dictionary = parse_json(f.get_as_text())
+	f.close()
+	return data["points"]
 
 func _build_path() -> void:
 	var f: File = File.new()
@@ -223,3 +234,10 @@ func _build_meshes() -> void:
 		sb.add_child(cs)
 		add_child(sb)
 	print("[Jarama] chunks=", data["chunks"].size(), " surfaces=", surfaces, " collision_tris=", col_faces.size() / 3, " cps=", checkpoints.size(), " len=", racing_path.curve.get_baked_length())
+
+func _dress_after_physics() -> void:
+	# trees need the ground under them, so wait until the circuit's collision is in the
+	# physics space before casting rays for their feet
+	yield(get_tree(), "physics_frame")
+	yield(get_tree(), "physics_frame")
+	REAL_DRESSING.add_forest(self, racing_path, 0.0, 0.75, 7717)
