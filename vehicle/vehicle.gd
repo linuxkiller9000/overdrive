@@ -93,6 +93,8 @@ func _ready() -> void:
 	add_child(fx)
 
 	v_audio = VehicleAudio.new()
+	# Own car: 2D audio, always at the listener. Other cars: 3D, panned.
+	v_audio.player_owned = is_player
 	add_child(v_audio)
 	add_to_group("vehicles")
 	# Engine character follows the car: a 330 km/h hypercar revs higher than a
