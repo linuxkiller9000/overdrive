@@ -16,6 +16,9 @@ var _forced: bool = false       # /tmp debug or first touch this session
 const ZONES := ["steer_l", "steer_r", "throttle", "brake", "nitro", "fire", "handbrake", "pause"]
 
 func _ready() -> void:
+	# a new race must never inherit a pinned pedal from the last one
+	TouchInput.reset()
+	add_to_group("touch_controls")
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_font = S.font(34)
 	_font_sm = S.font(22)
@@ -85,6 +88,22 @@ func _release_zone(zone: String) -> void:
 	else:
 		_apply()
 	update()
+
+# A finger that goes down and never comes up - the app loses focus to a call or a
+# notification, or the pause menu opens mid-corner - would leave the car driving
+# itself. Drop every held zone whenever the surface stops being touched for real.
+func drop_all() -> void:
+	if _touches.empty() and _active.empty():
+		TouchInput.reset()
+		return
+	_touches.clear()
+	_active.clear()
+	TouchInput.reset()
+	update()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_FOCUS_OUT:
+		drop_all()
 
 func _input(event) -> void:
 	if event is InputEventScreenTouch:

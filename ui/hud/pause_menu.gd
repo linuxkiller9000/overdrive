@@ -85,6 +85,10 @@ func _open_menu() -> void:
 	_open = true
 	get_tree().paused = true
 	visible = true
+	# a thumb still on GAS when the menu opens must not keep the throttle down
+	for n in get_tree().get_nodes_in_group("touch_controls"):
+		if n.has_method("drop_all"):
+			n.drop_all()
 	_resume.grab_focus()
 	Audio.play_ui_click()
 

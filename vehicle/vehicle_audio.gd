@@ -21,8 +21,14 @@ var _oneshots: Array = []
 var _oneshot_i: int = 0
 var pitch_bias: float = 1.0
 var player_owned: bool = false   # set by the car before it enters the tree
+var _paused_state: bool = false
 
 func _ready() -> void:
+	# The engine loop keeps playing through get_tree().paused = true unless someone
+	# pauses the streams: audio is not tied to _process, so pausing the tree left the
+	# car roaring over the pause menu. Watch the paused flag from here instead.
+	pause_mode = Node.PAUSE_MODE_PROCESS
+	set_process(true)
 	_idle_p = _make_loop("res://audio/engines/engine_idle.wav", "Engine")
 	_low_p = _make_loop("res://audio/engines/engine_low.wav", "Engine")
 	_mid_p = _make_loop("res://audio/engines/engine_mid.wav", "Engine")
@@ -36,6 +42,18 @@ func _ready() -> void:
 		p.bus = "SFX"
 		add_child(p)
 		_oneshots.append(p)
+
+func _process(_delta: float) -> void:
+	var want: bool = get_tree().paused
+	if want == _paused_state:
+		return
+	_paused_state = want
+	for p in [_idle_p, _low_p, _mid_p, _high_p, _screech_p, _wind_p]:
+		if p != null:
+			p.stream_paused = want
+	for p in _oneshots:
+		if p != null:
+			p.stream_paused = want
 
 func _new_player() -> Node:
 	if player_owned:
