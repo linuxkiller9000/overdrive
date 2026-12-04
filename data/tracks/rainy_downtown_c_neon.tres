@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+[ext_resource path="res://resources/TrackData.gd" type="Script" id=1]
+[resource]
+script = ExtResource( 1 )
+id = "rainy_downtown_c_neon"
+display_name = "Rainy Downtown - Storm Canal (Neon)"
+environment_name = "Rainy Downtown"
+length_meters = 2550.0
+default_laps = 3
+scene_path = "res://tracks/rainy_downtown/RainyDowntown.tscn"
+tip_text = "Master the apexes of Rainy Downtown - Storm Canal to chain Perfect Nitro."
+track_scene_path = "res://tracks/rainy_downtown/RainyDowntown.tscn"

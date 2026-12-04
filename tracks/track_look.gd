@@ -480,6 +480,23 @@ static func cheste() -> TrackLook:
 	t.exposure = 1.0
 	return t
 
+static func rainy_real() -> TrackLook:
+	# Wet downtown, daytime under heavy cloud: flat grey sky, cool diffuse light,
+	# rain haze hanging between the towers, weak sun so wet asphalt keeps only a soft sheen.
+	var t: TrackLook = day()
+	t.sky_top = Color(0.30, 0.34, 0.40, 1.0)
+	t.sky_horizon = Color(0.56, 0.59, 0.63, 1.0)
+	t.sky_ground = Color(0.56, 0.59, 0.63, 1.0)
+	t.background_color = Color(0.56, 0.59, 0.63, 1.0)
+	t.fog_color = Color(0.53, 0.56, 0.61, 1.0)
+	t.fog_begin = 70.0
+	t.fog_end = 680.0
+	t.ambient_color = Color(0.62, 0.66, 0.73, 1.0)
+	t.ambient_energy = 0.75
+	t.sun_color = Color(0.90, 0.92, 0.96, 1.0)
+	t.sun_energy = 0.55
+	return t
+
 static func by_name(n: String) -> TrackLook:
 	var k: String = n.to_lower()
 	if k == "day":
@@ -500,6 +517,8 @@ static func by_name(n: String) -> TrackLook:
 		return snowy_real()
 	if k == "coastal_real":
 		return coastal_real()
+	if k == "rainy_real":
+		return rainy_real()
 	if k == "spa":
 		return spa()
 	if k == "braga":
