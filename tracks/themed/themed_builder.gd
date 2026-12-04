@@ -220,11 +220,16 @@ func _theme_mats() -> void:
 		_M["city"] = _ground_mat(62, Color(0.15, 0.15, 0.16), Color(0.25, 0.25, 0.26), Color(0.21, 0.20, 0.19), 0.4, 0.2, 8.0, 0.6)
 		_M["ckerb"] = TrackGen.mat_color(Color(0.55, 0.55, 0.56), 0.7, 0.0, true)
 		# standing water: glossy dark patches that catch the sky
+		# standing water: emissive sky-mirror sheets. At racing camera height a flat patch
+		# is nearly edge-on, so albedo alone never reads - the emission fakes the grazing-
+		# angle sky reflection that makes real puddles visible from the driver's seat.
 		var pud: SpatialMaterial = SpatialMaterial.new()
-		pud.albedo_color = Color(0.14, 0.16, 0.19)
-		pud.roughness = 0.05
-		pud.metallic = 0.15
-		pud.metallic_specular = 0.9
+		pud.albedo_color = Color(0.13, 0.15, 0.19)
+		pud.roughness = 0.1
+		pud.emission_enabled = true
+		pud.emission = Color(0.30, 0.34, 0.40)
+		pud.emission_energy = 0.55
+		pud.params_cull_mode = SpatialMaterial.CULL_DISABLED
 		_M["pud"] = pud
 		var fl: SpatialMaterial = SpatialMaterial.new()
 		fl.albedo_color = Color(0.19, 0.20, 0.22)
@@ -289,8 +294,8 @@ func _profiles() -> void:
 	if theme == "rainy":
 		# dead flat city blocks: kerb, pavement, then dark plaza ground the towers stand on
 		var blocks: Array = [
-			[9.0, 0.0, "sh", 1], [9.4, 0.14, "ckerb", 1], [16.0, 0.15, "verge", 1],
-			[24.0, 0.15, "city", 1], [70.0, 0.15, "city", 2]]
+			[9.0, 0.0, "sh", 1], [10.0, 0.0, "sh", 1], [10.4, 0.14, "ckerb", 1],
+			[16.0, 0.15, "verge", 1], [24.0, 0.15, "city", 1], [70.0, 0.15, "city", 2]]
 		_P[-1.0] = {"pts": blocks, "amp": 0.0, "l0": 24.0, "l1": 70.0}
 		_P[1.0] = {"pts": blocks, "amp": 0.0, "l0": 24.0, "l1": 70.0}
 		return
@@ -596,39 +601,27 @@ func _vegetation() -> void:
 var _rain: CPUParticles = null
 
 func _rain_fx() -> void:
-	# falling rain (same approach as the old neon rainy track: box emitter, thin stretched
-	# drops) but the emitter follows the camera so the whole loop is covered
+	# falling rain: thin short streaks, dense and fast, slight slant, in a tight box
+	# around the camera so the sky beyond stays clean. No screen overlay.
 	var rain: CPUParticles = CPUParticles.new()
 	rain.name = "RainParticles"
-	rain.amount = Settings.get_particle_budget() * 2
-	rain.lifetime = 0.9
+	rain.amount = Settings.get_particle_budget() * 3
+	rain.lifetime = 0.55
 	rain.emission_shape = CPUParticles.EMISSION_SHAPE_BOX
-	rain.emission_box_extents = Vector3(40.0, 1.0, 40.0)
-	rain.direction = Vector3(0.0, -1.0, 0.15)
-	rain.initial_velocity = 32.0
+	rain.emission_box_extents = Vector3(26.0, 1.0, 26.0)
+	rain.direction = Vector3(0.06, -1.0, 0.10)
+	rain.initial_velocity = 45.0
 	rain.local_coords = false
 	var mesh: CubeMesh = CubeMesh.new()
-	mesh.size = Vector3(0.03, 0.9, 0.03)
+	mesh.size = Vector3(0.012, 0.55, 0.012)
 	var mat: SpatialMaterial = SpatialMaterial.new()
 	mat.flags_unshaded = true
-	mat.albedo_color = Color(0.62, 0.85, 1.0, 0.55)
+	mat.albedo_color = Color(0.72, 0.78, 0.86, 0.38)
 	mat.flags_transparent = true
 	mesh.material = mat
 	rain.mesh = mesh
 	add_child(rain)
 	_rain = rain
-	# wet screen-drop overlay (GLES2 canvas shader, same one the neon track used)
-	var cl: CanvasLayer = CanvasLayer.new()
-	cl.layer = 15
-	var rect: ColorRect = ColorRect.new()
-	rect.anchor_right = 1.0
-	rect.anchor_bottom = 1.0
-	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var sm: ShaderMaterial = ShaderMaterial.new()
-	sm.shader = load("res://shaders/rain_drops_gles2.shader")
-	rect.material = sm
-	cl.add_child(rect)
-	add_child(cl)
 	set_process(true)
 
 func _process(_delta: float) -> void:
@@ -637,7 +630,7 @@ func _process(_delta: float) -> void:
 		return
 	var cam: Camera = get_viewport().get_camera()
 	if cam != null:
-		_rain.global_transform.origin = cam.global_transform.origin + Vector3(0.0, 26.0, 0.0)
+		_rain.global_transform.origin = cam.global_transform.origin + Vector3(0.0, 15.0, 0.0)
 
 func _conifer(buf: TrackGen.Buf, pos: Vector3, s: float) -> void:
 	# spruce: trunk plus four stacked 7-sided cones, snow lying on the upper side of each
@@ -694,8 +687,8 @@ func _junction(i: int) -> void:
 		TrackGen.rect(line, _pts[i] + r * lat, f, r, 1.5, 0.24, 0.013, Color(0.9, 0.9, 0.88))
 	for side in [-1.0, 1.0]:
 		TrackGen.rect(prop, _pts[i] + r * side * 38.0, r, f, 22.0, 5.5, 0.16, Color(0.10, 0.10, 0.11))
-		var tp: Vector3 = _pts[i] + r * side * 10.4
-		tp.y = _gy(i, side, 10.4)
+		var tp: Vector3 = _pts[i] + r * side * 11.2
+		tp.y = _gy(i, side, 11.2)
 		_traffic_light(tp, f, r)
 
 func _rainy_dressing() -> void:
@@ -725,7 +718,7 @@ func _rainy_dressing() -> void:
 		dl += 9.0
 		for latl in [-2.5, 2.5]:
 			TrackGen.rect(line, _pts[i] + _fwd[i] * 4.5 + _right(i) * latl, _fwd[i], _right(i), 2.0, 0.06, 0.011, Color(0.85, 0.85, 0.83))
-	# parked cars against the kerb, gaps for junction mouths and variety
+	# parked cars in the parking lane, never in corners so the AI racing line stays clear
 	var car_cols: Array = [Color(0.62, 0.63, 0.66), Color(0.10, 0.10, 0.12), Color(0.35, 0.08, 0.07), Color(0.12, 0.20, 0.38), Color(0.45, 0.46, 0.44), Color(0.55, 0.42, 0.18)]
 	var dc: float = 60.0
 	var kc: int = 0
@@ -733,21 +726,29 @@ func _rainy_dressing() -> void:
 	while dc < _len - 30.0:
 		var ic: int = int(dc / STEP) % (_n - 1)
 		dc += 24.0 + _rng.randf() * 22.0
-		if _rng.randf() < 0.3:
+		if _rng.randf() < 0.3 or _corner[ic]:
 			continue
 		cside = -cside
-		var cp: Vector3 = _pts[ic] + _right(ic) * cside * 8.45
+		var cp: Vector3 = _pts[ic] + _right(ic) * cside * 8.75
 		cp.y = 0.0
 		_parked_car(cp, _fwd[ic], _right(ic), car_cols[kc % car_cols.size()])
 		kc += 1
-	# puddles on the carriageway and parking lane
-	var dp: float = 12.0
+	# puddles: big sky-mirror sheets, biased to the wheel tracks and kerb lines where
+	# water actually ponds
+	var dp: float = 8.0
 	while dp < _len - 20.0:
 		var ip: int = int(dp / STEP) % (_n - 1)
-		dp += 14.0 + _rng.randf() * 26.0
-		var plat: float = (-7.0 + _rng.randf() * 14.0)
+		dp += 9.0 + _rng.randf() * 14.0
+		var plat: float
+		var pr: float = _rng.randf()
+		if pr < 0.45:
+			plat = (2.0 + _rng.randf() * 2.5) * (1.0 if _rng.randf() < 0.5 else -1.0)
+		elif pr < 0.75:
+			plat = (6.0 + _rng.randf() * 2.5) * (1.0 if _rng.randf() < 0.5 else -1.0)
+		else:
+			plat = -4.0 + _rng.randf() * 8.0
 		var pp: Vector3 = _pts[ip] + _right(ip) * plat
-		TrackGen.rect(pud, pp, _fwd[ip], _right(ip), 1.0 + _rng.randf() * 2.2, 0.5 + _rng.randf() * 1.1, 0.012, Color(1, 1, 1))
+		TrackGen.rect(pud, pp, _fwd[ip], _right(ip), 1.8 + _rng.randf() * 2.8, 1.0 + _rng.randf() * 1.4, 0.012, Color(1, 1, 1))
 	# two junctions break the run
 	_junction(int(700.0 / STEP))
 	_junction(int(1700.0 / STEP))
@@ -768,8 +769,8 @@ func _rainy_dressing() -> void:
 		var isg: int = int(ds / STEP) % (_n - 1)
 		ds += 100.0 + _rng.randf() * 40.0
 		var sside: float = 1.0 if _rng.randf() < 0.5 else -1.0
-		var sp: Vector3 = _pts[isg] + _right(isg) * sside * 10.2
-		sp.y = _gy(isg, sside, 10.2)
+		var sp: Vector3 = _pts[isg] + _right(isg) * sside * 11.2
+		sp.y = _gy(isg, sside, 11.2)
 		var sbs: Basis = Basis(_right(isg), Vector3.UP, -_fwd[isg])
 		TrackGen.box(prop, sp + Vector3(0, 1.3, 0), sbs, Vector3(0.08, 2.6, 0.08), Color(0.20, 0.21, 0.23))
 		TrackGen.box(prop, sp + Vector3(0, 2.3, 0), sbs, Vector3(0.55, 0.75, 0.04), Color(0.10, 0.25, 0.60))
