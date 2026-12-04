@@ -1,0 +1,4 @@
+[gd_scene format=2]
+[ext_resource path="res://dev/edge_shot.gd" type="Script" id=1]
+[node name="N" type="Node"]
+script = ExtResource( 1 )

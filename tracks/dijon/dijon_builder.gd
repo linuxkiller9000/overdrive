@@ -15,6 +15,7 @@ var racing_path: Path
 var checkpoints: Array = []
 var grid_transforms: Array = []
 
+const VisualCollision = preload("res://tracks/visual_collision.gd")
 const MESH_DIR: String = "res://tracks/dijon/mesh/"
 const TEX_DIR: String = "res://tracks/dijon/tex/"
 const CHECKPOINT_SPACING_M: float = 160.0
@@ -210,6 +211,8 @@ func _build_meshes() -> void:
 				dst.mesh.surface_set_name(si, mesh.surface_get_name(i))
 			dst.set_surface_material(si, _mat_for(key))
 			surfaces += 1
+			if VisualCollision.is_solid_surface(key):
+				col_faces.append_array(VisualCollision.faces_of(mesh, i))
 			# The converter's col_*.obj left the driving surface itself out (every
 			# centreline sample sat in a hole, so cars fell through the road). The
 			# asphalt surfaces collide straight from the visual mesh instead.
