@@ -400,8 +400,9 @@ static func jarama() -> TrackLook:
 	# dark side; day()'s sky, fog and sun colours kept. Sun 1.75: day()'s base
 	# exposure sat near blowout, this keeps the ground mean within ~15 of it.
 	var t: TrackLook = day()
-	t.ambient_energy = 0.22
-	t.sun_energy = 1.75
+	t.ambient_energy = 0.24
+	t.sun_energy = 1.28
+	t.exposure = 0.94
 	return t
 
 static func cheste() -> TrackLook:

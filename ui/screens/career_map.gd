@@ -14,8 +14,8 @@ const ROWS_TOP: float = 244.0
 const ROW_H: float = 100.0
 const ROW_GAP: float = 12.0
 
-const CHAPTER_NAMES: Array = ["STREET IGNITION", "UNDERGROUND", "SUNSET APEX", "OVERDRIVE"]
-const CHAPTER_SUB: Array = ["Learn the city", "Docks and downpour", "Coast and canyon", "The real thing"]
+const CHAPTER_NAMES: Array = ["CIRCUIT ROOKIE", "EUROPEAN SEASON", "WILD COUNTRY", "OVERDRIVE"]
+const CHAPTER_SUB: Array = ["Learn the racing line", "The classic circuits", "Canyon, coast and snow", "The real thing"]
 
 var _chapters: Array = []          # [{n, name, sub, stars_req, events: Array}]
 var _ch: int = 0

@@ -131,6 +131,13 @@ func _mat_for(mname: String) -> Material:
 			m.flags_transparent = true
 			m.params_use_alpha_scissor = true
 			m.params_alpha_scissor_threshold = 0.5
+		# Photo textures were shot under a different sun: dry grass reads straw-yellow in
+		# our daylight and tarmac reads chalk-white, so pull both to how they look on a
+		# real sunny day. albedo_color multiplies the texture, so the detail survives.
+		if key.find("grass") != -1:
+			m.albedo_color = Color(0.70, 0.88, 0.56)
+		elif key.find("asphalt") != -1 or key.find("road") != -1 or key.find("tarmac") != -1:
+			m.albedo_color = Color(0.74, 0.76, 0.78)
 	if two:
 		m.params_cull_mode = SpatialMaterial.CULL_DISABLED
 	# a touch of self-illumination: faces turned away from the sun (billboard backs,

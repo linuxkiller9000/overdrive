@@ -59,8 +59,8 @@ func _scan_tracks() -> void:
 	dir.list_dir_end()
 	_tracks.sort_custom(self, "_sort_tracks")
 	if _tracks.empty():
-		_tracks.append({"path": Game.selected_track_path, "name": "Neon District - Circuit A",
-			"env": "Neon District", "km": 2.52, "laps": 3, "tip": ""})
+		_tracks.append({"path": Game.selected_track_path, "name": "Spa-Francorchamps",
+			"env": "Spa-Francorchamps", "km": 7.0, "laps": 3, "tip": ""})
 
 func _sort_tracks(a, b) -> bool:
 	if str(a["env"]) == str(b["env"]):
