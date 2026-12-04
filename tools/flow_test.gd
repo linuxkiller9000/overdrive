@@ -39,19 +39,34 @@ func _initialize() -> void:
 		if a.begins_with("--event="):
 			ev = a.substr(8)
 	var g = root.get_node("Game")
+	g.quick_laps = 0
 	g.selected_event_path = "res://data/events/" + ev + ".tres"
 	var e = load(g.selected_event_path)
 	if e != null and str(e.get("track_resource_path")) != "":
 		g.selected_track_path = str(e.track_resource_path)
+	for a in OS.get_cmdline_args():
+		if a.begins_with("--trk="):
+			g.selected_track_path = "res://data/tracks/" + a.substr(6) + ".tres"
 	var sl = root.get_node("SceneLoader")
-	root.get_node("Settings").assist_mode = true
+	root.get_node("Settings").assist_mode = not ("--noassist" in OS.get_cmdline_args())
 	print("[Flow] event ", ev, " mode ", e.mode if e != null else "?", " track ", g.selected_track_path)
-	change_scene("res://race/Race.tscn")
+	if "--loading" in OS.get_cmdline_args():
+		sl.change_scene("res://race/Race.tscn", true)
+	else:
+		change_scene("res://race/Race.tscn")
 	yield(_wait_scene("res://race/Race.tscn", 300), "completed")
 	yield(_wait(120), "completed")
 	_expect(_scene_is("res://race/Race.tscn"), "race scene up")
 	var car = current_scene.get("player_car")
 	_expect(car != null and is_instance_valid(car), "player car exists")
+	if car != null and is_instance_valid(car):
+		var y0: float = car.global_transform.origin.y
+		for k in range(4):
+			yield(_wait(60), "completed")
+			print("[Flow] t", k, " car at ", car.global_transform.origin, " vel ", car.linear_velocity)
+		var y1: float = car.global_transform.origin.y
+		print("[Flow] car at ", car.global_transform.origin, " y ", y0, " -> ", y1, " after 240 frames, speed ", car.linear_velocity.length())
+		_expect(y1 > y0 - 15.0, "car is not falling through the track")
 	var pm: Node = _find_pause(current_scene)
 	_expect(pm != null, "pause menu found")
 	if pm == null:
