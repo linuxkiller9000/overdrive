@@ -52,6 +52,7 @@ var fx: VehicleFX
 var v_audio: VehicleAudio
 # Per-seat input. Godot actions are global, so each seat reads its own action names:
 # seat one is "" (accelerate, brake, ...), seat two is "p2_" (p2_accelerate, p2_brake, ...).
+const FALL_RESET_M: float = 25.0
 var input_prefix: String = ""
 var paint_material: ShaderMaterial
 var _paint_mats: Array = []      # per-surface tint materials on the real model
@@ -479,6 +480,11 @@ func _physics_process(delta: float) -> void:
 				respawn_at(_last_safe_transform)
 		return
 
+	# Braga, Dijon and Fuente Alamo have no ground (and mostly no wall) past the road edge, so a car that
+	# leaves the road falls for ever. Put it back on its last pose that was on the road.
+	if _last_safe_transform.origin != Vector3.ZERO and global_transform.origin.y < _last_safe_transform.origin.y - FALL_RESET_M:
+		respawn_at(_last_safe_transform)
+		return
 	if is_player:
 		_read_player_inputs()
 	_collision_damage(delta)
