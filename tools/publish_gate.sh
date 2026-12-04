@@ -62,7 +62,9 @@ if r.get("scripts", 0) < 100 or r.get("scenes", 0) < 20:
     print("suspiciously few files checked:", r.get("scripts"), r.get("scenes")); ok = False
 for f in r.get("fails", [])[:15]:
     print("does not load:", f); ok = False
-print("[publish_gate] checked %s scripts and %s scenes" % (r.get("scripts"), r.get("scenes")))
+if r.get("textures", 0) < 100:
+    print("suspiciously few textures checked:", r.get("textures")); ok = False
+print("[publish_gate] checked %s scripts, %s scenes, %s textures (%s with a real mip chain)" % (r.get("scripts"), r.get("scenes"), r.get("textures"), r.get("mipmapped")))
 sys.exit(0 if ok else 1)
 PY
 echo "[publish_gate] PASS: $NAME mounted on a clean user://, reached the main menu, every script and scene loads"

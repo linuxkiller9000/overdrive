@@ -7,6 +7,8 @@ static func run() -> void:
 	var fails: Array = []
 	var n_scripts: int = 0
 	var n_scenes: int = 0
+	var n_tex: int = 0
+	var n_mip: int = 0
 	var stack: Array = ["res://"]
 	while not stack.empty():
 		var dir_path: String = stack.pop_back()
@@ -29,6 +31,20 @@ static func run() -> void:
 				var s = load(full)
 				if s == null or not (s is GDScript) or not s.can_instance():
 					fails.append(full)
+			elif f.ends_with(".png.import") or f.ends_with(".jpg.import"):
+				# an export keeps only the .import remap and the converted texture, not the png
+				n_tex += 1
+				full = full.substr(0, full.length() - 7)
+				var tx = load(full)
+				if tx == null or not (tx is Texture):
+					fails.append(full)
+				elif (tx.get_flags() & Texture.FLAG_MIPMAPS) != 0:
+					# a mipmapped texture must really carry its mip chain (not garbage data)
+					var im: Image = tx.get_data()
+					if im == null or not im.has_mipmaps() or im.get_data().size() < 4:
+						fails.append(full + " (mipmaps missing)")
+					else:
+						n_mip += 1
 			elif f.ends_with(".tscn"):
 				n_scenes += 1
 				var ps = load(full)
@@ -41,5 +57,5 @@ static func run() -> void:
 		mounted = str(upd.get("installed_file"))
 	var out: File = File.new()
 	if out.open("user://gate_result.json", File.WRITE) == OK:
-		out.store_string(to_json({"mounted": mounted, "scripts": n_scripts, "scenes": n_scenes, "fails": fails}))
+		out.store_string(to_json({"mounted": mounted, "scripts": n_scripts, "scenes": n_scenes, "textures": n_tex, "mipmapped": n_mip, "fails": fails}))
 		out.close()
