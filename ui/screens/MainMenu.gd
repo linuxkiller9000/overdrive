@@ -10,6 +10,10 @@ onready var quick_race_btn: Button = $SafeMargin/VBox/MenuButtons/QuickRaceButto
 onready var turntable: Spatial = $GarageBackdrop/Viewport/GarageStage/CarTurntable
 
 func _ready() -> void:
+	print("[Boot] MainMenu reached")
+	if File.new().file_exists("user://gate_run"):
+		preload("res://autoload/boot_selfcheck.gd").run()
+		get_tree().quit()
 	driver_badge.text = "DRIVER: %s | ADAPTER: %s" % [GLCheck.driver_name, GLCheck.adapter_name]
 	stats_label.text = "LVL %d  |  XP %d  |  CR %d" % [
 		Progression.get_level(), Progression.get_xp(), Progression.get_credits()
