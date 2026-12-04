@@ -64,7 +64,7 @@ func _build_ui() -> void:
 		# Raw GLB is lime; the menu car wears the brand gold like the garage.
 		var meshes: Array = []
 		CarPainter.collect_meshes(car, meshes)
-		CarPainter.apply(meshes, "aventador", Color("#D4AF37"), 1.0, 0.20, 0.34, car)
+		CarPainter.apply(meshes, "aventador", Color("#D4AF37"), 0.35, 0.20, 0.34, car)
 	var m: MarginContainer = MarginContainer.new()
 	m.set_anchors_and_margins_preset(Control.PRESET_WIDE)
 	m.add_constant_override("margin_left", 110)
