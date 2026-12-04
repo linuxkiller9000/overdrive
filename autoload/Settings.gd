@@ -26,6 +26,8 @@ var master_volume: float = 0.85
 var music_volume: float = 0.70
 var sfx_volume: float = 0.90
 var engine_volume: float = 0.85
+# Touch driving: hold nothing and the car still accelerates, brake takes priority.
+var touch_auto_throttle: bool = true
 var input_overrides: Dictionary = {}
 
 func _ready() -> void:
@@ -54,6 +56,7 @@ func to_dict() -> Dictionary:
 		"music_volume": music_volume,
 		"sfx_volume": sfx_volume,
 		"engine_volume": engine_volume,
+		"touch_auto_throttle": touch_auto_throttle,
 		"input_overrides": input_overrides
 	}
 
@@ -80,6 +83,7 @@ func from_dict(d: Dictionary) -> void:
 	music_volume = clamp(float(d.get("music_volume", 0.70)), 0.0, 1.0)
 	sfx_volume = clamp(float(d.get("sfx_volume", 0.90)), 0.0, 1.0)
 	engine_volume = clamp(float(d.get("engine_volume", 0.85)), 0.0, 1.0)
+	touch_auto_throttle = bool(d.get("touch_auto_throttle", true))
 	var overrides = d.get("input_overrides", {})
 	input_overrides = overrides if overrides is Dictionary else {}
 

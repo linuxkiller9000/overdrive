@@ -45,11 +45,11 @@ func _hit(p: Vector2) -> String:
 	return ""
 
 func _apply() -> void:
-	TouchInput.steer = (1.0 if _active.has("steer_r") else 0.0) - (1.0 if _active.has("steer_l") else 0.0)
-	TouchInput.throttle = 1.0 if _active.has("throttle") else 0.0
-	var had_brake: bool = TouchInput.brake > 0.0
-	TouchInput.brake = 1.0 if _active.has("brake") else 0.0
-	if TouchInput.brake > 0.0 and not had_brake:
+	TouchInput.steer_target = (1.0 if _active.has("steer_r") else 0.0) - (1.0 if _active.has("steer_l") else 0.0)
+	TouchInput.throttle_target = 1.0 if _active.has("throttle") else 0.0
+	var had_brake: bool = TouchInput.brake_target > 0.0
+	TouchInput.brake_target = 1.0 if _active.has("brake") else 0.0
+	if TouchInput.brake_target > 0.0 and not had_brake:
 		TouchInput.note_brake_press()
 	TouchInput.handbrake = _active.has("handbrake")
 
