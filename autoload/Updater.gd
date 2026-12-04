@@ -44,6 +44,12 @@ func _init() -> void:
 	_apply_installed()
 
 func _apply_installed() -> void:
+	# Editor runs never take a patch. Mounting a pack makes res:// enumerate from the
+	# pack instead of the project, so an unpacked project would lose every directory
+	# the patch does not contain (the test suite vanished this way). Exported builds
+	# keep their own pack as the primary one.
+	if OS.has_feature("editor"):
+		return
 	var d: Dictionary = _read_json(STATE_PATH)
 	if d.empty():
 		return
@@ -67,6 +73,23 @@ func _apply_installed() -> void:
 	installed_tag = String(d.get("tag", ""))
 	installed_bytes = got
 	print("[Updater] mounted patch %s (%s, %d bytes)" % [name, installed_tag, got])
+	# One line of evidence that the rest of the game data is still visible with a
+	# patch on top: the pack must not hide the directories it does not contain.
+	print("[Updater] res://data entries=%d ui/screens entries=%d" % [_count("res://data"), _count("res://ui/screens")])
+
+func _count(path: String) -> int:
+	var dir: Directory = Directory.new()
+	if dir.open(path) != OK:
+		return -1
+	dir.list_dir_begin(true, true)
+	var n: int = 0
+	while true:
+		var f: String = dir.get_next()
+		if f == "":
+			break
+		n += 1
+	dir.list_dir_end()
+	return n
 
 # Ask GitHub for the newest release and see whether it carries a patch we do
 # not have yet. Safe to call on every menu load: it is one small JSON request.
