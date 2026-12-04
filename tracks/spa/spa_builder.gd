@@ -20,6 +20,7 @@ const CHECKPOINT_SPACING_M: float = 160.0
 # Distance culling: the overcast look fogs out past ~480 m, so chunks whose AABB
 # never comes nearer than this to the camera stay hidden. Keeps draw calls in budget.
 const CULL_DIST_M: float = 380.0
+const CircuitSkyScript = preload("res://tracks/circuit_sky.gd")
 # Physics comes from col_<chunk>.obj files written by the converter (road, kerbs,
 # grass, gravel, barriers, tirewalls). chm-metal catch fencing is excluded on purpose:
 # 23k tris of trimesh physics is not worth it, and the barrier surfaces still collide.
@@ -35,6 +36,9 @@ func _init() -> void:
 func _ready() -> void:
 	look = TrackLook.by_name(look_name)
 	_apply_look()
+	# Spa had no sky dome at all, so the sky was the clear colour and the fog met it in a
+	# hard band at the horizon.
+	add_child(CircuitSkyScript.create(look, get_node_or_null("DirectionalLight") as DirectionalLight))
 	_build_path()
 	_build_meshes()
 
