@@ -10,7 +10,7 @@ extends Node
 
 const MIN_DRIFT_SPEED_KMH: float = 45.0
 const KEEP_SPEED_KMH: float = 30.0
-const SLIP_BASE: float = 0.62     # target slip angle in rad (about 35 deg)
+const SLIP_BASE: float = 0.52     # target slip angle in rad (about 30 deg)
 const MIN_DRIFT_TIME: float = 0.3
 const EXIT_BLEND: float = 0.55
 const NEUTRAL_EXIT_TIME: float = 0.45
@@ -94,7 +94,7 @@ func _end(delta: float) -> void:
 # Yaw rate (rad/s, Godot: positive = turn left) the assist wants while drifting or exiting.
 func assist_yaw(steer_input: float) -> float:
 	if is_drifting:
-		return -drift_dir * clamp(1.4 + 4.2 * (slip_target - slip_d), -2.8, 3.6)
+		return -drift_dir * clamp(1.1 + 2.9 * (slip_target - slip_d), -2.6, 3.0)
 	if exiting:
 		# swing the nose back toward the velocity direction
 		return drift_dir * clamp(3.0 * slip_d, 0.0, 2.5) - steer_input * 1.2

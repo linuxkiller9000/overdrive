@@ -534,9 +534,11 @@ func _physics_process(delta: float) -> void:
 		var lat_speed: float = linear_velocity.dot(right)
 		var slip: float = clamp(abs(lat_speed) / max(4.0, abs(fwd_speed) + 1.0), 0.0, 1.0)
 		var grip_val: float = car_data.lateral_grip_curve.interpolate(slip) if car_data.lateral_grip_curve != null else 0.85
-		grip_val *= lerp(1.0, car_data.drift_slip_factor, drift.grip_blend)
+		# Extra release while the slide is held: drift_slip_factor alone still lets the
+		# tyres catch the car and the angle collapses.
+		grip_val *= lerp(1.0, car_data.drift_slip_factor * 0.74, drift.grip_blend)
 		if drift.is_drifting and throttle_input > 0.3:
-			add_central_force(fwd * mass * 5.0 * drift.grip_blend)   # keeps the slide from scrubbing all the speed
+			add_central_force(fwd * mass * 7.5 * drift.grip_blend)   # keeps the slide from scrubbing all the speed
 		add_central_force(-right * lat_speed * mass * 6.5 * grip_val)
 
 		# Arcade yaw steering torque
