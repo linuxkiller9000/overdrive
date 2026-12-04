@@ -210,6 +210,19 @@ func _build_meshes() -> void:
 				dst.mesh.surface_set_name(si, mesh.surface_get_name(i))
 			dst.set_surface_material(si, _mat_for(key))
 			surfaces += 1
+			# The converter's col_*.obj left the driving surface itself out (every
+			# centreline sample sat in a hole, so cars fell through the road). The
+			# asphalt surfaces collide straight from the visual mesh instead.
+			var kl: String = key.to_lower()
+			if kl.find("asphalt") != -1 or kl.find("aphalt") != -1 or kl.find("road") != -1:
+				var rarr: Array = mesh.surface_get_arrays(i)
+				var rv: PoolVector3Array = rarr[Mesh.ARRAY_VERTEX]
+				var ri: PoolIntArray = rarr[Mesh.ARRAY_INDEX]
+				if ri != null and ri.size() > 0:
+					for rk in ri:
+						col_faces.append(rv[rk])
+				else:
+					col_faces.append_array(rv)
 		if alpha_mi != null:
 			add_child(alpha_mi)
 			culler.register(alpha_mi)
