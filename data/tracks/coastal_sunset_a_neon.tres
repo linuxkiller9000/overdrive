@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://resources/TrackData.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+id = "coastal_sunset_a_neon"
+display_name = "Coastal Sunset - Pacific Corniche (Neon)"
+environment_name = "Coastal Sunset"
+length_meters = 2890.0
+default_laps = 3
+scene_path = "res://tracks/coastal_sunset/CoastalSunset.tscn"
+tip_text = "Chain sweepers along the ocean cliffs to keep your nitro bar topped off."
+track_scene_path = "res://tracks/coastal_sunset/CoastalSunset.tscn"

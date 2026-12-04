@@ -1,0 +1,551 @@
+class_name ThemedBuilder
+extends Spatial
+
+# Realistic version of the five themed circuits (coastal, desert, snowy, rainy, docks). The
+# layout is the same closed loop the neon versions use (same 11 control points, smoothed),
+# so lap lengths, AI and checkpoints stay. Everything is generated: ground strips with a
+# per-theme lateral profile, barriers, vegetation and props, merged into one mesh per
+# material. Collision comes from the same ground triangles. GLES2 safe.
+# Same interface as NeonDistrictBuilder: racing_path, checkpoints, grid_transforms.
+
+export(String) var theme: String = "coastal"
+var look: TrackLook
+
+var racing_path: Path
+var checkpoints: Array = []
+var grid_transforms: Array = []
+
+const ROAD_HALF: float = 7.5
+const BARRIER: float = 13.0
+const STEP: float = 4.0
+const CTRL: Array = [
+	Vector3(0, 0, 0), Vector3(0, 0, -260), Vector3(120, 0, -480), Vector3(360, 0, -540),
+	Vector3(560, 0, -400), Vector3(620, 0, -140), Vector3(520, 0, 140), Vector3(410, 0, 210),
+	Vector3(280, 0, 110), Vector3(110, 0, 220), Vector3(0, 0, 140)
+]
+const CircuitSkyScript = preload("res://tracks/circuit_sky.gd")
+
+var _pts: Array = []
+var _fwd: Array = []
+var _dist: Array = []
+var _n: int = 0
+var _len: float = 0.0
+var _noise_k: int = 8
+var _inner: float = 1.0     # side (+1/-1) that faces the inside of the loop
+var _P: Dictionary = {}     # side -> profile {pts, amp, l0, l1}
+var _M: Dictionary = {}     # material key -> Material
+var _B: Dictionary = {}     # material key -> TrackGen.Buf
+var _col: TrackGen.Buf = TrackGen.Buf.new()
+var _corner: Array = []
+var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _cfg: Dictionary = {}
+
+func _init() -> void:
+	add_to_group("track_look")
+
+func _ready() -> void:
+	_rng.seed = 90210
+	_cfg = _theme_cfg()
+	look = _cfg["look"]
+	_apply_look()
+	var dl: DirectionalLight = get_node_or_null("DirectionalLight") as DirectionalLight
+	add_child(CircuitSkyScript.create(look, dl))
+	_build_path()
+	_make_mats()
+	_build_ground()
+	_build_props()
+	_assemble()
+
+# ---------------------------------------------------------------------------
+# themes
+# ---------------------------------------------------------------------------
+func _theme_cfg() -> Dictionary:
+	var l: TrackLook = TrackLook.by_name(theme + "_real")
+	return {"look": l, "sun_az": -75.0, "sun_el": 16.0}
+
+func _apply_look() -> void:
+	var we: WorldEnvironment = get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if we != null and we.environment != null:
+		var env: Environment = we.environment
+		env.background_color = look.background_color
+		env.ambient_light_color = look.ambient_color
+		env.ambient_light_energy = look.ambient_energy
+		env.fog_enabled = look.fog_enabled
+		env.fog_color = look.fog_color
+		env.fog_depth_begin = look.fog_begin
+		env.fog_depth_end = look.fog_end
+		env.glow_enabled = false
+		env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+		env.tonemap_exposure = look.exposure
+		env.adjustment_enabled = true
+		env.adjustment_contrast = 1.06
+		env.adjustment_saturation = 1.08
+	var dl: DirectionalLight = get_node_or_null("DirectionalLight") as DirectionalLight
+	if dl != null:
+		dl.light_color = look.sun_color
+		dl.light_energy = look.sun_energy
+		dl.rotation_degrees = Vector3(-float(_cfg["sun_el"]), float(_cfg["sun_az"]), 0.0)
+		dl.shadow_enabled = not ("--noshadow" in OS.get_cmdline_args())
+		dl.directional_shadow_mode = DirectionalLight.SHADOW_ORTHOGONAL
+		dl.directional_shadow_max_distance = 130.0
+		dl.shadow_bias = 0.08
+
+# ---------------------------------------------------------------------------
+# path
+# ---------------------------------------------------------------------------
+func _cr(p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, t: float) -> Vector3:
+	var t2: float = t * t
+	var t3: float = t2 * t
+	return 0.5 * ((2.0 * p1) + (-p0 + p2) * t + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t2 + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t3)
+
+func _build_path() -> void:
+	var fine: Array = []
+	var m: int = CTRL.size()
+	for k in range(m):
+		var p0: Vector3 = CTRL[(k + m - 1) % m]
+		var p1: Vector3 = CTRL[k]
+		var p2: Vector3 = CTRL[(k + 1) % m]
+		var p3: Vector3 = CTRL[(k + 2) % m]
+		var segs: int = int(max(8.0, p1.distance_to(p2) / 2.0))
+		for s in range(segs):
+			fine.append(_cr(p0, p1, p2, p3, float(s) / float(segs)))
+	fine.append(fine[0])
+	# resample by arc length every STEP metres
+	var acc: Array = [0.0]
+	for i in range(1, fine.size()):
+		acc.append(acc[i - 1] + fine[i].distance_to(fine[i - 1]))
+	var total: float = acc[acc.size() - 1]
+	var cnt: int = int(round(total / STEP))
+	var step: float = total / float(cnt)
+	var j: int = 0
+	for k in range(cnt + 1):
+		var d: float = step * float(k)
+		while j < acc.size() - 2 and acc[j + 1] < d:
+			j += 1
+		var t: float = (d - acc[j]) / max(0.0001, acc[j + 1] - acc[j])
+		_pts.append(fine[j].linear_interpolate(fine[j + 1], clamp(t, 0.0, 1.0)))
+		_dist.append(d)
+	_pts[_pts.size() - 1] = _pts[0]
+	_n = _pts.size()
+	_len = total
+	_noise_k = int(max(4, round(total / 55.0)))
+	for i in range(_n):
+		var a: Vector3 = _pts[(i + _n - 3) % (_n - 1)] if i < 3 else _pts[i - 3]
+		var b: Vector3 = _pts[(i + 3) % (_n - 1)] if i > _n - 4 else _pts[i + 3]
+		_fwd.append(Vector3(b.x - a.x, 0, b.z - a.z).normalized())
+	# which side is the inside of the loop
+	var cen: Vector3 = Vector3()
+	for i in range(_n - 1):
+		cen += _pts[i]
+	cen /= float(_n - 1)
+	var votes: float = 0.0
+	for i in range(0, _n - 1, 2):
+		var r: Vector3 = Vector3(-_fwd[i].z, 0, _fwd[i].x)
+		votes += 1.0 if r.dot(cen - _pts[i]) > 0.0 else -1.0
+	_inner = 1.0 if votes > 0.0 else -1.0
+	for i in range(_n):
+		var a2: Vector3 = _fwd[max(0, i - 3)]
+		var b2: Vector3 = _fwd[min(_n - 1, i + 3)]
+		var ang: float = abs(a2.angle_to(b2))
+		_corner.append(ang / max(1.0, _dist[min(_n - 1, i + 3)] - _dist[max(0, i - 3)]) > 0.0040)
+
+	racing_path = Path.new()
+	racing_path.name = "RacingLine"
+	var curve: Curve3D = Curve3D.new()
+	for i in range(0, _n - 1, 2):
+		curve.add_point(_pts[i])
+	curve.add_point(_pts[0])
+	racing_path.curve = curve
+	add_child(racing_path)
+	var tl: float = curve.get_baked_length()
+	var n_cp: int = int(max(8, round(tl / 160.0)))
+	for k in range(n_cp):
+		var d2: float = tl * float(k) / float(n_cp)
+		var pos: Vector3 = curve.interpolate_baked(d2)
+		var ahead: Vector3 = curve.interpolate_baked(fmod(d2 + 4.0, tl))
+		checkpoints.append({"index": k, "position": pos, "forward": (ahead - pos).normalized(), "distance": d2})
+	for slot in range(8):
+		var row: int = slot / 2
+		var cc: int = slot % 2
+		var dd: float = fmod(6.0 + row * 9.0, tl)
+		var pos2: Vector3 = curve.interpolate_baked(dd)
+		var ahead2: Vector3 = curve.interpolate_baked(fmod(dd + 4.0, tl))
+		var b: Basis = Utils.basis_looking_at((ahead2 - pos2).normalized())
+		var lateral: float = -2.6 if cc == 0 else 2.6
+		grid_transforms.append(Transform(b, pos2 + b.x * lateral + Vector3(0, 0.45, 0)))
+
+# ---------------------------------------------------------------------------
+# materials and buffers
+# ---------------------------------------------------------------------------
+func _buf(key: String) -> TrackGen.Buf:
+	if not _B.has(key):
+		_B[key] = TrackGen.Buf.new()
+	return _B[key]
+
+func _ground_mat(seed_i: int, lo: Color, hi: Color, dry: Color, dry_amt: float, grain: float, scale_m: float, rough: float, streak: bool = false) -> SpatialMaterial:
+	return TrackGen.mat_tex(TrackGen.ground_tex(seed_i, 256, lo, hi, dry, dry_amt, grain, streak), Vector3(1, 1.0 / scale_m, 1), rough, true, true)
+
+func _make_mats() -> void:
+	_M["asph"] = TrackGen.mat_tex(TrackGen.road_tex(), Vector3(1, 1.0 / 30.0, 1), 0.78, true, true)
+	_M["sh"] = _ground_mat(21, Color(0.20, 0.20, 0.205), Color(0.31, 0.31, 0.31), Color(0.36, 0.34, 0.30), 0.35, 0.16, 6.0, 0.9)
+	_M["kerb"] = TrackGen.mat_tex(TrackGen.kerb_tex(), Vector3(1, 1.0 / 5.0, 1), 0.5, true, true)
+	_M["line"] = TrackGen.mat_color(Color(1, 1, 1), 0.65, 0.0, true)
+	_M["wall"] = TrackGen.mat_color(Color(1, 1, 1), 0.35, 0.55, true)
+	_M["conc"] = TrackGen.mat_color(Color(1, 1, 1), 0.9, 0.0, true)
+	_M["prop"] = TrackGen.mat_color(Color(1, 1, 1), 0.85, 0.0, true)
+	var leaf: SpatialMaterial = TrackGen.mat_tex(TrackGen.leaf_tex(7), Vector3(1, 1, 1), 1.0, true, true)
+	leaf.flags_transparent = true
+	leaf.params_use_alpha_scissor = true
+	leaf.params_alpha_scissor_threshold = 0.5
+	leaf.emission_enabled = true
+	leaf.emission = Color(0.10, 0.14, 0.05)
+	leaf.emission_energy = 1.0
+	_M["leaf"] = leaf
+	_theme_mats()
+
+func _theme_mats() -> void:
+	# coastal
+	_M["verge"] = _ground_mat(71, Color(0.36, 0.38, 0.17), Color(0.56, 0.54, 0.28), Color(0.66, 0.58, 0.36), 0.5, 0.2, 8.0, 1.0, true)
+	_M["grass"] = _ground_mat(72, Color(0.22, 0.34, 0.12), Color(0.42, 0.50, 0.20), Color(0.58, 0.52, 0.28), 0.45, 0.22, 9.0, 1.0, true)
+	_M["hill"] = _ground_mat(73, Color(0.30, 0.36, 0.16), Color(0.52, 0.52, 0.26), Color(0.64, 0.54, 0.34), 0.6, 0.25, 14.0, 1.0, true)
+	_M["rock"] = _ground_mat(74, Color(0.40, 0.33, 0.27), Color(0.68, 0.58, 0.46), Color(0.52, 0.42, 0.33), 0.5, 0.3, 7.0, 0.95)
+	_M["sand"] = _ground_mat(75, Color(0.70, 0.62, 0.48), Color(0.88, 0.80, 0.64), Color(0.80, 0.72, 0.58), 0.3, 0.14, 6.0, 0.95)
+	var w: SpatialMaterial = SpatialMaterial.new()
+	w.albedo_color = Color(0.02, 0.17, 0.27)
+	w.roughness = 0.28
+	w.metallic = 0.0
+	w.metallic_specular = 0.45
+	_M["water"] = w
+
+# profile: list of [lat, height, material, step]; first entry is the road side edge
+func _profiles() -> void:
+	# coastal: the inside of the loop is the sea, the outside is a dry hillside
+	var sea: Array = [
+		[9.0, 0.0, "sh", 1], [10.6, -0.05, "verge", 1], [BARRIER, -0.18, "verge", 1],
+		[18.0, -0.30, "verge", 1], [23.0, -0.9, "grass", 1], [26.0, -3.2, "rock", 1],
+		[31.0, -9.6, "rock", 1], [36.0, -10.6, "sand", 1], [41.0, -11.1, "sand", 1],
+		[47.0, -12.4, "sand", 1]]
+	var hill: Array = [
+		[9.0, 0.0, "sh", 1], [10.6, -0.05, "verge", 1], [BARRIER, -0.1, "verge", 1],
+		[17.0, 0.15, "grass", 1], [30.0, 1.6, "grass", 1], [48.0, 4.0, "hill", 1],
+		[80.0, 6.0, "hill", 2]]
+	_P[-_inner] = {"pts": sea, "amp": 0.0, "l0": 30.0, "l1": 60.0}
+	_P[_inner] = {"pts": hill, "amp": 4.5, "l0": 20.0, "l1": 70.0}
+
+# ---------------------------------------------------------------------------
+# terrain helpers
+# ---------------------------------------------------------------------------
+func _vn(ix: int, iy: int, seed_i: int) -> float:
+	return TrackGen.hash1(((ix % _noise_k) + _noise_k) % _noise_k * 7919 + iy * 104729, seed_i)
+
+func _noise(d: float, lat: float, side: float) -> float:
+	var x: float = d / _len * float(_noise_k)
+	var y: float = lat / 38.0
+	var ix: int = int(floor(x))
+	var iy: int = int(floor(y))
+	var fx: float = x - float(ix)
+	var fy: float = y - float(iy)
+	fx = fx * fx * (3.0 - 2.0 * fx)
+	fy = fy * fy * (3.0 - 2.0 * fy)
+	var s: int = 11 if side > 0.0 else 23
+	var a: float = lerp(_vn(ix, iy, s), _vn(ix + 1, iy, s), fx)
+	var b: float = lerp(_vn(ix, iy + 1, s), _vn(ix + 1, iy + 1, s), fx)
+	var n1: float = lerp(a, b, fy)
+	# second octave
+	var x2: float = x * 2.1
+	var y2: float = lat / 17.0
+	var jx: int = int(floor(x2))
+	var jy: int = int(floor(y2))
+	var gx: float = x2 - float(jx)
+	var gy: float = y2 - float(jy)
+	var a2: float = lerp(_vn(jx, jy, s + 5), _vn(jx + 1, jy, s + 5), gx)
+	var b2: float = lerp(_vn(jx, jy + 1, s + 5), _vn(jx + 1, jy + 1, s + 5), gx)
+	var n2: float = lerp(a2, b2, gy)
+	return (n1 - 0.5) * 2.0 * 0.75 + (n2 - 0.5) * 2.0 * 0.25
+
+func _tint(col: Color, d: float, lat: float, side: float, jit: float) -> Color:
+	# large-scale colour patches so the ground texture does not read as a repeating tile
+	var k: float = 1.0 + (_noise(d * 1.7, lat * 2.2, side + 3.0) - 0.0) * jit * 2.4
+	return Color(col.r * k, col.g * k * (1.0 + (k - 1.0) * 0.3), col.b * k, 1.0)
+
+func _noise_h(P: Dictionary, i: int, lat: float, side: float) -> float:
+	var amp: float = P["amp"]
+	if amp == 0.0:
+		return 0.0
+	var w: float = clamp((lat - float(P["l0"])) / max(1.0, float(P["l1"]) - float(P["l0"])), 0.0, 1.0)
+	if w <= 0.0:
+		return 0.0
+	return amp * w * (0.35 + _noise(_dist[i], lat, side))
+
+func _prof_h(P: Dictionary, lat: float) -> float:
+	var pts: Array = P["pts"]
+	for k in range(1, pts.size()):
+		if lat <= pts[k][0]:
+			var t: float = (lat - pts[k - 1][0]) / max(0.001, pts[k][0] - pts[k - 1][0])
+			return lerp(pts[k - 1][1], pts[k][1], t)
+	return pts[pts.size() - 1][1]
+
+func _gy(i: int, side: float, lat: float) -> float:
+	var P: Dictionary = _P[side]
+	return _pts[i].y + _prof_h(P, lat) + _noise_h(P, i, lat, side)
+
+func _right(i: int) -> Vector3:
+	return Vector3(-_fwd[i].z, 0, _fwd[i].x)
+
+func _vp(i: int, side: float, lat: float, h: float, P: Dictionary) -> Vector3:
+	var p: Vector3 = _pts[i] + _right(i) * side * lat
+	var nh: float = 0.0
+	if P.size() > 0:
+		nh = _noise_h(P, i, lat, side)
+	return Vector3(p.x, p.y + h + nh, p.z)
+
+func _seg(buf: TrackGen.Buf, side: float, i0: int, i1: int, step: int, a: Array, b: Array, col: Color, uscale: float, jit: float, P: Dictionary) -> void:
+	var start: int = buf.v.size()
+	var i: int = i0
+	while i < i1:
+		var j: int = int(min(i + step, i1))
+		var a0: Vector3 = _vp(i, side, a[0], a[1], P)
+		var b0: Vector3 = _vp(i, side, b[0], b[1], P)
+		var a1: Vector3 = _vp(j, side, a[0], a[1], P)
+		var b1: Vector3 = _vp(j, side, b[0], b[1], P)
+		var ua: float = a[0] * side * uscale + 0.5
+		var ub: float = b[0] * side * uscale + 0.5
+		var ca: Color = col
+		var cb: Color = col
+		var ca1: Color = col
+		var cb1: Color = col
+		if jit > 0.0:
+			ca = _tint(col, _dist[i], a[0], side, jit)
+			cb = _tint(col, _dist[i], b[0], side, jit)
+			ca1 = _tint(col, _dist[j], a[0], side, jit)
+			cb1 = _tint(col, _dist[j], b[0], side, jit)
+		buf.tri_c(a0, b0, a1, Vector2(ua, _dist[i]), Vector2(ub, _dist[i]), Vector2(ua, _dist[j]), ca, cb, ca1)
+		buf.tri_c(b0, b1, a1, Vector2(ub, _dist[i]), Vector2(ub, _dist[j]), Vector2(ua, _dist[j]), cb, cb1, ca1)
+		i = j
+	var k0: int = start
+	while k0 < buf.v.size():
+		if buf.n[k0].y < -0.5:
+			var tv: Vector3 = buf.v[k0 + 1]
+			buf.v[k0 + 1] = buf.v[k0 + 2]
+			buf.v[k0 + 2] = tv
+			var tu: Vector2 = buf.uv[k0 + 1]
+			buf.uv[k0 + 1] = buf.uv[k0 + 2]
+			buf.uv[k0 + 2] = tu
+			var tc: Color = buf.c[k0 + 1]
+			buf.c[k0 + 1] = buf.c[k0 + 2]
+			buf.c[k0 + 2] = tc
+			var nn: Vector3 = -buf.n[k0]
+			buf.n[k0] = nn
+			buf.n[k0 + 1] = nn
+			buf.n[k0 + 2] = nn
+		k0 += 3
+
+# ---------------------------------------------------------------------------
+# ground
+# ---------------------------------------------------------------------------
+var _ground_keys: Array = ["asph", "sh", "kerb", "verge", "grass", "hill", "rock", "sand"]
+var _noncollide: Array = []
+
+func _build_ground() -> void:
+	_profiles()
+	var i0: int = 0
+	var i1: int = _n - 1
+	var none: Dictionary = {}
+	# road
+	_seg(_buf("asph"), 1.0, i0, i1, 1, [-ROAD_HALF, 0.0], [ROAD_HALF, 0.0], Color(1, 1, 1), 1.0 / (ROAD_HALF * 2.0), 0.06, none)
+	for side in [-1.0, 1.0]:
+		var P: Dictionary = _P[side]
+		# near zone: corners get a sloped kerb
+		var s: int = i0
+		while s < i1:
+			var c: bool = _corner[s]
+			var e: int = s
+			while e < i1 and _corner[e] == c:
+				e += 1
+			if c:
+				_seg(_buf("kerb"), side, s, e, 1, [ROAD_HALF, 0.02], [ROAD_HALF + 0.3, 0.07], Color(1, 1, 1), 0.0, 0.05, none)
+				_seg(_buf("kerb"), side, s, e, 1, [ROAD_HALF + 0.3, 0.07], [ROAD_HALF + 1.25, 0.07], Color(1, 1, 1), 0.0, 0.05, none)
+				_seg(_buf("kerb"), side, s, e, 1, [ROAD_HALF + 1.25, 0.07], [ROAD_HALF + 1.5, 0.0], Color(1, 1, 1), 0.0, 0.05, none)
+				_seg(_buf("sh"), side, s, e, 1, [ROAD_HALF + 1.5, 0.0], [9.0, 0.0], Color(1, 1, 1), 1.0 / 6.0, 0.08, none)
+			else:
+				_seg(_buf("sh"), side, s, e, 1, [ROAD_HALF, 0.0], [9.0, 0.0], Color(1, 1, 1), 1.0 / 6.0, 0.08, none)
+			s = e
+		# profile
+		var pts: Array = P["pts"]
+		for k in range(1, pts.size()):
+			var a: Array = pts[k - 1]
+			var b: Array = pts[k]
+			var mk: String = b[2]
+			var us: float = 1.0 / 8.0
+			_seg(_buf(mk), side, i0, i1, int(b[3]), a, b, Color(1, 1, 1), us, 0.16, P)
+	# collision: everything within 140 m of the road
+	_ground_collision()
+
+func _ground_collision() -> void:
+	pass
+
+# ---------------------------------------------------------------------------
+# props
+# ---------------------------------------------------------------------------
+func _armco(side: float, ia: int, ib: int) -> void:
+	var rail: TrackGen.Buf = _buf("wall")
+	var prop: TrackGen.Buf = _buf("prop")
+	var L: Color = Color(0.74, 0.76, 0.78)
+	var D: Color = Color(0.50, 0.52, 0.55)
+	var none: Dictionary = {}
+	_seg(rail, side, ia, ib, 1, [BARRIER, 0.42], [BARRIER, 0.55], L, 0.0, 0.0, none)
+	_seg(rail, side, ia, ib, 1, [BARRIER, 0.55], [BARRIER + 0.07, 0.62], D, 0.0, 0.0, none)
+	_seg(rail, side, ia, ib, 1, [BARRIER + 0.07, 0.62], [BARRIER, 0.69], D, 0.0, 0.0, none)
+	_seg(rail, side, ia, ib, 1, [BARRIER, 0.69], [BARRIER, 0.82], L, 0.0, 0.0, none)
+	_seg(rail, side, ia, ib, 1, [BARRIER, 0.82], [BARRIER + 0.1, 0.84], D, 0.0, 0.0, none)
+	for i in range(ia, ib, 2):
+		var rr: Vector3 = _right(i) * side
+		var bb: Basis = Basis(_right(i), Vector3.UP, -_fwd[i])
+		TrackGen.box(prop, _pts[i] + rr * (BARRIER + 0.2) + Vector3(0, 0.38 + _gh(i, side, BARRIER) - _pts[i].y, 0), bb, Vector3(0.1, 0.82, 0.1), Color(0.35, 0.36, 0.38))
+
+func _gh(i: int, side: float, lat: float) -> float:
+	return _gy(i, side, lat)
+
+func _build_props() -> void:
+	var none: Dictionary = {}
+	for side in [-1.0, 1.0]:
+		_armco(side, 0, _n - 1)
+		TrackGen.wall_col(_col, _pts, _fwd, 0, _n - 1, side, BARRIER - 0.4, -0.6, 1.2)
+	_markings()
+	_start_area()
+	_vegetation()
+	_buildings()
+
+func _markings() -> void:
+	var b: TrackGen.Buf = _buf("line")
+	var d: float = 0.0
+	var i: int = 0
+	while i < _n - 2:
+		if _dist[i] >= d:
+			d += 12.0
+			var f: Vector3 = _fwd[i]
+			var r: Vector3 = _right(i)
+			TrackGen.rect(b, _pts[i] + f * 1.5, f, r, 1.5, 0.07, 0.018, Color(0.9, 0.9, 0.86))
+		i += 1
+
+func _start_area() -> void:
+	var b: TrackGen.Buf = _buf("line")
+	var prop: TrackGen.Buf = _buf("prop")
+	for gdv in [6.0, 15.0, 24.0, 33.0]:
+		var i: int = int(gdv / STEP)
+		var gp: Vector3 = _pts[i]
+		var gf: Vector3 = _fwd[i]
+		var gr: Vector3 = _right(i)
+		for lat in [-2.6, 2.6]:
+			var c0: Vector3 = gp + gr * lat + gf * 1.2
+			TrackGen.rect(b, c0 + gf * 2.6, gf, gr, 0.06, 1.0, 0.016, Color(0.93, 0.93, 0.9))
+			TrackGen.rect(b, c0, gf, gr, 0.06, 0.45, 0.016, Color(0.93, 0.93, 0.9))
+			TrackGen.rect(b, c0 + gr * 1.0 + gf * 1.2, gf, gr, 1.4, 0.06, 0.016, Color(0.93, 0.93, 0.9))
+			TrackGen.rect(b, c0 - gr * 1.0 + gf * 1.2, gf, gr, 1.4, 0.06, 0.016, Color(0.93, 0.93, 0.9))
+	var si: int = 11
+	var sp: Vector3 = _pts[si]
+	var sf: Vector3 = _fwd[si]
+	var sr: Vector3 = _right(si)
+	for ci in range(30):
+		for ro in range(2):
+			var white: bool = (ci + ro) % 2 == 0
+			var cp: Vector3 = sp + sr * (-7.25 + 0.5 * float(ci)) + sf * (0.25 * (1.0 if ro == 0 else -1.0))
+			TrackGen.rect(b, cp, sf, sr, 0.25, 0.25, 0.018, Color(0.93, 0.93, 0.91) if white else Color(0.05, 0.05, 0.06))
+	var bg: Basis = Basis(sr, Vector3.UP, -sf)
+	for sd in [-1.0, 1.0]:
+		TrackGen.box(prop, sp + sr * sd * 9.6 + Vector3(0, 3.6, 0), bg, Vector3(0.7, 7.2, 0.7), Color(0.78, 0.8, 0.84))
+	TrackGen.box(prop, sp + Vector3(0, 7.0, 0), bg, Vector3(20.4, 1.5, 0.6), Color(0.85, 0.86, 0.9))
+	TrackGen.box(prop, sp + Vector3(0, 7.0, 0) - sf * 0.33, bg, Vector3(19.0, 1.0, 0.06), Color(0.10, 0.20, 0.50))
+	TrackGen.box(prop, sp + Vector3(0, 6.1, 0) - sf * 0.2, bg, Vector3(9.0, 0.25, 0.3), Color(0.15, 0.15, 0.17))
+
+func _vegetation() -> void:
+	var prop: TrackGen.Buf = _buf("prop")
+	var leaf: TrackGen.Buf = _buf("leaf")
+	var last: float = -100.0
+	for i in range(0, _n - 1):
+		if _dist[i] - last < 5.0:
+			continue
+		last = _dist[i]
+		if _dist[i] > 20.0 and _dist[i] < 120.0:
+			continue
+		for side in [-1.0, 1.0]:
+			var out: bool = side == _inner
+			var dens: float = 0.75 if out else 0.18
+			if _rng.randf() > dens:
+				continue
+			var lat: float = (16.0 + _rng.randf() * _rng.randf() * 55.0) if out else (14.5 + _rng.randf() * 7.0)
+			var pos: Vector3 = _pts[i] + _right(i) * side * lat
+			pos.y = _gy(i, side, lat) - 0.05
+			var big: bool = out and _rng.randf() < 0.7
+			TrackGen.tree(prop, leaf, pos, (0.9 + _rng.randf() * 0.8) if big else (0.3 + _rng.randf() * 0.3), _rng, big and _rng.randf() < 0.55)
+
+func _house(pos: Vector3, f: Vector3, r: Vector3, w: float, d: float, h: float, wall: Color, roof: Color) -> void:
+	var prop: TrackGen.Buf = _buf("prop")
+	var bs: Basis = Basis(r, Vector3.UP, -f)
+	TrackGen.box(prop, pos + Vector3(0, h * 0.5, 0), bs, Vector3(w, h, d), wall)
+	# hip roof
+	var rt: float = 2.2
+	var c: Vector3 = pos + Vector3(0, h + rt, 0)
+	var corners: Array = [pos + Vector3(0, h, 0) + r * (w * 0.55) + f * (d * 0.55), pos + Vector3(0, h, 0) - r * (w * 0.55) + f * (d * 0.55), pos + Vector3(0, h, 0) - r * (w * 0.55) - f * (d * 0.55), pos + Vector3(0, h, 0) + r * (w * 0.55) - f * (d * 0.55)]
+	for k in range(4):
+		var a: Vector3 = corners[k]
+		var b: Vector3 = corners[(k + 1) % 4]
+		var rc: Color = roof if k % 2 == 0 else roof.darkened(0.12)
+		prop.tri(a, b, c, Vector2(), Vector2(), Vector2(), rc)
+		prop.tri(b, a, c, Vector2(), Vector2(), Vector2(), rc)
+	for wi in range(3):
+		var wp: Vector3 = pos - f * (d * 0.5 + 0.03) + r * ((float(wi) - 1.0) * w * 0.28) + Vector3(0, h * 0.55, 0)
+		TrackGen.box(prop, wp, bs, Vector3(w * 0.14, h * 0.28, 0.08), Color(0.12, 0.14, 0.17))
+
+func _buildings() -> void:
+	var out_side: float = _inner
+	var sites: Array = [160.0, 420.0, 700.0, 1010.0, 1330.0, 1700.0, 2050.0]
+	for k in range(sites.size()):
+		var i: int = int(sites[k] / STEP) % (_n - 1)
+		var lat: float = 34.0 + float(k % 3) * 9.0
+		var pos: Vector3 = _pts[i] + _right(i) * out_side * lat
+		pos.y = _gy(i, out_side, lat) - 0.3
+		var f: Vector3 = _fwd[i]
+		var r: Vector3 = _right(i)
+		_house(pos, f, r, 12.0 + float(k % 2) * 4.0, 9.0, 5.5 + float(k % 3), Color(0.93, 0.90, 0.84), Color(0.70, 0.34, 0.20))
+
+# ---------------------------------------------------------------------------
+# assemble
+# ---------------------------------------------------------------------------
+func _assemble() -> void:
+	var root: Spatial = Spatial.new()
+	root.name = "ThemedGeometry"
+	add_child(root)
+	var faces: PoolVector3Array = PoolVector3Array()
+	var tris: int = 0
+	for key in _B.keys():
+		var bf: TrackGen.Buf = _B[key]
+		if bf.v.size() == 0 or not _M.has(key):
+			continue
+		var mi: MeshInstance = bf.mesh(_M[key])
+		if key == "line" or key == "leaf":
+			mi.cast_shadow = GeometryInstance.SHADOW_CASTING_SETTING_OFF
+		root.add_child(mi)
+		tris += bf.v.size() / 3
+		if key in _ground_keys:
+			faces.append_array(bf.v)
+	faces.append_array(_col.v)
+	var sb: StaticBody = StaticBody.new()
+	sb.name = "TrackCollision"
+	var cs: CollisionShape = CollisionShape.new()
+	var shape: ConcavePolygonShape = ConcavePolygonShape.new()
+	shape.set_faces(faces)
+	shape.set("backface_collision", true)
+	cs.shape = shape
+	sb.add_child(cs)
+	add_child(sb)
+	if _M.has("water"):
+		var wm: MeshInstance = MeshInstance.new()
+		var pm: PlaneMesh = PlaneMesh.new()
+		pm.size = Vector2(6000, 6000)
+		wm.mesh = pm
+		wm.material_override = _M["water"]
+		wm.translation = Vector3(300, -12.5, -150)
+		wm.cast_shadow = GeometryInstance.SHADOW_CASTING_SETTING_OFF
+		add_child(wm)
+	print("[Themed:", theme, "] lap_len=", _len, " tris=", tris, " collision_tris=", faces.size() / 3, " inner_side=", _inner)

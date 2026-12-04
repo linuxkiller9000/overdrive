@@ -293,6 +293,22 @@ static func coastal() -> TrackLook:
 	t.exposure = 1.05
 	return t
 
+static func coastal_real() -> TrackLook:
+	# Golden hour on a Mediterranean coast road: low warm sun, hazy orange horizon, blue sea.
+	var t: TrackLook = day()
+	t.sky_top = Color(0.20, 0.36, 0.64, 1.0)
+	t.sky_horizon = Color(0.97, 0.70, 0.46, 1.0)
+	t.sky_ground = Color(0.55, 0.40, 0.32, 1.0)
+	t.background_color = Color(0.90, 0.66, 0.46, 1.0)
+	t.fog_color = Color(0.88, 0.66, 0.50, 1.0)
+	t.fog_begin = 140.0
+	t.fog_end = 1700.0
+	t.ambient_color = Color(0.62, 0.60, 0.70, 1.0)
+	t.ambient_energy = 0.75
+	t.sun_color = Color(1.0, 0.76, 0.52, 1.0)
+	t.sun_energy = 1.5
+	return t
+
 static func spa() -> TrackLook:
 	# Spa-Francorchamps: overcast Ardennes day. Pale grey-green sky, soft cool sun,
 	# mist in the valleys (fog ends at 480 m, which the chunk distance cull relies on).
@@ -446,6 +462,8 @@ static func by_name(n: String) -> TrackLook:
 		return desert()
 	if k == "coastal":
 		return coastal()
+	if k == "coastal_real":
+		return coastal_real()
 	if k == "spa":
 		return spa()
 	if k == "braga":
