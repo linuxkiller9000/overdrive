@@ -52,7 +52,9 @@ static func migrate_data(raw: Dictionary) -> Dictionary:
 	# The paint palette is six colours (gold, black, white, red, orange, blue). Older builds
 	# defaulted to a cyan that is not in it, so a saved paint outside the palette falls back
 	# to gold rather than carrying a colour the game no longer has.
-	var palette: Array = ["d4af37", "14161a", "f2f2f2", "c81e1e", "f2a33a", "1e5ac8"]
+	# Keep this list identical to PALETTE in ui/components/customize_panel.gd (the swatches the
+	# player can pick); c81e1e and f2a33a are the older red and orange, still accepted.
+	var palette: Array = ["d4af37", "14161a", "f2f2f2", "d42a1e", "e8761a", "1e5ac8", "c81e1e", "f2a33a"]
 	var hex: String = str(out.get("car_paint", "")).replace("#", "").to_lower()
 	if not palette.has(hex):
 		out["car_paint"] = "#D4AF37"
@@ -60,29 +62,46 @@ static func migrate_data(raw: Dictionary) -> Dictionary:
 	return out
 
 func save_game(path: String = SAVE_PATH, backup_path: String = BACKUP_PATH) -> int:
-	var dir: Directory = Directory.new()
-	if dir.file_exists(path):
-		var old_f: File = File.new()
-		if old_f.open(path, File.READ) == OK:
-			var prev_text: String = old_f.get_as_text()
-			old_f.close()
-			var bak_f: File = File.new()
-			if bak_f.open(backup_path, File.WRITE) == OK:
-				bak_f.store_string(prev_text)
-				bak_f.close()
 	data["version"] = CURRENT_VERSION
-	var f: File = File.new()
-	var err: int = f.open(path, File.WRITE)
+	var text: String = JSON.print(data, "  ")
+	var tmp_path: String = path + ".tmp"
+	var tf: File = File.new()
+	var err: int = tf.open(tmp_path, File.WRITE)
 	if err != OK:
 		return err
-	f.store_string(JSON.print(data, "  "))
-	f.close()
+	tf.store_string(text)
+	tf.close()
+	# the new file must read back as a real save before it replaces anything
+	if _try_read_json(tmp_path).empty():
+		return ERR_FILE_CORRUPT
+	var dir: Directory = Directory.new()
+	# the backup is the last save that parsed: a half-written current file never overwrites it
+	if dir.file_exists(path) and not _try_read_json(path).empty():
+		dir.copy(path, backup_path)
+	if dir.file_exists(path):
+		dir.remove(path)
+	err = dir.rename(tmp_path, path)
+	if err != OK:
+		# could not move it: write straight to the real path rather than lose the save
+		var f: File = File.new()
+		err = f.open(path, File.WRITE)
+		if err != OK:
+			return err
+		f.store_string(text)
+		f.close()
 	return OK
 
 func load_game(path: String = SAVE_PATH, backup_path: String = BACKUP_PATH) -> int:
 	var loaded: Dictionary = _try_read_json(path)
 	if loaded.empty():
-		loaded = _try_read_json(backup_path)
+		var dir: Directory = Directory.new()
+		# an unreadable save is kept aside, never overwritten silently
+		if dir.file_exists(path):
+			dir.copy(path, path + ".corrupt")
+		# a finished temp file is newer than the backup (crash between remove and rename)
+		loaded = _try_read_json(path + ".tmp")
+		if loaded.empty():
+			loaded = _try_read_json(backup_path)
 		if loaded.empty():
 			data = create_default_data()
 			return ERR_FILE_NOT_FOUND
