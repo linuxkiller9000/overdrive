@@ -76,9 +76,9 @@ static func add_forest(parent: Spatial, path: Path, ground_height: float, densit
 	var length: float = curve.get_baked_length()
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = seed_v
-	var verts: PoolVector3Array = PoolVector3Array()
-	var norms: PoolVector3Array = PoolVector3Array()
-	var cols: PoolColorArray = PoolColorArray()
+	# one mesh per 160 m cell: a single track-sized mesh can never be frustum-culled, so the
+	# whole forest was drawn (and shadow-drawn) every frame
+	var cells: Dictionary = {}
 	var greens: Array = greens_override if not greens_override.empty() else [Color(0.22, 0.38, 0.16), Color(0.26, 0.43, 0.19), Color(0.19, 0.34, 0.15), Color(0.30, 0.47, 0.21)]
 	var trunk_col: Color = Color(0.20, 0.15, 0.11)
 	var placed: int = 0
@@ -117,31 +117,45 @@ static func add_forest(parent: Spatial, path: Path, ground_height: float, densit
 				var h: float = rng.randf_range(7.0, 17.0)
 				var rad: float = h * rng.randf_range(0.20, 0.30)
 				var col: Color = greens[int(rng.randf() * float(greens.size())) % greens.size()]
+				var ckey: Vector2 = Vector2(floor(base.x / 160.0), floor(base.z / 160.0))
+				if not cells.has(ckey):
+					cells[ckey] = [PoolVector3Array(), PoolVector3Array(), PoolColorArray()]
+				var verts: PoolVector3Array = cells[ckey][0]
+				var norms: PoolVector3Array = cells[ckey][1]
+				var cols: PoolColorArray = cells[ckey][2]
 				var r: Array = _box(verts, norms, cols, base + Vector3(0, h * 0.16, 0), Vector3(h * 0.09, h * 0.32, h * 0.09), trunk_col)
 				verts = r[0]; norms = r[1]; cols = r[2]
 				r = _cone(verts, norms, cols, base + Vector3(0, h * 0.22, 0), rad, h * 0.62, 7, col)
 				verts = r[0]; norms = r[1]; cols = r[2]
 				r = _cone(verts, norms, cols, base + Vector3(0, h * 0.52, 0), rad * 0.72, h * 0.48, 7, col.lightened(0.05))
 				verts = r[0]; norms = r[1]; cols = r[2]
+				cells[ckey] = [verts, norms, cols]
 				placed += 1
 		d += step
-	if verts.empty():
+	if cells.empty():
 		return 0
-	var arr: Array = []
-	arr.resize(ArrayMesh.ARRAY_MAX)
-	arr[ArrayMesh.ARRAY_VERTEX] = verts
-	arr[ArrayMesh.ARRAY_NORMAL] = norms
-	arr[ArrayMesh.ARRAY_COLOR] = cols
-	var mesh: ArrayMesh = ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	var mat: SpatialMaterial = SpatialMaterial.new()
 	mat.vertex_color_use_as_albedo = true
 	mat.roughness = 1.0
 	mat.metallic = 0.0
-	mesh.surface_set_material(0, mat)
-	var mi: MeshInstance = MeshInstance.new()
-	mi.name = "RoadsideTrees"
-	mi.mesh = mesh
-	parent.add_child(mi)
-	print("[Dressing] %d trees, %d tris" % [placed, int(verts.size() / 3)])
+	var tri_total: int = 0
+	var ci: int = 0
+	for key in cells:
+		var cv: PoolVector3Array = cells[key][0]
+		var arr: Array = []
+		arr.resize(ArrayMesh.ARRAY_MAX)
+		arr[ArrayMesh.ARRAY_VERTEX] = cv
+		arr[ArrayMesh.ARRAY_NORMAL] = cells[key][1]
+		arr[ArrayMesh.ARRAY_COLOR] = cells[key][2]
+		var mesh: ArrayMesh = ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		mesh.surface_set_material(0, mat)
+		var mi: MeshInstance = MeshInstance.new()
+		mi.name = "RoadsideTrees"
+		mi.mesh = mesh
+		mi.cast_shadow = GeometryInstance.SHADOW_CASTING_SETTING_OFF
+		parent.add_child(mi)
+		tri_total += int(cv.size() / 3)
+		ci += 1
+	print("[Dressing] %d trees, %d tris in %d cells" % [placed, tri_total, ci])
 	return placed
