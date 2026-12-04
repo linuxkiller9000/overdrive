@@ -1,6 +1,7 @@
 extends SceneTree
 # AI cars drive the racing line for N frames; prints how far each got along the line (catches a kerb or verge collision that stops or flips cars).
-#   godot -s tools/ai_drive_test.gd -- --trk=braga --frames=1500
+#   godot --fixed-fps 60 -s tools/ai_drive_test.gd -- --trk=braga --frames=1500
+# ALWAYS pass --fixed-fps 60: without it physics follows wall-clock time and results swing with CPU load.
 func _initialize() -> void:
 	var trk: String = "braga"
 	var frames: int = 1500

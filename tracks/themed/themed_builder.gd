@@ -38,6 +38,7 @@ var _B: Dictionary = {}     # material key -> TrackGen.Buf
 var _col: TrackGen.Buf = TrackGen.Buf.new()
 var _corner: Array = []
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _prng: RandomNumberGenerator = RandomNumberGenerator.new()  # puddles only, keeps _rng sequence stable
 var _cfg: Dictionary = {}
 
 func _init() -> void:
@@ -45,6 +46,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	_rng.seed = 90210
+	_prng.seed = 5150
 	_cfg = _theme_cfg()
 	look = _cfg["look"]
 	_apply_look()
@@ -219,16 +221,17 @@ func _theme_mats() -> void:
 		_M["verge"] = _ground_mat(61, Color(0.34, 0.34, 0.35), Color(0.50, 0.50, 0.50), Color(0.42, 0.41, 0.39), 0.4, 0.15, 3.0, 0.5)
 		_M["city"] = _ground_mat(62, Color(0.15, 0.15, 0.16), Color(0.25, 0.25, 0.26), Color(0.21, 0.20, 0.19), 0.4, 0.2, 8.0, 0.6)
 		_M["ckerb"] = TrackGen.mat_color(Color(0.55, 0.55, 0.56), 0.7, 0.0, true)
-		# standing water: glossy dark patches that catch the sky
-		# standing water: emissive sky-mirror sheets. At racing camera height a flat patch
-		# is nearly edge-on, so albedo alone never reads - the emission fakes the grazing-
-		# angle sky reflection that makes real puddles visible from the driver's seat.
+		# standing water: soft-edged blobs. Per-vertex alpha fades the rim into the
+		# asphalt; the bright centre plus a little emission fakes the grazing-angle sky
+		# reflection that makes real puddles read from the driver's seat.
 		var pud: SpatialMaterial = SpatialMaterial.new()
-		pud.albedo_color = Color(0.13, 0.15, 0.19)
+		pud.albedo_color = Color(1, 1, 1)
+		pud.vertex_color_use_as_albedo = true
+		pud.flags_transparent = true
 		pud.roughness = 0.1
 		pud.emission_enabled = true
-		pud.emission = Color(0.30, 0.34, 0.40)
-		pud.emission_energy = 0.55
+		pud.emission = Color(0.22, 0.26, 0.32)
+		pud.emission_energy = 0.7
 		pud.params_cull_mode = SpatialMaterial.CULL_DISABLED
 		_M["pud"] = pud
 		var fl: SpatialMaterial = SpatialMaterial.new()
@@ -656,16 +659,46 @@ func _conifer(buf: TrackGen.Buf, pos: Vector3, s: float) -> void:
 			buf.tri(mid, mid1, tip, Vector2(), Vector2(), Vector2(), snow)
 
 func _parked_car(pos: Vector3, f: Vector3, r: Vector3, col: Color) -> void:
-	# simple parallel-parked car: body, cabin, window band, wheel blobs; solid to drive against
+	# parallel-parked car that reads in a still: wheels below the sills, stepped
+	# hood/cabin silhouette, dark glass band, bumpers and lights; solid to drive against
 	var prop: TrackGen.Buf = _buf("prop")
 	var bs: Basis = Basis(r, Vector3.UP, -f)
-	TrackGen.box(prop, pos + Vector3(0, 0.42, 0), bs, Vector3(1.78, 0.62, 4.35), col)
-	TrackGen.box(prop, pos + Vector3(0, 0.95, 0) + f * 0.25, bs, Vector3(1.58, 0.5, 2.1), col.darkened(0.15))
-	TrackGen.box(prop, pos + Vector3(0, 0.98, 0) + f * 0.25, bs, Vector3(1.62, 0.3, 1.9), Color(0.08, 0.09, 0.11))
-	for sx in [-0.82, 0.82]:
-		for sz in [-1.45, 1.45]:
-			TrackGen.box(prop, pos + r * sx + f * sz + Vector3(0, 0.28, 0), bs, Vector3(0.22, 0.56, 0.56), Color(0.05, 0.05, 0.06))
+	var dark: Color = Color(0.05, 0.05, 0.06)
+	TrackGen.box(prop, pos + Vector3(0, 0.24, 0), bs, Vector3(1.66, 0.3, 4.2), dark)
+	for sx in [-0.84, 0.84]:
+		for sz in [-1.4, 1.4]:
+			TrackGen.box(prop, pos + r * sx + f * sz + Vector3(0, 0.31, 0), bs, Vector3(0.26, 0.62, 0.66), dark)
+	TrackGen.box(prop, pos + Vector3(0, 0.62, 0), bs, Vector3(1.78, 0.5, 4.35), col)
+	TrackGen.box(prop, pos + Vector3(0, 1.06, 0) + f * 0.15, bs, Vector3(1.5, 0.42, 2.15), col.darkened(0.25))
+	TrackGen.box(prop, pos + Vector3(0, 1.1, 0) + f * 0.15, bs, Vector3(1.56, 0.24, 1.95), Color(0.06, 0.075, 0.09))
+	for sz in [-2.16, 2.16]:
+		TrackGen.box(prop, pos + f * sz + Vector3(0, 0.5, 0), bs, Vector3(1.8, 0.2, 0.22), Color(0.12, 0.12, 0.13))
+	for sx in [-0.58, 0.58]:
+		TrackGen.box(prop, pos + r * sx + f * 2.18 + Vector3(0, 0.68, 0), bs, Vector3(0.34, 0.12, 0.06), Color(0.85, 0.84, 0.7))
+		TrackGen.box(prop, pos + r * sx - f * 2.18 + Vector3(0, 0.68, 0), bs, Vector3(0.34, 0.1, 0.06), Color(0.6, 0.07, 0.06))
 	TrackGen.box(_col, pos + Vector3(0, 0.6, 0), bs, Vector3(1.9, 1.2, 4.4), Color(1, 1, 1))
+
+func _puddle(c: Vector3, f: Vector3, r: Vector3) -> void:
+	# one standing-water blob: bright middle fading to nothing at an irregular rim,
+	# a triangle fan with per-vertex colour/alpha (soft edge, no hard outline)
+	var pudb: TrackGen.Buf = _buf("pud")
+	var rw: float = 0.8 + _prng.randf() * 1.4
+	var rl: float = rw * (1.6 + _prng.randf() * 1.2)
+	var rot: float = (_prng.randf() - 0.5) * 0.5
+	var fr: Vector3 = f.rotated(Vector3.UP, rot)
+	var rr: Vector3 = r.rotated(Vector3.UP, rot)
+	var cen: Vector3 = c + Vector3(0, 0.010 + _prng.randf() * 0.006, 0)
+	var ccol: Color = Color(0.60, 0.65, 0.72, 0.72)
+	var ecol: Color = Color(0.10, 0.11, 0.13, 0.0)
+	var ring: Array = []
+	for j in range(10):
+		var a: float = -6.28318 * float(j) / 10.0
+		var rad: float = 0.65 + _prng.randf() * 0.5
+		ring.append(cen + rr * cos(a) * rw * rad + fr * sin(a) * rl * rad)
+	for j in range(10):
+		var pa: Vector3 = ring[j]
+		var pb: Vector3 = ring[(j + 1) % 10]
+		pudb.tri_c(cen, pb, pa, Vector2(), Vector2(), Vector2(), ccol, ecol, ecol)
 
 func _traffic_light(pos: Vector3, f: Vector3, r: Vector3) -> void:
 	var prop: TrackGen.Buf = _buf("prop")
@@ -719,7 +752,7 @@ func _rainy_dressing() -> void:
 		for latl in [-2.5, 2.5]:
 			TrackGen.rect(line, _pts[i] + _fwd[i] * 4.5 + _right(i) * latl, _fwd[i], _right(i), 2.0, 0.06, 0.011, Color(0.85, 0.85, 0.83))
 	# parked cars in the parking lane, never in corners so the AI racing line stays clear
-	var car_cols: Array = [Color(0.62, 0.63, 0.66), Color(0.10, 0.10, 0.12), Color(0.35, 0.08, 0.07), Color(0.12, 0.20, 0.38), Color(0.45, 0.46, 0.44), Color(0.55, 0.42, 0.18)]
+	var car_cols: Array = [Color(0.55, 0.42, 0.18), Color(0.10, 0.10, 0.12), Color(0.70, 0.70, 0.68), Color(0.45, 0.08, 0.07), Color(0.62, 0.27, 0.06), Color(0.12, 0.20, 0.38)]
 	var dc: float = 60.0
 	var kc: int = 0
 	var cside: float = 1.0
@@ -733,22 +766,28 @@ func _rainy_dressing() -> void:
 		cp.y = 0.0
 		_parked_car(cp, _fwd[ic], _right(ic), car_cols[kc % car_cols.size()])
 		kc += 1
-	# puddles: big sky-mirror sheets, biased to the wheel tracks and kerb lines where
-	# water actually ponds
-	var dp: float = 8.0
-	while dp < _len - 20.0:
-		var ip: int = int(dp / STEP) % (_n - 1)
-		dp += 9.0 + _rng.randf() * 14.0
-		var plat: float
-		var pr: float = _rng.randf()
-		if pr < 0.45:
-			plat = (2.0 + _rng.randf() * 2.5) * (1.0 if _rng.randf() < 0.5 else -1.0)
-		elif pr < 0.75:
-			plat = (6.0 + _rng.randf() * 2.5) * (1.0 if _rng.randf() < 0.5 else -1.0)
-		else:
-			plat = -4.0 + _rng.randf() * 8.0
-		var pp: Vector3 = _pts[ip] + _right(ip) * plat
-		TrackGen.rect(pud, pp, _fwd[ip], _right(ip), 1.8 + _rng.randf() * 2.8, 1.0 + _rng.randf() * 1.4, 0.012, Color(1, 1, 1))
+	# puddles: irregular sky-mirror blobs clustered at the kerb and gutter lines where
+	# water actually ponds, a few in the wheel tracks; fewer and better, never in corners
+	var dpu: float = 40.0
+	while dpu < _len - 25.0:
+		var icl: int = int(dpu / STEP) % (_n - 1)
+		dpu += 55.0 + _prng.randf() * 65.0
+		if _corner[icl]:
+			continue
+		var clside: float = 1.0 if _prng.randf() < 0.5 else -1.0
+		var nbl: int = 1 + int(_prng.randf() * 2.99)
+		for bl in range(nbl):
+			var prb: float = _prng.randf()
+			var plat: float
+			if prb < 0.60:
+				plat = clside * (6.1 + _prng.randf() * 1.1)
+			elif prb < 0.80:
+				plat = clside * (7.6 + _prng.randf() * 1.2)
+			else:
+				plat = clside * (2.0 + _prng.randf() * 2.4)
+			plat += (_prng.randf() - 0.5) * 1.2
+			var pc: Vector3 = _pts[icl] + _right(icl) * plat + _fwd[icl] * (_prng.randf() - 0.5) * 14.0
+			_puddle(pc, _fwd[icl], _right(icl))
 	# two junctions break the run
 	_junction(int(700.0 / STEP))
 	_junction(int(1700.0 / STEP))
