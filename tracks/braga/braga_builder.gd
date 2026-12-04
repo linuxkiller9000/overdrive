@@ -113,6 +113,7 @@ func _mat_for(mname: String) -> Material:
 	var m: SpatialMaterial = SpatialMaterial.new()
 	var inf: Dictionary = _mat_info.get(key, _mat_info.get(mname, {}))
 	var kind: String = str(inf.get("kind", ""))
+	var is_tree: bool = false
 	if kind == "color" or key == "color":
 		var c: Array = inf.get("color", [0.55, 0.55, 0.58])
 		# sign faces and painted panels: keep them light and neutral so they read as
@@ -137,6 +138,11 @@ func _mat_for(mname: String) -> Material:
 		# Photo textures were shot under a different sun: dry grass reads straw-yellow in
 		# our daylight and tarmac reads chalk-white, so pull both to how they look on a
 		# real sunny day. albedo_color multiplies the texture, so the detail survives.
+		# Tree cards are a grey-green cutout with black in the transparent pixels, so at
+		# any distance the treeline reads as a dark smudge. A little self-illumination in
+		# the foliage colour lifts it back to a green wall without touching the shadows.
+		var texn: String = str(inf.get("tex", "")).to_lower()
+		is_tree = texn.find("tree") != -1 or texn.find("leaf") != -1
 		if key.find("grass") != -1:
 			m.albedo_color = Color(0.70, 0.88, 0.56)
 		elif key.find("asphalt") != -1 or key.find("road") != -1 or key.find("tarmac") != -1:
@@ -147,6 +153,8 @@ func _mat_for(mname: String) -> Material:
 	# stand fronts) otherwise read as black slabs from the chase camera
 	m.emission_enabled = true
 	m.emission = m.albedo_color * 0.12 if (kind == "color" or key == "color") else Color(0.16, 0.16, 0.17)
+	if is_tree:
+		m.emission = Color(0.30, 0.38, 0.22)
 	m.emission_energy = 1.0
 	m.roughness = 0.92
 	m.metallic = 0.0
@@ -234,4 +242,4 @@ func _dress_after_physics() -> void:
 	yield(get_tree(), "physics_frame")
 	# The converted treelines are alpha billboards: fine at 80 m, a dark smudge at 20 m.
 	# Solid cone trees close to the road carry the near field, the billboards stay behind.
-	REAL_DRESSING.add_forest(self, racing_path, 0.0, 0.55, 5150, 22.0, 70.0, [Color(0.13, 0.23, 0.10), Color(0.16, 0.27, 0.12), Color(0.11, 0.20, 0.09), Color(0.18, 0.30, 0.13)])
+	REAL_DRESSING.add_forest(self, racing_path, 0.0, 0.95, 5150, 13.0, 105.0, [Color(0.13, 0.23, 0.10), Color(0.16, 0.27, 0.12), Color(0.11, 0.20, 0.09), Color(0.18, 0.30, 0.13)])
