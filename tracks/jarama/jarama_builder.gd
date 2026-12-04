@@ -18,8 +18,9 @@ var grid_transforms: Array = []
 const MESH_DIR: String = "res://tracks/jarama/mesh/"
 const TEX_DIR: String = "res://tracks/jarama/tex/"
 const CHECKPOINT_SPACING_M: float = 160.0
-# Distance culling: Jarama's fog runs out at 1100 m, so the cull is deliberately loose.
-const CULL_DIST_M: float = 900.0
+# Distance culling: the cull sits just past Jarama's fog end (760 m), so nothing pops and
+# the far chunks that are already solid haze are not drawn. It used to be 900.
+const CULL_DIST_M: float = 780.0
 const CircuitSkyScript = preload("res://tracks/circuit_sky.gd")
 const TRACK_DRESSING = preload("res://tracks/track_dressing.gd")
 const REAL_DRESSING = preload("res://tracks/real_dressing.gd")
