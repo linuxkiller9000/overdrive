@@ -1,0 +1,53 @@
+extends Node
+# Dev probe: what a circuit costs per frame, from the chase camera, at points along the
+# racing line. Draw calls, objects, vertices and texture memory are valid numbers under
+# llvmpipe; frame rate is not, so it is not measured here.
+var _scene: String = "res://tracks/jarama/Jarama.tscn"
+var _label: String = "jarama"
+func _ready() -> void:
+	for a in OS.get_cmdline_args():
+		if a.begins_with("--scene="):
+			_scene = a.substr(8)
+		if a.begins_with("--label="):
+			_label = a.substr(8)
+	var t0: int = OS.get_ticks_msec()
+	var t: Node = load(_scene).instance()
+	add_child(t)
+	var cam: Camera = Camera.new()
+	cam.far = 900.0
+	cam.fov = 70.0
+	add_child(cam)
+	cam.current = true
+	yield(get_tree(), "idle_frame")
+	yield(get_tree(), "idle_frame")
+	var load_ms: int = OS.get_ticks_msec() - t0
+	var curve: Curve3D = t.racing_path.curve
+	var total: float = curve.get_baked_length()
+	var poses: Array = []
+	var d: float = 0.0
+	while d < total:
+		var p: Vector3 = curve.interpolate_baked(d)
+		var a: Vector3 = curve.interpolate_baked(fmod(d + 10.0, total))
+		poses.append(Transform(Basis(), p + Vector3(0, 3.2, 0)).looking_at(a + Vector3(0, 2.4, 0), Vector3.UP))
+		d += 140.0
+	var dc_max: int = 0
+	var dc_sum: int = 0
+	var vx_max: int = 0
+	var ob_max: int = 0
+	for i in range(poses.size()):
+		cam.global_transform = poses[i]
+		for f in range(4):
+			yield(VisualServer, "frame_post_draw")
+		var dc: int = int(VisualServer.get_render_info(VisualServer.INFO_DRAW_CALLS_IN_FRAME))
+		var ob: int = int(VisualServer.get_render_info(VisualServer.INFO_OBJECTS_IN_FRAME))
+		var vx: int = int(VisualServer.get_render_info(VisualServer.INFO_VERTICES_IN_FRAME))
+		dc_sum += dc
+		dc_max = max(dc_max, dc)
+		ob_max = max(ob_max, ob)
+		vx_max = max(vx_max, vx)
+	var tex: int = int(VisualServer.get_render_info(VisualServer.INFO_TEXTURE_MEM_USED))
+	var vid: int = int(VisualServer.get_render_info(VisualServer.INFO_VIDEO_MEM_USED))
+	print("[perf] %s load_ms=%d poses=%d drawcalls avg=%d max=%d objects_max=%d verts_max=%d tex_mb=%.1f vram_mb=%.1f" % [
+		_label, load_ms, poses.size(), int(dc_sum / max(1, poses.size())), dc_max, ob_max, vx_max,
+		float(tex) / 1048576.0, float(vid) / 1048576.0])
+	get_tree().quit()
