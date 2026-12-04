@@ -14,6 +14,11 @@ func _ready() -> void:
 	var t = load("res://tracks/%s/%s.tscn" % [trk, names[trk]]).instance()
 	add_child(t)
 	var cv: Curve3D = t.racing_path.curve
+	for arg in OS.get_cmdline_args():
+		if arg.begins_with("--pt="):
+			var xz: PoolStringArray = arg.substr(5).split(",")
+			at = cv.get_closest_offset(Vector3(float(xz[0]), 0.35, float(xz[1])))
+			print("[edge] offset ", at)
 	var p: Vector3 = cv.interpolate_baked(at)
 	var a2: Vector3 = cv.interpolate_baked(at + 4.0)
 	var fw: Vector3 = (a2 - p).normalized()

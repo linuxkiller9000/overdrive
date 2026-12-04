@@ -213,7 +213,7 @@ func _build_meshes() -> void:
 			dst.set_surface_material(si, _mat_for(key))
 			surfaces += 1
 			if VisualCollision.is_solid_surface(key):
-				col_faces.append_array(VisualCollision.faces_of(mesh, i))
+				col_faces.append_array(VisualCollision.faces_of(mesh, i, key))
 		if alpha_mi != null:
 			add_child(alpha_mi)
 			culler.register(alpha_mi)
