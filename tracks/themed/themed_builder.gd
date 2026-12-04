@@ -63,6 +63,8 @@ func _theme_cfg() -> Dictionary:
 	var l: TrackLook = TrackLook.by_name(theme + "_real")
 	if theme == "desert":
 		return {"look": l, "sun_az": -40.0, "sun_el": 48.0}
+	if theme == "snowy":
+		return {"look": l, "sun_az": -50.0, "sun_el": 30.0}
 	return {"look": l, "sun_az": -75.0, "sun_el": 16.0}
 
 func _apply_look() -> void:
@@ -207,9 +209,18 @@ func _make_mats() -> void:
 	_theme_mats()
 
 func _theme_mats() -> void:
+	if theme == "snowy":
+		_M["snow"] = _ground_mat(91, Color(0.80, 0.84, 0.90), Color(0.96, 0.97, 1.0), Color(0.86, 0.90, 0.96), 0.4, 0.06, 10.0, 0.9)
+		_M["verge"] = _ground_mat(92, Color(0.48, 0.48, 0.48), Color(0.70, 0.70, 0.70), Color(0.58, 0.55, 0.50), 0.5, 0.2, 5.0, 0.9)
+		_M["rock"] = _ground_mat(93, Color(0.30, 0.31, 0.33), Color(0.52, 0.53, 0.55), Color(0.42, 0.40, 0.38), 0.5, 0.3, 12.0, 0.95, true)
+		var fl2: SpatialMaterial = SpatialMaterial.new()
+		fl2.albedo_color = Color(0.86, 0.89, 0.94)
+		fl2.roughness = 1.0
+		_M["floor"] = fl2
+		return
 	if theme == "desert":
 		_M["dune"] = _ground_mat(81, Color(0.38, 0.29, 0.20), Color(0.56, 0.44, 0.31), Color(0.47, 0.36, 0.25), 0.5, 0.18, 9.0, 1.0, true)
-		_M["sand"] = _ground_mat(82, Color(0.38, 0.30, 0.21), Color(0.56, 0.46, 0.33), Color(0.47, 0.38, 0.27), 0.4, 0.16, 7.0, 1.0, true)
+		_M["sand"] = _ground_mat(82, Color(0.40, 0.29, 0.18), Color(0.64, 0.50, 0.34), Color(0.52, 0.38, 0.24), 0.65, 0.22, 7.0, 1.0, true)
 		_M["verge"] = _ground_mat(83, Color(0.40, 0.31, 0.21), Color(0.57, 0.46, 0.32), Color(0.48, 0.38, 0.26), 0.4, 0.28, 6.0, 1.0)
 		_M["rock"] = _ground_mat(84, Color(0.40, 0.22, 0.15), Color(0.64, 0.38, 0.26), Color(0.52, 0.30, 0.20), 0.6, 0.30, 12.0, 0.95, true)
 		_M["mesa"] = _ground_mat(85, Color(0.46, 0.33, 0.22), Color(0.66, 0.50, 0.35), Color(0.56, 0.42, 0.28), 0.5, 0.2, 14.0, 1.0)
@@ -238,6 +249,14 @@ func _theme_mats() -> void:
 
 # profile: list of [lat, height, material, step]; first entry is the road side edge
 func _profiles() -> void:
+	if theme == "snowy":
+		var mt: Array = [
+			[9.0, 0.0, "sh", 1], [10.8, 0.12, "verge", 1], [BARRIER, 0.55, "snow", 1],
+			[18.0, 0.3, "snow", 1], [32.0, 2.0, "snow", 1], [52.0, 8.0, "snow", 1],
+			[70.0, 20.0, "snow", 1], [90.0, 36.0, "rock", 2], [140.0, 70.0, "rock", 3]]
+		_P[-1.0] = {"pts": mt, "amp": 7.0, "l0": 22.0, "l1": 80.0}
+		_P[1.0] = {"pts": mt, "amp": 6.0, "l0": 22.0, "l1": 80.0}
+		return
 	if theme == "desert":
 		var wall: Array = [
 			[9.0, 0.0, "sh", 1], [10.8, -0.06, "verge", 1], [BARRIER, -0.12, "verge", 1],
@@ -382,7 +401,7 @@ func _seg(buf: TrackGen.Buf, side: float, i0: int, i1: int, step: int, a: Array,
 # ---------------------------------------------------------------------------
 # ground
 # ---------------------------------------------------------------------------
-var _ground_keys: Array = ["asph", "sh", "kerb", "verge", "grass", "hill", "rock", "sand", "dune", "mesa"]
+var _ground_keys: Array = ["asph", "sh", "kerb", "verge", "grass", "hill", "rock", "sand", "dune", "mesa", "snow"]
 var _noncollide: Array = []
 
 func _build_ground() -> void:
@@ -500,6 +519,9 @@ func _start_area() -> void:
 	TrackGen.box(prop, sp + Vector3(0, 6.1, 0) - sf * 0.2, bg, Vector3(9.0, 0.25, 0.3), Color(0.15, 0.15, 0.17))
 
 func _vegetation() -> void:
+	if theme == "snowy":
+		_snow_dressing()
+		return
 	if theme == "desert":
 		_desert_dressing()
 		return
@@ -523,6 +545,59 @@ func _vegetation() -> void:
 			var big: bool = out and _rng.randf() < 0.7
 			TrackGen.tree(prop, leaf, pos, (0.9 + _rng.randf() * 0.8) if big else (0.3 + _rng.randf() * 0.3), _rng, big and _rng.randf() < 0.55)
 
+func _conifer(buf: TrackGen.Buf, pos: Vector3, s: float) -> void:
+	# spruce: trunk plus four stacked 7-sided cones, snow lying on the upper side of each
+	var bs: Basis = Basis()
+	TrackGen.box(buf, pos + Vector3(0, 0.9 * s, 0), bs, Vector3(0.35 * s, 1.8 * s, 0.35 * s), Color(0.22, 0.16, 0.12))
+	var rot: float = _rng.randf() * TAU
+	for k in range(4):
+		var y0: float = (1.0 + float(k) * 1.55) * s
+		var rad: float = (2.5 - float(k) * 0.52) * s
+		var hgt: float = 2.7 * s
+		var tip: Vector3 = pos + Vector3(0, y0 + hgt, 0)
+		var green: Color = Color(0.09 + _rng.randf() * 0.03, 0.22 + _rng.randf() * 0.05, 0.13, 1.0)
+		var snow: Color = green.linear_interpolate(Color(0.92, 0.95, 0.98), 0.45 + 0.1 * float(k))
+		for q in range(7):
+			var a0: float = rot + TAU * float(q) / 7.0
+			var a1: float = rot + TAU * float(q + 1) / 7.0
+			var p0: Vector3 = pos + Vector3(cos(a0) * rad, y0, sin(a0) * rad)
+			var p1: Vector3 = pos + Vector3(cos(a1) * rad, y0, sin(a1) * rad)
+			var mid: Vector3 = p0.linear_interpolate(tip, 0.45)
+			var mid1: Vector3 = p1.linear_interpolate(tip, 0.45)
+			buf.tri(p0, p1, mid, Vector2(), Vector2(), Vector2(), green)
+			buf.tri(p1, mid1, mid, Vector2(), Vector2(), Vector2(), green)
+			buf.tri(mid, mid1, tip, Vector2(), Vector2(), Vector2(), snow)
+
+func _snow_dressing() -> void:
+	var prop: TrackGen.Buf = _buf("prop")
+	var leaf: TrackGen.Buf = _buf("leaf")
+	var last: float = -100.0
+	for i in range(0, _n - 1):
+		if _dist[i] - last < 5.0:
+			continue
+		last = _dist[i]
+		if _dist[i] > 20.0 and _dist[i] < 120.0:
+			continue
+		for side in [-1.0, 1.0]:
+			if _rng.randf() > 0.65:
+				continue
+			var lat: float = 15.5 + _rng.randf() * _rng.randf() * 48.0
+			var pos: Vector3 = _pts[i] + _right(i) * side * lat
+			pos.y = _gy(i, side, lat) - 0.1
+			_conifer(prop, pos, 0.9 + _rng.randf() * 0.9)
+	# marker posts (orange and black) along the road edge for the plough
+	var d: float = 30.0
+	for i in range(0, _n - 1):
+		if _dist[i] < d:
+			continue
+		d += 40.0
+		var bs: Basis = Basis(_right(i), Vector3.UP, -_fwd[i])
+		for side2 in [-1.0, 1.0]:
+			var base: Vector3 = _pts[i] + _right(i) * side2 * 12.2
+			base.y = _gy(i, side2, 12.2)
+			TrackGen.box(prop, base + Vector3(0, 1.1, 0), bs, Vector3(0.1, 2.2, 0.1), Color(0.10, 0.10, 0.11))
+			TrackGen.box(prop, base + Vector3(0, 1.9, 0), bs, Vector3(0.11, 0.5, 0.11), Color(0.92, 0.45, 0.10))
+
 func _desert_dressing() -> void:
 	var prop: TrackGen.Buf = _buf("prop")
 	var leaf: TrackGen.Buf = _buf("leaf")
@@ -542,7 +617,7 @@ func _desert_dressing() -> void:
 				var rad: float = 0.5 + _rng.randf() * _rng.randf() * 2.4
 				var rc: Color = Color(0.50 + _rng.randf() * 0.12, 0.34 + _rng.randf() * 0.08, 0.24, 1.0)
 				TrackGen._blob(prop, pos, rad, rc, _rng)
-			elif r < 0.42:
+			elif r < 0.60:
 				var lat2: float = 15.0 + _rng.randf() * 18.0
 				var pos2: Vector3 = _pts[i] + _right(i) * side * lat2
 				pos2.y = _gy(i, side, lat2) - 0.05
@@ -580,7 +655,7 @@ func _house(pos: Vector3, f: Vector3, r: Vector3, w: float, d: float, h: float, 
 		TrackGen.box(prop, wp, bs, Vector3(w * 0.14, h * 0.28, 0.08), Color(0.12, 0.14, 0.17))
 
 func _buildings() -> void:
-	if theme == "desert":
+	if theme == "desert" or theme == "snowy":
 		return
 	var out_side: float = _inner
 	var sites: Array = [160.0, 420.0, 700.0, 1010.0, 1330.0, 1700.0, 2050.0]

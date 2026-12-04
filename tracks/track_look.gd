@@ -325,6 +325,22 @@ static func desert_real() -> TrackLook:
 	t.sun_energy = 1.05
 	return t
 
+static func snowy_real() -> TrackLook:
+	# Overcast alpine pass: pale grey sky, cold soft light, snow haze.
+	var t: TrackLook = day()
+	t.sky_top = Color(0.58, 0.65, 0.76, 1.0)
+	t.sky_horizon = Color(0.82, 0.86, 0.90, 1.0)
+	t.sky_ground = Color(0.82, 0.86, 0.90, 1.0)
+	t.background_color = Color(0.82, 0.86, 0.90, 1.0)
+	t.fog_color = Color(0.82, 0.86, 0.90, 1.0)
+	t.fog_begin = 90.0
+	t.fog_end = 950.0
+	t.ambient_color = Color(0.80, 0.84, 0.92, 1.0)
+	t.ambient_energy = 0.80
+	t.sun_color = Color(0.96, 0.97, 1.0, 1.0)
+	t.sun_energy = 0.95
+	return t
+
 static func spa() -> TrackLook:
 	# Spa-Francorchamps: overcast Ardennes day. Pale grey-green sky, soft cool sun,
 	# mist in the valleys (fog ends at 480 m, which the chunk distance cull relies on).
@@ -480,6 +496,8 @@ static func by_name(n: String) -> TrackLook:
 		return coastal()
 	if k == "desert_real":
 		return desert_real()
+	if k == "snowy_real":
+		return snowy_real()
 	if k == "coastal_real":
 		return coastal_real()
 	if k == "spa":
