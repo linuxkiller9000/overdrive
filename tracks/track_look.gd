@@ -348,17 +348,17 @@ static func dijon() -> TrackLook:
 	# Dijon-Prenois, Burgundy: warm late-afternoon sun with dust haze in the air.
 	# Low golden light, hazy warm horizon, long shadows across the Parabolique.
 	var t: TrackLook = day()
-	t.sky_top = Color(0.38, 0.55, 0.75, 1.0)
-	t.sky_horizon = Color(0.85, 0.78, 0.64, 1.0)
+	t.sky_top = Color(0.30, 0.52, 0.80, 1.0)
+	t.sky_horizon = Color(0.80, 0.80, 0.77, 1.0)
 	t.sky_ground = Color(0.42, 0.38, 0.30, 1.0)
-	t.background_color = Color(0.62, 0.68, 0.78, 1.0)
+	t.background_color = Color(0.62, 0.70, 0.80, 1.0)
 	# warm gold stays, but the old 0.64 warm ambient plus dust fog from 70 m made the
 	# whole frame monochrome tan; harder sun, less ambient, haze pushed out
 	t.ambient_color = Color(0.60, 0.57, 0.52, 1.0)
 	t.ambient_energy = 0.22
 	t.fog_enabled = true
 	# end stays at 480: the 440 m chunk cull relies on full cover by then
-	t.fog_color = Color(0.774, 0.717, 0.613, 1.0)
+	t.fog_color = Color(0.72, 0.73, 0.70, 1.0)
 	t.fog_begin = 180.0
 	t.fog_end = 480.0
 	t.glow_enabled = false
