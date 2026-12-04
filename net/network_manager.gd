@@ -35,7 +35,9 @@ func _ready() -> void:
 			# Dev/test hook: host starts the match as soon as one client is in.
 			_autostart = true
 
-func host_server(port: int = DEFAULT_PORT, rank: int = 2450) -> int:
+func host_server(port: int = DEFAULT_PORT, rank: int = -1) -> int:
+	if rank < 0:
+		rank = local_rank()
 	var peer: NetworkedMultiplayerENet = NetworkedMultiplayerENet.new()
 	var err: int = peer.create_server(port, MAX_PLAYERS)
 	if err != OK:
@@ -72,13 +74,25 @@ func _on_peer_connected(id: int) -> void:
 	if get_tree().is_network_server():
 		rpc_id(id, "_client_receive_peers", peers)
 
+# The rank a player brings to the lobby is the one the garage shows for the car they
+# picked. A client used to send host_rank, which on a client is just the default, so
+# every bracket check compared 2450 with 2450 and passed.
+func local_rank() -> int:
+	var car = load(Game.selected_car_path)
+	if car == null:
+		return 2450
+	return Progression.get_effective_rank(car)
+
 func _on_peer_disconnected(id: int) -> void:
 	peers.erase(id)
 	emit_signal("peer_list_updated", peers)
+	# everyone still in the lobby needs the new list, not just the host
+	if get_tree().is_network_server():
+		rpc("_client_receive_peers", peers)
 
 func _on_connected_ok() -> void:
 	var my_car: String = str(Save.data.get("selected_car", "vortex_rs"))
-	rpc_id(1, "_server_register_peer", "Player_%d" % get_tree().get_network_unique_id(), my_car, host_rank)
+	rpc_id(1, "_server_register_peer", "Player_%d" % get_tree().get_network_unique_id(), my_car, local_rank())
 	emit_signal("connection_status_changed", "Connected to server")
 
 func _on_connected_fail() -> void:
