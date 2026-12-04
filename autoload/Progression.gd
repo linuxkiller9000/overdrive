@@ -74,8 +74,9 @@ func get_car_customization(car_id: String) -> Dictionary:
 		"paint_type": int(c.get("paint_type", 0)),
 		"rim_style": int(c.get("rim_style", 0)),
 		"decal_style": int(c.get("decal_style", 0)),
-		"underglow_hex": str(c.get("underglow_hex", "#1E5AC8")),
-		"nitro_hex": str(c.get("nitro_hex", "#E8761A"))
+		"underglow_hex": str(c.get("underglow_hex", "")),
+		"nitro_hex": str(c.get("nitro_hex", "#E8761A")),
+		"kit": int(c.get("kit", 0))
 	}
 
 func save_car_customization(car_id: String, cfg: Dictionary) -> void:

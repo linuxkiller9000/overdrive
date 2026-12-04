@@ -7,6 +7,8 @@ const S = preload("res://ui/components/ui_style.gd")
 const Act = preload("res://ui/components/od_action.gd")
 const CarRoster = preload("res://core/car_roster.gd")
 const CarPainter = preload("res://vehicle/car_painter.gd")
+const CustomParts = preload("res://vehicle/custom_parts.gd")
+const CustomizePanel = preload("res://ui/components/customize_panel.gd")
 
 var cars: Array = []
 var idx: int = 0
@@ -271,9 +273,9 @@ func _build_ui() -> void:
 
 	var paint := Act.new()
 	add_child(paint)
-	paint.setup("PAINT", "ghost")
+	paint.setup("CUSTOMIZE", "ghost")
 	paint.rect_position = Vector2(1000, 900)
-	paint.connect("pressed", self, "_paint")
+	paint.connect("pressed", self, "_customize")
 
 	var act := Act.new()
 	add_child(act)
@@ -318,6 +320,9 @@ func _apply_car() -> void:
 			_model = ps.instance() as Spatial
 			if _model != null:
 				_pivot.add_child(_model)
+				var cfg: Dictionary = Progression.get_car_customization(car.id)
+				_tint_model(_model, Color(str(cfg.get("paint_hex", "#D4AF37"))), int(cfg.get("paint_type", 0)))
+				CustomParts.apply(_model, car, cfg)
 	if not _can_draw:
 		return
 	var unlocked: bool = Progression.is_car_unlocked(car.id) or car.blueprints_required <= 0
@@ -372,16 +377,40 @@ func _paint() -> void:
 	Progression.save_car_customization(car.id, cur)
 	Game.set_slot_paint(Game.edit_slot, "#" + nextc.to_html(false))
 	if _model != null and is_instance_valid(_model):
-		_tint_model(_model, nextc)
+		_tint_model(_model, nextc, int(cur.get("paint_type", 0)))
+	_apply_car()
+
+func _customize() -> void:
+	if car == null or not _can_draw:
+		return
+	Audio.play_ui_click()
+	var panel: Control = CustomizePanel.new()
+	panel.setup(car.id, car.display_name, Progression.get_car_customization(car.id))
+	panel.connect("changed", self, "_on_custom_changed")
+	add_child(panel)
+
+func _on_custom_changed(cfg: Dictionary) -> void:
+	if _model == null or not is_instance_valid(_model) or car == null:
+		return
+	_tint_model(_model, Color(str(cfg.get("paint_hex", "#D4AF37"))), int(cfg.get("paint_type", 0)))
+	CustomParts.apply(_model, car, cfg)
 	_apply_car()
 
 # Same palette paint as the race and the lobby: only body-paint surfaces take the colour,
 # so the car in the garage is the car that goes on the grid.
-func _tint_model(n: Node, col: Color) -> void:
+func _tint_model(n: Node, col: Color, paint_type: int = 0) -> void:
 	var car_id: String = _model_for.get_file().get_basename()
 	var meshes: Array = []
 	CarPainter.collect_meshes(n, meshes)
-	CarPainter.apply(meshes, car_id, col, 1.0, 0.20, 0.34, n)
+	var metallic: float = 0.20
+	var rough: float = 0.34
+	if paint_type == 1:
+		metallic = 0.0
+		rough = 0.85      # matte
+	elif paint_type == 2:
+		metallic = 0.75
+		rough = 0.16      # metallic
+	CarPainter.apply(meshes, car_id, col, 1.0, metallic, rough, n)
 
 func _find_mesh(n: Node) -> MeshInstance:
 	if n is MeshInstance:

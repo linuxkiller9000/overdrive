@@ -1,6 +1,7 @@
 class_name ArcadeVehicle
 extends RigidBody
 const Tuning = preload("res://vehicle/tuning.gd")
+const CustomParts = preload("res://vehicle/custom_parts.gd")
 
 export(Resource) var car_data
 export(bool) var is_player: bool = true
@@ -153,6 +154,9 @@ func _apply_model() -> void:
 	inst.translation = Vector3(0.0, float(car_data.get("model_y")), 0.0)
 	vis.add_child(inst)
 	_model_inst = inst
+	if is_player:
+		# Body kit and underglow the player bought in the garage follow the car onto the grid.
+		CustomParts.apply(_model_inst, car_data, Progression.get_car_customization(str(car_data.id)))
 	_collect_meshes(inst)
 	_apply_paint_to_model()
 	_apply_fit()
