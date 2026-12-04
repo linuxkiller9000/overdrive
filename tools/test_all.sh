@@ -61,6 +61,13 @@ if [ "$ERRORS" != "0" ]; then
 fi
 echo "race: exit $RC (124 = timeout, expected), script errors: $ERRORS"
 
+echo "=== [5/5] floor gate: road collision under every circuit's racing line ==="
+for T in braga dijon jarama cheste fuente_alamo spa_francorchamps; do
+  OUT=$(timeout 60 "$HEADLESS" --path . tools/floor_gate.tscn -- --track=res://data/tracks/$T.tres 2>&1 | grep '\[FloorGate\]' | tail -1)
+  echo "${OUT:-[FloorGate] $T no result -> FAIL}"
+  case "$OUT" in *PASS) ;; *) stage_fail floor ;; esac
+done
+
 echo "=== summary ==="
 if [ $FAIL -eq 0 ]; then
   echo "ALL STAGES PASSED (logs in $LOG)"
