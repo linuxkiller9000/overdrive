@@ -6,11 +6,15 @@ func _ready() -> void:
 	var cast: bool = true
 	var dist: float = 600.0
 	var out: String = "/tmp/ts"
+	var sun: Vector2 = Vector2(999, 0)
 	for a in OS.get_cmdline_args():
 		if a.begins_with("--scene="): scene = a.substr(8)
 		if a.begins_with("--cast="): cast = a.substr(7) == "1"
 		if a.begins_with("--d="): dist = float(a.substr(4))
 		if a.begins_with("--out="): out = a.substr(6)
+		if a.begins_with("--sun="):
+			var pr: PoolStringArray = a.substr(6).split(",")
+			sun = Vector2(float(pr[0]), float(pr[1]))
 	var t: Node = load(scene).instance()
 	add_child(t)
 	var cam: Camera = Camera.new()
@@ -18,11 +22,17 @@ func _ready() -> void:
 	cam.fov = 65.0
 	add_child(cam)
 	cam.current = true
-	for i in range(6): yield(get_tree(), "idle_frame")
-	if cast:
-		for c in t.get_children():
-			if c is MeshInstance and c.name.begins_with("RoadsideTrees"):
-				c.cast_shadow = GeometryInstance.SHADOW_CASTING_SETTING_ON
+	for i in range(90): yield(get_tree(), "idle_frame")
+	if sun.x != 999:
+		var dl: DirectionalLight = t.get_node_or_null("DirectionalLight") as DirectionalLight
+		if dl != null:
+			dl.rotation_degrees = Vector3(sun.x, sun.y, 0)
+	var nforest: int = 0
+	for c in t.get_children():
+		if c is MeshInstance and "RoadsideTrees" in str(c.name):
+			nforest += 1
+			c.cast_shadow = GeometryInstance.SHADOW_CASTING_SETTING_ON if cast else GeometryInstance.SHADOW_CASTING_SETTING_OFF
+	print("[treeshadow] forest cells ", nforest, " cast=", cast)
 	var curve: Curve3D = t.racing_path.curve
 	var p: Vector3 = curve.interpolate_baked(dist)
 	var a: Vector3 = curve.interpolate_baked(dist + 12.0)
