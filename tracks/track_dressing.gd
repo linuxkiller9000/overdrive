@@ -223,5 +223,52 @@ func build(parent: Node, raw: Array, half_width: float = 6.0) -> void:
 			_box(root, c4 + back + Vector3(0, h + 1.32, 0), Vector3(34.0, 0.3, 3.0), b4, CROWD_C)
 		_box(root, c4 - b4.x * 5.6 + Vector3(0, 6.4, 0), Vector3(35.0, 0.3, 9.0), b4, STEEL)
 
+
+	# 5. hoardings along the barriers: the flat panels every real circuit has, and the
+	# cheapest way to make an empty verge read as a venue rather than a field
+	var HOARD: Array = [Color(0.86, 0.86, 0.84), Color(0.24, 0.28, 0.34), Color(0.52, 0.16, 0.14), Color(0.30, 0.38, 0.50)]
+	var hacc: float = 0.0
+	var hside: bool = true
+	var hi: int = 0
+	for j in range(1, n):
+		hacc += points[j].distance_to(points[j - 1])
+		if hacc < 64.0:
+			continue
+		hacc = 0.0
+		var hp: Vector3 = points[j]
+		var hfw: Vector3 = (points[min(n - 1, j + 3)] - points[max(0, j - 1)]).normalized()
+		var hb: Basis = Utils.basis_looking_at(hfw)
+		var hs: Vector3 = hb.x if hside else -hb.x
+		hside = not hside
+		var hpos: Vector3 = hp + hs * (half_width + 3.6)
+		hpos.y = hp.y
+		var col: Color = HOARD[hi % HOARD.size()]
+		hi += 1
+		# panel sits on the ground, posts at both ends, rail along the top: nothing floats
+		_box(root, hpos + Vector3(0, 0.72, 0), Vector3(6.0, 1.34, 0.10), hb, col)
+		_box(root, hpos + Vector3(0, 1.45, 0), Vector3(6.1, 0.12, 0.16), hb, STEEL)
+		for e in [-1, 1]:
+			_box(root, hpos + hb.x * (3.0 * e) + Vector3(0, 0.75, 0), Vector3(0.12, 1.5, 0.14), hb, STEEL)
+
+	# 6. braking boards before each corner: three posts counting the corner down
+	for j in range(4, n - 8):
+		var b0: Vector3 = points[j]
+		var ba: Vector3 = points[j - 4]
+		var bb: Vector3 = points[j + 4]
+		var turn2: float = (bb - b0).normalized().angle_to((b0 - ba).normalized())
+		if turn2 <= 0.16:
+			continue
+		var bfw: Vector3 = (bb - ba).normalized()
+		var bbasis: Basis = Utils.basis_looking_at(bfw)
+		var cross2: float = (ba - b0).cross(bb - b0).y
+		var out2: Vector3 = -bbasis.x if cross2 > 0.0 else bbasis.x
+		for step_k in range(3):
+			var back_idx: int = max(0, j - (step_k + 1) * 6)
+			var bp: Vector3 = points[back_idx] + out2 * (half_width + 3.2)
+			bp.y = points[back_idx].y
+			_box(root, bp + Vector3(0, 1.55, 0), Vector3(0.09, 1.9, 0.09), bbasis, STEEL)
+			_box(root, bp + Vector3(0, 2.35, 0), Vector3(0.1, 0.85, 1.25), bbasis, Color(0.90, 0.90, 0.88))
+		j += 6
+
 	_flush(root)
-	print("[Dressing] tyre walls=", placed, " posts + gantry + stands placed")
+	print("[Dressing] tyre walls=", placed, " posts + gantry + stands + hoardings + boards placed")
