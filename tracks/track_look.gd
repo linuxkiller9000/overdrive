@@ -296,7 +296,7 @@ static func coastal() -> TrackLook:
 static func coastal_real() -> TrackLook:
 	# Golden hour on a Mediterranean coast road: low warm sun, hazy orange horizon, blue sea.
 	var t: TrackLook = day()
-	t.sky_top = Color(0.20, 0.36, 0.64, 1.0)
+	t.sky_top = Color(0.42, 0.48, 0.66, 1.0)
 	t.sky_horizon = Color(0.90, 0.68, 0.52, 1.0)
 	t.sky_ground = Color(0.90, 0.68, 0.52, 1.0)
 	t.background_color = Color(0.90, 0.68, 0.52, 1.0)
@@ -312,7 +312,7 @@ static func coastal_real() -> TrackLook:
 static func desert_real() -> TrackLook:
 	# High sun over red rock desert: pale blue sky, dusty ochre haze.
 	var t: TrackLook = day()
-	t.sky_top = Color(0.22, 0.44, 0.78, 1.0)
+	t.sky_top = Color(0.42, 0.56, 0.78, 1.0)
 	t.sky_horizon = Color(0.86, 0.78, 0.66, 1.0)
 	t.sky_ground = Color(0.86, 0.78, 0.66, 1.0)
 	t.background_color = Color(0.86, 0.78, 0.66, 1.0)
@@ -320,9 +320,9 @@ static func desert_real() -> TrackLook:
 	t.fog_begin = 220.0
 	t.fog_end = 1500.0
 	t.ambient_color = Color(0.78, 0.74, 0.70, 1.0)
-	t.ambient_energy = 0.62
+	t.ambient_energy = 0.55
 	t.sun_color = Color(1.0, 0.94, 0.82, 1.0)
-	t.sun_energy = 1.3
+	t.sun_energy = 1.05
 	return t
 
 static func spa() -> TrackLook:

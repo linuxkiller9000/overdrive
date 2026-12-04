@@ -91,6 +91,7 @@ func _apply_look() -> void:
 		dl.directional_shadow_mode = DirectionalLight.SHADOW_ORTHOGONAL
 		dl.directional_shadow_max_distance = 130.0
 		dl.shadow_bias = 0.08
+		dl.shadow_color = Color(0.40, 0.37, 0.42, 1.0)
 
 # ---------------------------------------------------------------------------
 # path

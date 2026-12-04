@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+[ext_resource path="res://resources/TrackData.gd" type="Script" id=1]
+[resource]
+script = ExtResource( 1 )
+id = "desert_canyon_b_neon"
+display_name = "Desert Canyon - Mesa Overpass (Neon)"
+environment_name = "Desert Canyon"
+length_meters = 2580.0
+default_laps = 3
+scene_path = "res://tracks/desert_canyon/DesertCanyon.tscn"
+tip_text = "Use shortcuts and nitro pads to stay ahead through Desert Canyon."
+track_scene_path = "res://tracks/desert_canyon/DesertCanyon.tscn"
