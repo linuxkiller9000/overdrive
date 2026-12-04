@@ -1,5 +1,6 @@
 class_name ArcadeVehicle
 extends RigidBody
+const Tuning = preload("res://vehicle/tuning.gd")
 
 export(Resource) var car_data
 export(bool) var is_player: bool = true
@@ -65,6 +66,10 @@ var _blob_ray: RayCast = null
 func _ready() -> void:
 	if car_data == null:
 		car_data = load("res://data/cars/vortex_rs.tres")
+	# Tuned parts are the player's own build: apply them to a private copy so the
+	# shared .tres is never changed and AI cars keep the stock numbers.
+	if is_player:
+		car_data = Tuning.apply(car_data, str(car_data.id))
 	mass = car_data.mass_kg
 	contact_monitor = true
 	can_sleep = false   # a respawned car that falls asleep above the road never gets suspension forces again (the lap-249 wedge)

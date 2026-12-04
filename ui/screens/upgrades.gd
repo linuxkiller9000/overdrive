@@ -3,6 +3,7 @@ extends Control
 # Blur-style dark board, big numbers, palette six only. Logic unchanged.
 
 const S = preload("res://ui/components/ui_style.gd")
+const Tuning = preload("res://vehicle/tuning.gd")
 
 var car: CarData
 var _bars: Dictionary = {}
@@ -50,22 +51,18 @@ func _build() -> void:
 
 	var bars_box: VBoxContainer = VBoxContainer.new()
 	bars_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	bars_box.add_constant_override("separation", 26)
+	bars_box.add_constant_override("separation", 14)
 	root.add_child(bars_box)
 
-	for spec in [
-		{"key": "top_speed", "label": "TOP SPEED", "base": car.stat_top_speed},
-		{"key": "acceleration", "label": "ACCELERATION", "base": car.stat_acceleration},
-		{"key": "handling", "label": "HANDLING", "base": car.stat_handling},
-		{"key": "nitro", "label": "NITRO", "base": car.stat_nitro}
-	]:
+	for spec in Tuning.PARTS:
 		var row: HBoxContainer = HBoxContainer.new()
 		row.add_constant_override("separation", 24)
+		row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		var bar: StatBar = StatBar.new()
-		bar.stat_label = spec["label"]
+		bar.stat_label = str(spec["label"])
 		row.add_child(bar)
 		var btn: Button = Button.new()
-		btn.rect_min_size = Vector2(360, 64)
+		btn.rect_min_size = Vector2(360, 58)
 		btn.add_font_override("font", S.font(26))
 		btn.add_color_override("font_color", S.TEXT)
 		btn.add_color_override("font_color_hover", S.ORANGE_HOT)
@@ -75,7 +72,7 @@ func _build() -> void:
 		btn.connect("pressed", self, "_on_upgrade_pressed", [spec["key"]])
 		row.add_child(btn)
 		bars_box.add_child(row)
-		_bars[spec["key"]] = {"bar": bar, "btn": btn, "base": float(spec["base"])}
+		_bars[spec["key"]] = {"bar": bar, "btn": btn, "max": int(spec["max"]), "blurb": str(spec["blurb"])}
 
 	_back_btn = Button.new()
 	_back_btn.text = "BACK TO GARAGE"
@@ -90,13 +87,14 @@ func _build() -> void:
 	root.add_child(_back_btn)
 
 func _refresh() -> void:
-	_header_l.text = "UPGRADES // %s  |  CREDITS: %d" % [str(car.display_name).to_upper(), Progression.get_credits()]
+	_header_l.text = "TUNING // %s  |  CREDITS: %d" % [str(car.display_name).to_upper(), Progression.get_credits()]
 	_rank_l.text = "EFFECTIVE RANK: %d (CLASS %s)" % [Progression.get_effective_rank(car), car.car_class]
 	for k in _bars.keys():
 		var stg: int = Progression.get_upgrade_stage(car.id, k)
-		var base_v: float = float(_bars[k]["base"])
-		var cur_v: float = base_v + stg * 3.0
-		var next_v: float = cur_v + (3.0 if stg < Progression.MAX_UPGRADE_STAGE else 0.0)
+		var mx: int = int(_bars[k]["max"])
+		var per: float = 100.0 / float(max(1, mx))
+		var cur_v: float = float(stg) * per
+		var next_v: float = float(min(stg + 1, mx)) * per
 		_bars[k]["bar"].set_values(cur_v, next_v)
 		var cost: int = Progression.get_upgrade_cost(stg)
 		var b: Button = _bars[k]["btn"]
