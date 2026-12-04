@@ -55,6 +55,8 @@ func _ready() -> void:
 	_build_ground()
 	_build_props()
 	_assemble()
+	if theme == "rainy":
+		_rain_fx()
 
 # ---------------------------------------------------------------------------
 # themes
@@ -214,8 +216,16 @@ func _theme_mats() -> void:
 	if theme == "rainy":
 		# wet asphalt: same road texture, darker and glossy enough to catch the sky
 		_M["asph"] = TrackGen.mat_tex(TrackGen.road_tex(), Vector3(1, 1.0 / 30.0, 1), 0.35, true, true)
-		_M["verge"] = _ground_mat(61, Color(0.26, 0.26, 0.27), Color(0.42, 0.42, 0.43), Color(0.35, 0.34, 0.32), 0.4, 0.15, 5.0, 0.55)
+		_M["verge"] = _ground_mat(61, Color(0.34, 0.34, 0.35), Color(0.50, 0.50, 0.50), Color(0.42, 0.41, 0.39), 0.4, 0.15, 3.0, 0.5)
 		_M["city"] = _ground_mat(62, Color(0.15, 0.15, 0.16), Color(0.25, 0.25, 0.26), Color(0.21, 0.20, 0.19), 0.4, 0.2, 8.0, 0.6)
+		_M["ckerb"] = TrackGen.mat_color(Color(0.55, 0.55, 0.56), 0.7, 0.0, true)
+		# standing water: glossy dark patches that catch the sky
+		var pud: SpatialMaterial = SpatialMaterial.new()
+		pud.albedo_color = Color(0.14, 0.16, 0.19)
+		pud.roughness = 0.05
+		pud.metallic = 0.15
+		pud.metallic_specular = 0.9
+		_M["pud"] = pud
 		var fl: SpatialMaterial = SpatialMaterial.new()
 		fl.albedo_color = Color(0.19, 0.20, 0.22)
 		fl.roughness = 1.0
@@ -279,8 +289,8 @@ func _profiles() -> void:
 	if theme == "rainy":
 		# dead flat city blocks: kerb, pavement, then dark plaza ground the towers stand on
 		var blocks: Array = [
-			[9.0, 0.0, "sh", 1], [10.8, 0.15, "verge", 1], [BARRIER, 0.15, "verge", 1],
-			[16.0, 0.15, "verge", 1], [24.0, 0.15, "city", 1], [70.0, 0.15, "city", 2]]
+			[9.0, 0.0, "sh", 1], [9.4, 0.14, "ckerb", 1], [16.0, 0.15, "verge", 1],
+			[24.0, 0.15, "city", 1], [70.0, 0.15, "city", 2]]
 		_P[-1.0] = {"pts": blocks, "amp": 0.0, "l0": 24.0, "l1": 70.0}
 		_P[1.0] = {"pts": blocks, "amp": 0.0, "l0": 24.0, "l1": 70.0}
 		return
@@ -436,7 +446,7 @@ func _seg(buf: TrackGen.Buf, side: float, i0: int, i1: int, step: int, a: Array,
 # ---------------------------------------------------------------------------
 # ground
 # ---------------------------------------------------------------------------
-var _ground_keys: Array = ["asph", "sh", "kerb", "verge", "grass", "hill", "rock", "sand", "dune", "mesa", "snow", "city"]
+var _ground_keys: Array = ["asph", "sh", "kerb", "ckerb", "verge", "grass", "hill", "rock", "sand", "dune", "mesa", "snow", "city"]
 var _noncollide: Array = []
 
 func _build_ground() -> void:
@@ -583,6 +593,52 @@ func _vegetation() -> void:
 			var big: bool = out and _rng.randf() < 0.7
 			TrackGen.tree(prop, leaf, pos, (0.9 + _rng.randf() * 0.8) if big else (0.3 + _rng.randf() * 0.3), _rng, big and _rng.randf() < 0.55)
 
+var _rain: CPUParticles = null
+
+func _rain_fx() -> void:
+	# falling rain (same approach as the old neon rainy track: box emitter, thin stretched
+	# drops) but the emitter follows the camera so the whole loop is covered
+	var rain: CPUParticles = CPUParticles.new()
+	rain.name = "RainParticles"
+	rain.amount = Settings.get_particle_budget() * 2
+	rain.lifetime = 0.9
+	rain.emission_shape = CPUParticles.EMISSION_SHAPE_BOX
+	rain.emission_box_extents = Vector3(40.0, 1.0, 40.0)
+	rain.direction = Vector3(0.0, -1.0, 0.15)
+	rain.initial_velocity = 32.0
+	rain.local_coords = false
+	var mesh: CubeMesh = CubeMesh.new()
+	mesh.size = Vector3(0.03, 0.9, 0.03)
+	var mat: SpatialMaterial = SpatialMaterial.new()
+	mat.flags_unshaded = true
+	mat.albedo_color = Color(0.62, 0.85, 1.0, 0.55)
+	mat.flags_transparent = true
+	mesh.material = mat
+	rain.mesh = mesh
+	add_child(rain)
+	_rain = rain
+	# wet screen-drop overlay (GLES2 canvas shader, same one the neon track used)
+	var cl: CanvasLayer = CanvasLayer.new()
+	cl.layer = 15
+	var rect: ColorRect = ColorRect.new()
+	rect.anchor_right = 1.0
+	rect.anchor_bottom = 1.0
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sm: ShaderMaterial = ShaderMaterial.new()
+	sm.shader = load("res://shaders/rain_drops_gles2.shader")
+	rect.material = sm
+	cl.add_child(rect)
+	add_child(cl)
+	set_process(true)
+
+func _process(_delta: float) -> void:
+	if _rain == null:
+		set_process(false)
+		return
+	var cam: Camera = get_viewport().get_camera()
+	if cam != null:
+		_rain.global_transform.origin = cam.global_transform.origin + Vector3(0.0, 26.0, 0.0)
+
 func _conifer(buf: TrackGen.Buf, pos: Vector3, s: float) -> void:
 	# spruce: trunk plus four stacked 7-sided cones, snow lying on the upper side of each
 	var bs: Basis = Basis()
@@ -606,17 +662,53 @@ func _conifer(buf: TrackGen.Buf, pos: Vector3, s: float) -> void:
 			buf.tri(p1, mid1, mid, Vector2(), Vector2(), Vector2(), green)
 			buf.tri(mid, mid1, tip, Vector2(), Vector2(), Vector2(), snow)
 
+func _parked_car(pos: Vector3, f: Vector3, r: Vector3, col: Color) -> void:
+	# simple parallel-parked car: body, cabin, window band, wheel blobs; solid to drive against
+	var prop: TrackGen.Buf = _buf("prop")
+	var bs: Basis = Basis(r, Vector3.UP, -f)
+	TrackGen.box(prop, pos + Vector3(0, 0.42, 0), bs, Vector3(1.78, 0.62, 4.35), col)
+	TrackGen.box(prop, pos + Vector3(0, 0.95, 0) + f * 0.25, bs, Vector3(1.58, 0.5, 2.1), col.darkened(0.15))
+	TrackGen.box(prop, pos + Vector3(0, 0.98, 0) + f * 0.25, bs, Vector3(1.62, 0.3, 1.9), Color(0.08, 0.09, 0.11))
+	for sx in [-0.82, 0.82]:
+		for sz in [-1.45, 1.45]:
+			TrackGen.box(prop, pos + r * sx + f * sz + Vector3(0, 0.28, 0), bs, Vector3(0.22, 0.56, 0.56), Color(0.05, 0.05, 0.06))
+	TrackGen.box(_col, pos + Vector3(0, 0.6, 0), bs, Vector3(1.9, 1.2, 4.4), Color(1, 1, 1))
+
+func _traffic_light(pos: Vector3, f: Vector3, r: Vector3) -> void:
+	var prop: TrackGen.Buf = _buf("prop")
+	var bs: Basis = Basis(r, Vector3.UP, -f)
+	TrackGen.box(prop, pos + Vector3(0, 1.9, 0), bs, Vector3(0.16, 3.8, 0.16), Color(0.13, 0.13, 0.14))
+	TrackGen.box(prop, pos + Vector3(0, 3.9, 0), bs, Vector3(0.42, 1.1, 0.3), Color(0.10, 0.10, 0.11))
+	TrackGen.box(prop, pos + f * 0.16 + Vector3(0, 4.22, 0), bs, Vector3(0.22, 0.22, 0.06), Color(0.75, 0.12, 0.10))
+	TrackGen.box(prop, pos + f * 0.16 + Vector3(0, 3.9, 0), bs, Vector3(0.22, 0.22, 0.06), Color(0.80, 0.55, 0.10))
+	TrackGen.box(prop, pos + f * 0.16 + Vector3(0, 3.58, 0), bs, Vector3(0.22, 0.22, 0.06), Color(0.15, 0.60, 0.25))
+
+func _junction(i: int) -> void:
+	# cross street: zebra over the carriageway, dark side streets running into the blocks, lights
+	var prop: TrackGen.Buf = _buf("prop")
+	var line: TrackGen.Buf = _buf("line")
+	var f: Vector3 = _fwd[i]
+	var r: Vector3 = _right(i)
+	for zi in range(13):
+		var lat: float = -6.2 + float(zi) * 0.95
+		TrackGen.rect(line, _pts[i] + r * lat, f, r, 1.5, 0.24, 0.013, Color(0.9, 0.9, 0.88))
+	for side in [-1.0, 1.0]:
+		TrackGen.rect(prop, _pts[i] + r * side * 38.0, r, f, 22.0, 5.5, 0.16, Color(0.10, 0.10, 0.11))
+		var tp: Vector3 = _pts[i] + r * side * 10.4
+		tp.y = _gy(i, side, 10.4)
+		_traffic_light(tp, f, r)
+
 func _rainy_dressing() -> void:
 	# street lamps every 38 m alternating sides, cold lit heads on 7 m poles
 	var prop: TrackGen.Buf = _buf("prop")
 	var lamp: TrackGen.Buf = _buf("lamp")
+	var line: TrackGen.Buf = _buf("line")
+	var pud: TrackGen.Buf = _buf("pud")
 	var d: float = 20.0
-	var flip: float = 1.0
 	for i in range(0, _n - 1):
 		if _dist[i] < d:
 			continue
 		d += 38.0
-		flip = -flip
 		var rr: Vector3 = _right(i)
 		var bs: Basis = Basis(rr, Vector3.UP, -_fwd[i])
 		for side2 in [-1.0, 1.0]:
@@ -625,6 +717,62 @@ func _rainy_dressing() -> void:
 			TrackGen.box(prop, base + Vector3(0, 3.5, 0), bs, Vector3(0.22, 7.0, 0.22), Color(0.16, 0.17, 0.19))
 			TrackGen.box(prop, base - rr * side2 * 1.3 + Vector3(0, 6.9, 0), bs, Vector3(2.8, 0.16, 0.16), Color(0.16, 0.17, 0.19))
 			TrackGen.box(lamp, base - rr * side2 * 2.5 + Vector3(0, 6.8, 0), bs, Vector3(0.8, 0.25, 0.35), Color(1, 1, 1))
+	# lane markings at +/-2.5 m so the 15 m carriageway reads as city lanes
+	var dl: float = 0.0
+	for i in range(0, _n - 1):
+		if _dist[i] < dl:
+			continue
+		dl += 9.0
+		for latl in [-2.5, 2.5]:
+			TrackGen.rect(line, _pts[i] + _fwd[i] * 4.5 + _right(i) * latl, _fwd[i], _right(i), 2.0, 0.06, 0.011, Color(0.85, 0.85, 0.83))
+	# parked cars against the kerb, gaps for junction mouths and variety
+	var car_cols: Array = [Color(0.62, 0.63, 0.66), Color(0.10, 0.10, 0.12), Color(0.35, 0.08, 0.07), Color(0.12, 0.20, 0.38), Color(0.45, 0.46, 0.44), Color(0.55, 0.42, 0.18)]
+	var dc: float = 60.0
+	var kc: int = 0
+	var cside: float = 1.0
+	while dc < _len - 30.0:
+		var ic: int = int(dc / STEP) % (_n - 1)
+		dc += 24.0 + _rng.randf() * 22.0
+		if _rng.randf() < 0.3:
+			continue
+		cside = -cside
+		var cp: Vector3 = _pts[ic] + _right(ic) * cside * 8.45
+		cp.y = 0.0
+		_parked_car(cp, _fwd[ic], _right(ic), car_cols[kc % car_cols.size()])
+		kc += 1
+	# puddles on the carriageway and parking lane
+	var dp: float = 12.0
+	while dp < _len - 20.0:
+		var ip: int = int(dp / STEP) % (_n - 1)
+		dp += 14.0 + _rng.randf() * 26.0
+		var plat: float = (-7.0 + _rng.randf() * 14.0)
+		var pp: Vector3 = _pts[ip] + _right(ip) * plat
+		TrackGen.rect(pud, pp, _fwd[ip], _right(ip), 1.0 + _rng.randf() * 2.2, 0.5 + _rng.randf() * 1.1, 0.012, Color(1, 1, 1))
+	# two junctions break the run
+	_junction(int(700.0 / STEP))
+	_junction(int(1700.0 / STEP))
+	# bus stops on the sidewalk
+	for bd in [400.0, 1300.0, 2050.0]:
+		var ib: int = int(bd / STEP) % (_n - 1)
+		var bside: float = 1.0 if int(bd) % 2 == 0 else -1.0
+		var bb: Vector3 = _pts[ib] + _right(ib) * bside * 12.5
+		bb.y = _gy(ib, bside, 12.5)
+		var bbs: Basis = Basis(_right(ib), Vector3.UP, -_fwd[ib])
+		for px in [-1.6, 1.6]:
+			TrackGen.box(prop, bb + _fwd[ib] * px + Vector3(0, 1.2, 0), bbs, Vector3(0.12, 2.4, 0.12), Color(0.14, 0.15, 0.17))
+		TrackGen.box(prop, bb + Vector3(0, 2.45, 0), bbs, Vector3(1.4, 0.1, 3.9), Color(0.22, 0.24, 0.28))
+		TrackGen.box(prop, bb + Vector3(0, 0.5, 0), bbs, Vector3(0.35, 0.08, 2.6), Color(0.30, 0.24, 0.16))
+	# street name / parking signs on the sidewalk edge
+	var ds: float = 90.0
+	while ds < _len - 30.0:
+		var isg: int = int(ds / STEP) % (_n - 1)
+		ds += 100.0 + _rng.randf() * 40.0
+		var sside: float = 1.0 if _rng.randf() < 0.5 else -1.0
+		var sp: Vector3 = _pts[isg] + _right(isg) * sside * 10.2
+		sp.y = _gy(isg, sside, 10.2)
+		var sbs: Basis = Basis(_right(isg), Vector3.UP, -_fwd[isg])
+		TrackGen.box(prop, sp + Vector3(0, 1.3, 0), sbs, Vector3(0.08, 2.6, 0.08), Color(0.20, 0.21, 0.23))
+		TrackGen.box(prop, sp + Vector3(0, 2.3, 0), sbs, Vector3(0.55, 0.75, 0.04), Color(0.10, 0.25, 0.60))
 	# a few plane trees in the pavement, sparse
 	var leaf: TrackGen.Buf = _buf("leaf")
 	var last: float = -100.0
@@ -637,7 +785,7 @@ func _rainy_dressing() -> void:
 		for side in [-1.0, 1.0]:
 			if _rng.randf() > 0.22:
 				continue
-			var lat: float = 15.0 + _rng.randf() * 5.0
+			var lat: float = 14.0 + _rng.randf() * 1.5
 			var pos: Vector3 = _pts[i] + _right(i) * side * lat
 			pos.y = _gy(i, side, lat) - 0.05
 			TrackGen.tree(prop, leaf, pos, 0.35 + _rng.randf() * 0.3, _rng, false)
@@ -733,13 +881,15 @@ func _tower(pos: Vector3, f: Vector3, r: Vector3, w: float, d: float, h: float, 
 	var prop: TrackGen.Buf = _buf("prop")
 	var win: TrackGen.Buf = _buf("win")
 	var bs: Basis = Basis(r, Vector3.UP, -f)
-	TrackGen.box(prop, pos + Vector3(0, h * 0.5, 0), bs, Vector3(w, h, d), facade)
-	TrackGen.box(prop, pos + Vector3(0, h + 0.3, 0), bs, Vector3(w * 0.4, 0.6, d * 0.4), facade.darkened(0.3))
+	# plinth: base course so the facade meets the ground instead of floating on the plane
+	TrackGen.box(prop, pos + Vector3(0, 0.75, 0), bs, Vector3(w + 0.8, 1.5, d + 0.8), facade.darkened(0.45))
+	TrackGen.box(prop, pos + Vector3(0, h * 0.5 + 1.5, 0), bs, Vector3(w, h, d), facade)
+	TrackGen.box(prop, pos + Vector3(0, h + 1.8, 0), bs, Vector3(w * 0.4, 0.6, d * 0.4), facade.darkened(0.3))
 	var floors: int = int(h / 3.2)
 	for fl in range(1, floors):
 		if _rng.randf() > 0.65:
 			continue
-		var y: float = float(fl) * 3.2 + 0.4
+		var y: float = float(fl) * 3.2 + 1.9
 		var band_h: float = 0.9
 		for face in range(4):
 			if _rng.randf() > (0.8 if face < 2 else 0.45):
@@ -757,22 +907,28 @@ func _towers() -> void:
 	var facades: Array = [
 		Color(0.42, 0.44, 0.48), Color(0.36, 0.38, 0.44), Color(0.50, 0.47, 0.42),
 		Color(0.30, 0.33, 0.38), Color(0.46, 0.42, 0.38), Color(0.28, 0.30, 0.34)]
-	var d: float = 60.0
+	var d: float = 40.0
 	var k: int = 0
 	while d < _len - 40.0:
 		var i: int = int(d / STEP) % (_n - 1)
 		for side in [-1.0, 1.0]:
-			if _rng.randf() > 0.8:
+			if _rng.randf() > 0.88:
 				continue
-			var lat: float = 27.0 + _rng.randf() * 21.0
+			var w: float = 13.0 + _rng.randf() * 9.0
+			var dep: float = 10.0 + _rng.randf() * 6.0
+			# street wall: nearly every tower stands on the sidewalk edge; a few
+			# set back inside the block so the skyline has depth
+			var lat: float
+			if _rng.randf() < 0.85:
+				lat = 17.6 + dep * 0.5 + _rng.randf() * 1.5
+			else:
+				lat = 30.0 + _rng.randf() * 22.0
 			var pos: Vector3 = _pts[i] + _right(i) * side * lat
 			pos.y = _gy(i, side, lat) - 0.15
-			var w: float = 11.0 + _rng.randf() * 9.0
-			var dep: float = 10.0 + _rng.randf() * 7.0
 			var h: float = 16.0 + _rng.randf() * _rng.randf() * 34.0
 			_tower(pos, _fwd[i], _right(i), w, dep, h, facades[k % facades.size()])
 			k += 1
-		d += 42.0 + _rng.randf() * 22.0
+		d += 26.0 + _rng.randf() * 10.0
 
 func _buildings() -> void:
 	if theme == "rainy":
