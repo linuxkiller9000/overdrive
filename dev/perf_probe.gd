@@ -13,6 +13,10 @@ func _ready() -> void:
 	var t0: int = OS.get_ticks_msec()
 	var t: Node = load(_scene).instance()
 	add_child(t)
+	for a2 in OS.get_cmdline_args():
+		if a2.begins_with("--shadow="):
+			Settings.shadow_quality = int(a2.substr(9))
+			Settings.apply_shadow_quality(t)
 	var cam: Camera = Camera.new()
 	cam.far = 900.0
 	cam.fov = 70.0

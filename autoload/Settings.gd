@@ -8,6 +8,8 @@ const PRESET_HIGH: int = 2
 const SETTINGS_PATH: String = "user://settings.json"
 
 var quality_preset: int = PRESET_LOW
+# 0 off, 1 low (one shadow split), 2 high (as the track ships). Never turns shadows on for a track that ships them off.
+var shadow_quality: int = 2
 var resolution: Vector2 = Vector2(1920, 1080)
 var fullscreen: bool = false
 var borderless: bool = false
@@ -39,6 +41,7 @@ func _ready() -> void:
 func to_dict() -> Dictionary:
 	return {
 		"quality_preset": quality_preset,
+		"shadow_quality": shadow_quality,
 		"resolution_x": int(resolution.x),
 		"resolution_y": int(resolution.y),
 		"fullscreen": fullscreen,
@@ -65,6 +68,7 @@ func to_dict() -> Dictionary:
 
 func from_dict(d: Dictionary) -> void:
 	quality_preset = int(clamp(int(d.get("quality_preset", PRESET_LOW)), PRESET_LOW, PRESET_HIGH))
+	shadow_quality = int(clamp(int(d.get("shadow_quality", 2)), 0, 2))
 	resolution = Vector2(
 		max(640, int(d.get("resolution_x", 1920))),
 		max(360, int(d.get("resolution_y", 1080)))
@@ -128,6 +132,18 @@ func apply_settings() -> void:
 	_set_bus_linear("SFX", sfx_volume)
 	_set_bus_linear("Engine", engine_volume)
 	emit_signal("settings_changed")
+
+func apply_shadow_quality(root: Node) -> void:
+	if root == null:
+		return
+	for n in root.get_children():
+		if n is DirectionalLight:
+			var dl: DirectionalLight = n
+			if shadow_quality == 0:
+				dl.shadow_enabled = false
+			elif shadow_quality == 1 and dl.shadow_enabled:
+				dl.directional_shadow_mode = DirectionalLight.SHADOW_ORTHOGONAL
+				dl.directional_shadow_max_distance = min(dl.directional_shadow_max_distance, 100.0)
 
 func get_particle_budget() -> int:
 	match quality_preset:

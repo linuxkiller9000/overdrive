@@ -77,8 +77,15 @@ func _swap_track_if_needed() -> void:
 	track = nt
 	print("[Track] racing on ", want, " from ", str(td.id))
 
+func _apply_shadow_setting() -> void:
+	for i in range(3):
+		yield(get_tree(), "idle_frame")
+	Settings.apply_shadow_quality(track)
+
 func _ready() -> void:
 	_swap_track_if_needed()
+	# the track builder sets its own light in its _ready, which runs after this one: apply after it
+	call_deferred("_apply_shadow_setting")
 	lap_tracker = LapTracker.new()
 	var ev: EventData = load(Game.selected_event_path) as EventData
 	if ev != null:

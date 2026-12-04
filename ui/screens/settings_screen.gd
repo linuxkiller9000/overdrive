@@ -7,6 +7,7 @@ const Act = preload("res://ui/components/od_action.gd")
 const Bg = preload("res://ui/components/od_bg.gd")
 
 var tiles: Array = []
+var shadow_tiles: Array = []
 var vsync_chk: Button
 var blur_chk: Button
 var shake_chk: Button
@@ -25,11 +26,11 @@ func _ready() -> void:
 	m.set_anchors_and_margins_preset(Control.PRESET_WIDE)
 	for s in ["left", "right"]:
 		m.add_constant_override("margin_" + s, 110)
-	m.add_constant_override("margin_top", 44)
-	m.add_constant_override("margin_bottom", 48)
+	m.add_constant_override("margin_top", 28)
+	m.add_constant_override("margin_bottom", 30)
 	add_child(m)
 	var v: VBoxContainer = VBoxContainer.new()
-	v.add_constant_override("separation", 22)
+	v.add_constant_override("separation", 12)
 	m.add_child(v)
 
 	# header
@@ -38,7 +39,7 @@ func _ready() -> void:
 	v.add_child(head)
 	var t: Label = Label.new()
 	t.text = "SETTINGS"
-	t.add_font_override("font", S.font(96))
+	t.add_font_override("font", S.font(70))
 	t.add_color_override("font_color", S.TEXT)
 	head.add_child(t)
 	var sub: Label = Label.new()
@@ -62,11 +63,25 @@ func _ready() -> void:
 		tiles.append(tl)
 	tiles[clamp(Settings.quality_preset, 0, 2)].pressed = true
 
+	v.add_child(_section("SHADOWS"))
+	var sr: HBoxContainer = HBoxContainer.new()
+	sr.add_constant_override("separation", 22)
+	v.add_child(sr)
+	var sgrp: ButtonGroup = ButtonGroup.new()
+	var snames: Array = ["OFF", "LOW", "HIGH"]
+	var ssubs: Array = ["fastest", "one shadow split", "as the track ships"]
+	for i in range(3):
+		var st: Button = Tile.new()
+		st.setup(snames[i], ssubs[i], sgrp)
+		sr.add_child(st)
+		shadow_tiles.append(st)
+	shadow_tiles[clamp(Settings.shadow_quality, 0, 2)].pressed = true
+
 	v.add_child(_section("DISPLAY & FEEL"))
 	var g: GridContainer = GridContainer.new()
 	g.columns = 2
 	g.add_constant_override("hseparation", 26)
-	g.add_constant_override("vseparation", 16)
+	g.add_constant_override("vseparation", 8)
 	v.add_child(g)
 	vsync_chk = _row(g, "vsync", "VSYNC", "Lock to the display refresh", Settings.vsync)
 	blur_chk = _row(g, "blur", "SPEED BLUR", "Radial blur at speed (Medium / High)", Settings.motion_blur)
@@ -125,6 +140,9 @@ func _selected_preset() -> int:
 
 func _on_ApplyButton_pressed() -> void:
 	Settings.quality_preset = _selected_preset()
+	for i in range(shadow_tiles.size()):
+		if shadow_tiles[i].pressed:
+			Settings.shadow_quality = i
 	Settings.vsync = vsync_chk.pressed
 	Settings.motion_blur = blur_chk.pressed
 	Settings.camera_shake = shake_chk.pressed
