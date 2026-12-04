@@ -307,7 +307,7 @@ static func spa() -> TrackLook:
 	t.ambient_energy = 0.62
 	t.fog_enabled = true
 	# cold blue-grey mist, no green bias: overcast Ardennes keeps its colour
-	t.fog_color = Color(0.66, 0.69, 0.76, 1.0)
+	t.fog_color = Color(0.726, 0.751, 0.76, 1.0)
 	t.fog_begin = 50.0
 	t.fog_end = 400.0
 	t.glow_enabled = false
@@ -333,7 +333,7 @@ static func braga() -> TrackLook:
 	t.fog_enabled = true
 	# haze pushed out so the near field keeps contrast; end stays at 520 because the
 	# 480 m chunk cull relies on full fog cover by then
-	t.fog_color = Color(0.62, 0.70, 0.80, 1.0)
+	t.fog_color = Color(0.675, 0.766, 0.866, 1.0)
 	t.fog_begin = 200.0
 	t.fog_end = 520.0
 	t.glow_enabled = false
@@ -358,7 +358,7 @@ static func dijon() -> TrackLook:
 	t.ambient_energy = 0.22
 	t.fog_enabled = true
 	# end stays at 480: the 440 m chunk cull relies on full cover by then
-	t.fog_color = Color(0.68, 0.64, 0.58, 1.0)
+	t.fog_color = Color(0.774, 0.717, 0.613, 1.0)
 	t.fog_begin = 180.0
 	t.fog_end = 480.0
 	t.glow_enabled = false
@@ -383,7 +383,7 @@ static func fuente_alamo() -> TrackLook:
 	t.ambient_energy = 0.22
 	t.fog_enabled = true
 	# end stays at 600: the 560 m chunk cull relies on full cover by then
-	t.fog_color = Color(0.78, 0.74, 0.65, 1.0)
+	t.fog_color = Color(0.824, 0.806, 0.733, 1.0)
 	t.fog_begin = 220.0
 	t.fog_end = 600.0
 	t.glow_enabled = false
@@ -403,6 +403,11 @@ static func jarama() -> TrackLook:
 	t.ambient_energy = 0.24
 	t.sun_energy = 1.28
 	t.exposure = 0.94
+	# Madrid haze: warm and light, matched to the horizon so the ground does not end in a
+	# darker band against the sky
+	t.fog_color = Color(0.74, 0.83, 0.93, 1.0)
+	t.fog_begin = 180.0
+	t.fog_end = 760.0
 	return t
 
 static func cheste() -> TrackLook:
@@ -416,7 +421,7 @@ static func cheste() -> TrackLook:
 	t.ambient_color = Color(0.70, 0.70, 0.66, 1.0)
 	t.ambient_energy = 0.22
 	t.fog_enabled = true
-	t.fog_color = Color(0.80, 0.84, 0.86, 1.0)
+	t.fog_color = Color(0.822, 0.862, 0.882, 1.0)
 	t.fog_begin = 130.0
 	t.fog_end = 620.0
 	t.glow_enabled = false

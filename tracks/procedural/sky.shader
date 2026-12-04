@@ -5,6 +5,9 @@ uniform vec4 top_color : hint_color = vec4(0.17, 0.38, 0.74, 1.0);
 uniform vec4 horizon_color : hint_color = vec4(0.80, 0.84, 0.86, 1.0);
 uniform vec3 sun_dir = vec3(0.3, 0.5, 0.8);
 uniform vec4 sun_color : hint_color = vec4(1.0, 0.86, 0.62, 1.0);
+// What the sky dome shows below the horizon: the haze colour, so ground fog and sky meet
+// without a hard line.
+uniform vec4 ground_color : hint_color = vec4(0.68, 0.74, 0.82, 1.0);
 varying vec3 dir;
 
 void vertex() {
@@ -49,6 +52,6 @@ void fragment() {
 	col = mix(col, cloud_col, cl * 0.9);
 	col += sun_color.rgb * (pow(s, 600.0) * 1.5 + pow(s, 24.0) * 0.18 + pow(s, 4.0) * 0.06);
 	// below horizon fades to haze
-	col = mix(col, horizon_color.rgb * 0.92, smoothstep(0.0, -0.1, d.y));
+	col = mix(col, ground_color.rgb, smoothstep(0.04, -0.10, d.y));
 	ALBEDO = col;
 }
