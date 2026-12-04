@@ -69,7 +69,7 @@ static func _ground_at(parent: Spatial, p: Vector3, fallback: float) -> float:
 	return float(hit["position"].y)
 
 # density: chance of a clump per 8 m step per side. near_m/far_m: how far off the road.
-static func add_forest(parent: Spatial, path: Path, ground_height: float, density: float, seed_v: int, near_m: float = 34.0, far_m: float = 155.0) -> int:
+static func add_forest(parent: Spatial, path: Path, ground_height: float, density: float, seed_v: int, near_m: float = 34.0, far_m: float = 155.0, greens_override: Array = []) -> int:
 	if path == null or path.curve == null:
 		return 0
 	var curve: Curve3D = path.curve
@@ -79,7 +79,7 @@ static func add_forest(parent: Spatial, path: Path, ground_height: float, densit
 	var verts: PoolVector3Array = PoolVector3Array()
 	var norms: PoolVector3Array = PoolVector3Array()
 	var cols: PoolColorArray = PoolColorArray()
-	var greens: Array = [Color(0.22, 0.38, 0.16), Color(0.26, 0.43, 0.19), Color(0.19, 0.34, 0.15), Color(0.30, 0.47, 0.21)]
+	var greens: Array = greens_override if not greens_override.empty() else [Color(0.22, 0.38, 0.16), Color(0.26, 0.43, 0.19), Color(0.19, 0.34, 0.15), Color(0.30, 0.47, 0.21)]
 	var trunk_col: Color = Color(0.20, 0.15, 0.11)
 	var placed: int = 0
 	# A circuit folds back on itself, so "34 m to the side of this segment" can still be

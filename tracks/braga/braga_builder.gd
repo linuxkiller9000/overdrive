@@ -35,6 +35,7 @@ func _init() -> void:
 	add_to_group("track_look")
 
 const CircuitSkyScript = preload("res://tracks/circuit_sky.gd")
+const REAL_DRESSING = preload("res://tracks/real_dressing.gd")
 
 func _ready() -> void:
 	look = TrackLook.by_name(look_name)
@@ -42,6 +43,7 @@ func _ready() -> void:
 	add_child(CircuitSkyScript.create(look, get_node_or_null("DirectionalLight") as DirectionalLight))
 	_build_path()
 	_build_meshes()
+	_dress_after_physics()
 
 func _apply_look() -> void:
 	var we: WorldEnvironment = get_node_or_null("WorldEnvironment") as WorldEnvironment
@@ -226,3 +228,10 @@ func _build_meshes() -> void:
 		sb.add_child(cs)
 		add_child(sb)
 	print("[Braga] chunks=", data["chunks"].size(), " surfaces=", surfaces, " collision_tris=", col_faces.size() / 3, " cps=", checkpoints.size(), " len=", racing_path.curve.get_baked_length())
+
+func _dress_after_physics() -> void:
+	yield(get_tree(), "physics_frame")
+	yield(get_tree(), "physics_frame")
+	# The converted treelines are alpha billboards: fine at 80 m, a dark smudge at 20 m.
+	# Solid cone trees close to the road carry the near field, the billboards stay behind.
+	REAL_DRESSING.add_forest(self, racing_path, 0.0, 0.55, 5150, 22.0, 70.0, [Color(0.13, 0.23, 0.10), Color(0.16, 0.27, 0.12), Color(0.11, 0.20, 0.09), Color(0.18, 0.30, 0.13)])
