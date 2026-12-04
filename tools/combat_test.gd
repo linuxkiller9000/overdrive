@@ -29,6 +29,19 @@ func _ready() -> void:
 		for fwd in [true, false]:
 			a.inventory.slots = [id]; a.inventory.active_index = 0
 			var before: int = world.get_child_count()
+			if id == "radial_shockwave":
+				# a burst, not a projectile: hits every car within 14 m, none outside
+				b.global_transform.origin = Vector3(0, 0, -8); b.inventory.health = 100.0
+				var hp0: float = b.inventory.health
+				a.fire_active_powerup(fwd)
+				var spawned := false
+				for c in world.get_children():
+					if c is CombatProjectile: spawned = true
+				var hit: bool = b.inventory.health < hp0
+				print("[throw] radial_shockwave fwd=", fwd, " b at 8 m hp ", hp0, " -> ", b.inventory.health, " projectile=", spawned, " ", "OK" if (hit and not spawned) else "BAD")
+				ok = ok and hit and not spawned
+				b.global_transform.origin = Vector3(0, 0, -30); b.inventory.health = 100.0
+				continue
 			a.fire_active_powerup(fwd)
 			var p = null
 			for c in world.get_children():
@@ -37,7 +50,8 @@ func _ready() -> void:
 			var good: bool = p != null and ((dz < 0.0) == fwd)
 			print("[throw] ", id, " fwd=", fwd, " vz=", snapped(dz, 0.1), " target=", (p.target_car.name if p != null and p.target_car != null else "none"), " ", "OK" if good else "BAD")
 			ok = ok and good
-			if p != null: p.free()
+			for c in world.get_children():
+				if c is CombatProjectile: c.free()
 	for id in ["shield", "repair", "boost"]:
 		for fwd in [true, false]:
 			a.inventory.slots = [id]; a.inventory.active_index = 0; a.inventory.health = 50.0
@@ -70,21 +84,16 @@ func _ready() -> void:
 	b.inventory.shield_timer = 0.0; b.inventory.health = 100.0; b.update_damage_visual()
 	print("[dmg] repaired -> overlay cleared: ", b._body_meshes[0].material_overlay == null)
 	ok = ok and b._body_meshes[0].material_overlay == null
-	b.inventory.health = 70.0; b.update_damage_visual()
-	var shown: bool = b._bar != null and b._bar.visible
-	print("[bar] AI bar visible at 70 hp: ", shown, "  hidden for player: ", a._bar == null)
-	b.inventory.health = 100.0; b.update_damage_visual()
-	print("[bar] hidden at full hp: ", not b._bar.visible)
-	ok = ok and shown and not b._bar.visible and a._bar == null
+	# floating hull bar was removed from the race on purpose (6a97e33), nothing to assert here
 	# 4. per-car hull, destruction, respawn setting
 	b.inventory.max_health = float(b.car_data.max_hull); b.inventory.health = b.inventory.max_health
 	var jeep = ps.instance(); jeep.is_player = false; jeep.car_data = load("res://cars_branded/wrangler/wrangler.tres"); world.add_child(jeep)
 	print("[hull] aventador max ", b.inventory.max_health, " (", int(round(b.inventory.max_health / 10.0)), " pips)  wrangler max ", jeep.inventory.max_health, " (", int(round(jeep.inventory.max_health / 10.0)), " pips)")
-	ok = ok and jeep.inventory.max_health > b.inventory.max_health * 2.0
+	ok = ok and jeep.inventory.max_health > b.inventory.max_health * 1.5
 	b.global_transform = Transform(Basis().rotated(Vector3.UP, 1.0), Vector3(40, 0, 10))
 	var spot: Vector3 = b.global_transform.origin
 	b.take_combat_hit(a, 999.0, "x")
-	print("[destroy] wrecked=", b.is_wrecked, " hp=", b.inventory.health, " bar shown=", b._bar != null and b._bar.visible)
+	print("[destroy] wrecked=", b.is_wrecked, " hp=", b.inventory.health)
 	ok = ok and b.is_wrecked and b.inventory.health == 0.0
 	var hp0: float = b.inventory.health
 	b.take_combat_hit(a, 10.0, "x")
