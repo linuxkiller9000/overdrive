@@ -110,3 +110,22 @@ func _build_ui() -> void:
 	st.margin_top = 60
 	st.align = Label.ALIGN_RIGHT
 	add_child(st)
+	# In-game updater card (hidden unless a release carries a patch we lack).
+	var banner: Control = load("res://ui/components/update_banner.gd").new()
+	add_child(banner)
+	banner.margin_top = 152.0
+	banner.margin_bottom = 152.0 + 196.0
+	var ver: Label = Label.new()
+	var patch_tag: String = Updater.installed_tag
+	ver.text = "v%s" % Updater.APP_VERSION
+	if patch_tag != "":
+		ver.text = "v%s  +  PATCH %s" % [Updater.APP_VERSION, patch_tag]
+	ver.add_font_override("font", S.font(20, false))
+	ver.add_color_override("font_color", S.MUTED)
+	ver.set_anchors_and_margins_preset(Control.PRESET_BOTTOM_RIGHT)
+	ver.margin_left = -700
+	ver.margin_right = -110
+	ver.margin_top = -54
+	ver.margin_bottom = -22
+	ver.align = Label.ALIGN_RIGHT
+	add_child(ver)
