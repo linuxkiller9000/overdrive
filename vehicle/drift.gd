@@ -8,11 +8,14 @@ extends Node
 #        Grip fades back in over EXIT_BLEND so the car straightens without snapping.
 #  Feeds nitro: rate grows with slip angle and speed.
 
-const MIN_DRIFT_SPEED_KMH: float = 60.0
-const KEEP_SPEED_KMH: float = 42.0
-const SLIP_BASE: float = 0.50     # target slip angle in rad (about 29 deg)
-const MIN_DRIFT_TIME: float = 0.4
-const EXIT_BLEND: float = 0.4
+const MIN_DRIFT_SPEED_KMH: float = 45.0
+const KEEP_SPEED_KMH: float = 30.0
+const SLIP_BASE: float = 0.62     # target slip angle in rad (about 35 deg)
+const MIN_DRIFT_TIME: float = 0.3
+const EXIT_BLEND: float = 0.55
+const NEUTRAL_EXIT_TIME: float = 0.45
+const COUNTER_HOLD: float = 0.35  # counter-steer tightens the angle instead of ending it
+const SPIN_ANGLE: float = 1.00    # past this, even counter-steer gives the car back
 
 var is_drifting: bool = false
 var exiting: bool = false
@@ -33,7 +36,10 @@ func update_drift(delta: float, speed_kmh: float, steer_input: float, handbrake:
 		return 0.0
 
 	if not is_drifting:
-		if speed_kmh >= MIN_DRIFT_SPEED_KMH and abs(steer_input) > 0.25 and (handbrake or brake_just_pressed):
+		# Three ways in: handbrake, a brake tap, or a hard steering input on power at
+		# speed (the arcade way - the car steps out without touching the brake).
+		var power_step: bool = speed_kmh > 70.0 and abs(steer_input) > 0.85 and throttle > 0.6
+		if speed_kmh >= MIN_DRIFT_SPEED_KMH and abs(steer_input) > 0.25 and (handbrake or brake_just_pressed or power_step):
 			is_drifting = true
 			exiting = false
 			drift_dir = sign(steer_input)
@@ -45,13 +51,16 @@ func update_drift(delta: float, speed_kmh: float, steer_input: float, handbrake:
 		# a right drift slides the velocity to the car's left, so slip_signed is negative
 		slip_d = -slip_signed * drift_dir
 		var into: float = steer_input * drift_dir
-		slip_target = clamp(SLIP_BASE + into * 0.25 - (0.12 if throttle < 0.3 else 0.0), 0.2, 0.8)
+		slip_target = clamp(SLIP_BASE + into * 0.35 - (0.12 if throttle < 0.3 else 0.0), 0.22, 0.95)
 		if abs(steer_input) < 0.15 and not handbrake:
 			_neutral_t += delta
 		else:
 			_neutral_t = 0.0
-		var opposite: bool = into < -0.6
-		if drift_duration > MIN_DRIFT_TIME and not handbrake and (_neutral_t > 0.3 or opposite or slip_d < 0.06):
+		# Counter-steer HOLDS the slide (it only tightens the angle through slip_target);
+		# the drift ends when the wheel is let go, the slide dies, or the car is past
+		# the point of no return.
+		var spinning: bool = slip_d > SPIN_ANGLE and into < -0.5
+		if drift_duration > MIN_DRIFT_TIME and not handbrake and (_neutral_t > NEUTRAL_EXIT_TIME or slip_d < 0.06 or spinning):
 			is_drifting = false
 			exiting = true
 			_exit_t = 0.0
@@ -85,7 +94,7 @@ func _end(delta: float) -> void:
 # Yaw rate (rad/s, Godot: positive = turn left) the assist wants while drifting or exiting.
 func assist_yaw(steer_input: float) -> float:
 	if is_drifting:
-		return -drift_dir * clamp(1.2 + 3.5 * (slip_target - slip_d), -2.5, 3.2)
+		return -drift_dir * clamp(1.4 + 4.2 * (slip_target - slip_d), -2.8, 3.6)
 	if exiting:
 		# swing the nose back toward the velocity direction
 		return drift_dir * clamp(3.0 * slip_d, 0.0, 2.5) - steer_input * 1.2

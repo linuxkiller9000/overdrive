@@ -501,6 +501,9 @@ func _physics_process(delta: float) -> void:
 
 	# Drift & Nitro
 	var slip_signed: float = atan2(linear_velocity.dot(right), max(fwd_speed, 1.0))
+	# Sliding hard counts for smoke, screech and skid marks even when it is not a scored
+	# drift: a fast corner already pushes the tyres past their grip.
+	var is_sliding: bool = is_grounded and speed_kmh > 32.0 and abs(slip_signed) > 0.16
 	var drift_nitro: float = drift.update_drift(delta, speed_kmh, steer_input, handbrake_input, brake_just_pressed, is_grounded, slip_signed, throttle_input)
 	nitro.add_nitro(drift_nitro)
 	var _had_shield: bool = inventory.has_shield()
@@ -560,8 +563,8 @@ func _physics_process(delta: float) -> void:
 	# Gears, RPM, Audio, FX
 	simulated_gear = int(clamp(1 + int(speed_ratio * 5.0), 1, 6))
 	rpm_norm = clamp(fmod(speed_ratio * 5.0, 1.0) * 0.7 + 0.25, 0.12, 1.0)
-	v_audio.update_audio(rpm_norm, speed_ratio, drift.is_drifting)
-	fx.update_fx(drift.is_drifting and is_grounded, nitro.state, global_transform.origin - fwd * 1.8, inventory != null and inventory.has_shield())
+	v_audio.update_audio(rpm_norm, speed_ratio, drift.is_drifting or is_sliding)
+	fx.update_fx((drift.is_drifting or is_sliding) and is_grounded, nitro.state, global_transform.origin - fwd * 1.8, inventory != null and inventory.has_shield())
 
 	if _debug_label != null and _debug_label.visible:
 		_debug_label.text = "F3 DEBUG | %.0f km/h | Gear %d | Grounded %d/4 | Drift %s | Nitro %.0f (%d)" % [

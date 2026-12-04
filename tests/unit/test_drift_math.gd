@@ -20,7 +20,7 @@ func _hold(ctrl: DriftController, frames: int, speed: float, steer: float, slip:
 		ctrl.update_drift(DT, speed, steer, true, false, true, slip, 1.0)
 
 func test_no_drift_below_keep_speed() -> void:
-	var gain: float = d.update_drift(DT, 30.0, 0.9, true, false, true, -0.4, 1.0)
+	var gain: float = d.update_drift(DT, 20.0, 0.9, true, false, true, -0.4, 1.0)
 	assert_eq(gain, 0.0, "no gain under KEEP_SPEED")
 	assert_false(d.is_drifting, "not drifting under KEEP_SPEED")
 
@@ -61,15 +61,23 @@ func test_gain_scales_with_slip() -> void:
 func test_neutral_steer_exits_after_min_time() -> void:
 	_hold(d, 40, 90.0, 0.8, -0.45)
 	assert_true(d.is_drifting, "still drifting while steering into it")
-	for i in range(24):
+	for i in range(32):
 		d.update_drift(DT, 90.0, 0.0, false, false, true, -0.10, 1.0)
-	assert_false(d.is_drifting, "releasing steer for >0.3s ends the drift")
+	assert_false(d.is_drifting, "releasing steer for >0.45s ends the drift")
 	assert_true(d.exiting, "exit blend active")
 
-func test_opposite_steer_exits() -> void:
+func test_counter_steer_holds_the_slide() -> void:
 	_hold(d, 40, 90.0, 0.8, -0.45)
+	var angle_before: float = d.slip_target
 	d.update_drift(DT, 90.0, -0.9, false, false, true, -0.45, 1.0)
-	assert_false(d.is_drifting, "counter-steer past -0.6 ends the drift")
+	assert_true(d.is_drifting, "counter-steer holds the drift instead of ending it")
+	assert_lt(d.slip_target, angle_before, "counter-steer tightens the angle")
+	d.update_drift(DT, 90.0, -0.9, false, false, true, -1.2, 1.0)
+	assert_false(d.is_drifting, "past the spin angle counter-steer gives the car back")
+
+func test_power_step_starts_a_drift_without_the_brake() -> void:
+	d.update_drift(DT, 110.0, 0.95, false, false, true, -0.1, 1.0)
+	assert_true(d.is_drifting, "hard steer on power at speed steps the car out")
 
 func test_grip_returns_after_exit() -> void:
 	_hold(d, 40, 90.0, 0.8, -0.45)
