@@ -4,13 +4,13 @@
 
 [sub_resource type="Environment" id=1]
 background_mode = 1
-background_color = Color( 0.9, 0.66, 0.46, 1 )
+background_color = Color( 0.9, 0.68, 0.52, 1 )
 ambient_light_color = Color( 0.62, 0.6, 0.7, 1 )
 ambient_light_energy = 0.75
 fog_enabled = true
-fog_color = Color( 0.88, 0.66, 0.5, 1 )
-fog_depth_begin = 140.0
-fog_depth_end = 1700.0
+fog_color = Color( 0.9, 0.68, 0.52, 1 )
+fog_depth_begin = 160.0
+fog_depth_end = 1300.0
 
 [node name="CoastalReal" type="Spatial"]
 script = ExtResource( 1 )

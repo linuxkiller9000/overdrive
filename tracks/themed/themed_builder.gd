@@ -61,6 +61,8 @@ func _ready() -> void:
 # ---------------------------------------------------------------------------
 func _theme_cfg() -> Dictionary:
 	var l: TrackLook = TrackLook.by_name(theme + "_real")
+	if theme == "desert":
+		return {"look": l, "sun_az": -40.0, "sun_el": 48.0}
 	return {"look": l, "sun_az": -75.0, "sun_el": 16.0}
 
 func _apply_look() -> void:
@@ -204,21 +206,45 @@ func _make_mats() -> void:
 	_theme_mats()
 
 func _theme_mats() -> void:
+	if theme == "desert":
+		_M["dune"] = _ground_mat(81, Color(0.38, 0.29, 0.20), Color(0.56, 0.44, 0.31), Color(0.47, 0.36, 0.25), 0.5, 0.18, 9.0, 1.0, true)
+		_M["sand"] = _ground_mat(82, Color(0.38, 0.30, 0.21), Color(0.56, 0.46, 0.33), Color(0.47, 0.38, 0.27), 0.4, 0.16, 7.0, 1.0, true)
+		_M["verge"] = _ground_mat(83, Color(0.40, 0.31, 0.21), Color(0.57, 0.46, 0.32), Color(0.48, 0.38, 0.26), 0.4, 0.28, 6.0, 1.0)
+		_M["rock"] = _ground_mat(84, Color(0.40, 0.22, 0.15), Color(0.64, 0.38, 0.26), Color(0.52, 0.30, 0.20), 0.6, 0.30, 12.0, 0.95, true)
+		_M["mesa"] = _ground_mat(85, Color(0.46, 0.33, 0.22), Color(0.66, 0.50, 0.35), Color(0.56, 0.42, 0.28), 0.5, 0.2, 14.0, 1.0)
+		var fl: SpatialMaterial = SpatialMaterial.new()
+		fl.albedo_color = Color(0.66, 0.50, 0.32)
+		fl.roughness = 1.0
+		_M["floor"] = fl
+		return
 	# coastal
 	_M["verge"] = _ground_mat(71, Color(0.36, 0.38, 0.17), Color(0.56, 0.54, 0.28), Color(0.66, 0.58, 0.36), 0.5, 0.2, 8.0, 1.0, true)
 	_M["grass"] = _ground_mat(72, Color(0.22, 0.34, 0.12), Color(0.42, 0.50, 0.20), Color(0.58, 0.52, 0.28), 0.45, 0.22, 9.0, 1.0, true)
 	_M["hill"] = _ground_mat(73, Color(0.30, 0.36, 0.16), Color(0.52, 0.52, 0.26), Color(0.64, 0.54, 0.34), 0.6, 0.25, 14.0, 1.0, true)
 	_M["rock"] = _ground_mat(74, Color(0.40, 0.33, 0.27), Color(0.68, 0.58, 0.46), Color(0.52, 0.42, 0.33), 0.5, 0.3, 7.0, 0.95)
 	_M["sand"] = _ground_mat(75, Color(0.70, 0.62, 0.48), Color(0.88, 0.80, 0.64), Color(0.80, 0.72, 0.58), 0.3, 0.14, 6.0, 0.95)
-	var w: SpatialMaterial = SpatialMaterial.new()
-	w.albedo_color = Color(0.02, 0.17, 0.27)
-	w.roughness = 0.28
-	w.metallic = 0.0
-	w.metallic_specular = 0.45
+	var w: ShaderMaterial = ShaderMaterial.new()
+	var sh: Shader = Shader.new()
+	# unshaded: fog in GLES2 is per vertex and a 6 km quad has 4 of them, so the haze is mixed
+	# here per fragment instead. Far water becomes exactly the fog colour, so it meets the sky.
+	sh.code = "shader_type spatial;\nrender_mode unshaded;\nuniform vec4 deep : hint_color;\nuniform vec4 shallow : hint_color;\nuniform vec4 haze : hint_color;\nuniform float far_d = 1300.0;\nvoid fragment() {\n\tfloat d = length(VERTEX);\n\tvec3 c = mix(deep.rgb, shallow.rgb, smoothstep(40.0, 500.0, d));\n\tc = mix(c, haze.rgb, clamp(1.0 - exp(-d / 420.0), 0.0, 1.0));\n\tALBEDO = c;\n}\n"
+	w.shader = sh
+	w.set_shader_param("deep", Color(0.02, 0.22, 0.38))
+	w.set_shader_param("shallow", Color(0.10, 0.38, 0.50))
+	w.set_shader_param("haze", look.fog_color)
+	w.set_shader_param("far_d", look.fog_end)
 	_M["water"] = w
 
 # profile: list of [lat, height, material, step]; first entry is the road side edge
 func _profiles() -> void:
+	if theme == "desert":
+		var wall: Array = [
+			[9.0, 0.0, "sh", 1], [10.8, -0.06, "verge", 1], [BARRIER, -0.12, "verge", 1],
+			[19.0, 0.0, "sand", 1], [30.0, 0.6, "dune", 1], [38.0, 6.0, "rock", 1],
+			[46.0, 22.0, "rock", 1], [56.0, 30.0, "mesa", 1], [90.0, 30.0, "mesa", 2]]
+		_P[-1.0] = {"pts": wall, "amp": 11.0, "l0": 30.0, "l1": 56.0}
+		_P[1.0] = {"pts": wall, "amp": 9.0, "l0": 30.0, "l1": 56.0}
+		return
 	# coastal: the inside of the loop is the sea, the outside is a dry hillside
 	var sea: Array = [
 		[9.0, 0.0, "sh", 1], [10.6, -0.05, "verge", 1], [BARRIER, -0.18, "verge", 1],
@@ -262,6 +288,13 @@ func _noise(d: float, lat: float, side: float) -> float:
 	var b2: float = lerp(_vn(jx, jy + 1, s + 5), _vn(jx + 1, jy + 1, s + 5), gx)
 	var n2: float = lerp(a2, b2, gy)
 	return (n1 - 0.5) * 2.0 * 0.75 + (n2 - 0.5) * 2.0 * 0.25
+
+var _band: bool = false
+
+func _bandc(c: Color, y: float, d: float) -> Color:
+	# rock strata: horizontal bands of lighter and darker layers
+	var k: float = 0.80 + 0.20 * sin(y * 1.55 + sin(d * 0.03) * 1.3) + 0.08 * sin(y * 5.3)
+	return Color(c.r * k, c.g * k, c.b * k, 1.0)
 
 func _tint(col: Color, d: float, lat: float, side: float, jit: float) -> Color:
 	# large-scale colour patches so the ground texture does not read as a repeating tile
@@ -319,6 +352,11 @@ func _seg(buf: TrackGen.Buf, side: float, i0: int, i1: int, step: int, a: Array,
 			cb = _tint(col, _dist[i], b[0], side, jit)
 			ca1 = _tint(col, _dist[j], a[0], side, jit)
 			cb1 = _tint(col, _dist[j], b[0], side, jit)
+		if _band:
+			ca = _bandc(ca, a0.y, _dist[i])
+			cb = _bandc(cb, b0.y, _dist[i])
+			ca1 = _bandc(ca1, a1.y, _dist[j])
+			cb1 = _bandc(cb1, b1.y, _dist[j])
 		buf.tri_c(a0, b0, a1, Vector2(ua, _dist[i]), Vector2(ub, _dist[i]), Vector2(ua, _dist[j]), ca, cb, ca1)
 		buf.tri_c(b0, b1, a1, Vector2(ub, _dist[i]), Vector2(ub, _dist[j]), Vector2(ua, _dist[j]), cb, cb1, ca1)
 		i = j
@@ -343,7 +381,7 @@ func _seg(buf: TrackGen.Buf, side: float, i0: int, i1: int, step: int, a: Array,
 # ---------------------------------------------------------------------------
 # ground
 # ---------------------------------------------------------------------------
-var _ground_keys: Array = ["asph", "sh", "kerb", "verge", "grass", "hill", "rock", "sand"]
+var _ground_keys: Array = ["asph", "sh", "kerb", "verge", "grass", "hill", "rock", "sand", "dune", "mesa"]
 var _noncollide: Array = []
 
 func _build_ground() -> void:
@@ -377,7 +415,9 @@ func _build_ground() -> void:
 			var b: Array = pts[k]
 			var mk: String = b[2]
 			var us: float = 1.0 / 8.0
+			_band = (mk == "rock" or mk == "mesa") and theme == "desert"
 			_seg(_buf(mk), side, i0, i1, int(b[3]), a, b, Color(1, 1, 1), us, 0.16, P)
+	_band = false
 	# collision: everything within 140 m of the road
 	_ground_collision()
 
@@ -459,6 +499,9 @@ func _start_area() -> void:
 	TrackGen.box(prop, sp + Vector3(0, 6.1, 0) - sf * 0.2, bg, Vector3(9.0, 0.25, 0.3), Color(0.15, 0.15, 0.17))
 
 func _vegetation() -> void:
+	if theme == "desert":
+		_desert_dressing()
+		return
 	var prop: TrackGen.Buf = _buf("prop")
 	var leaf: TrackGen.Buf = _buf("leaf")
 	var last: float = -100.0
@@ -479,6 +522,44 @@ func _vegetation() -> void:
 			var big: bool = out and _rng.randf() < 0.7
 			TrackGen.tree(prop, leaf, pos, (0.9 + _rng.randf() * 0.8) if big else (0.3 + _rng.randf() * 0.3), _rng, big and _rng.randf() < 0.55)
 
+func _desert_dressing() -> void:
+	var prop: TrackGen.Buf = _buf("prop")
+	var leaf: TrackGen.Buf = _buf("leaf")
+	var last: float = -100.0
+	for i in range(0, _n - 1):
+		if _dist[i] - last < 4.0:
+			continue
+		last = _dist[i]
+		if _dist[i] > 20.0 and _dist[i] < 120.0:
+			continue
+		for side in [-1.0, 1.0]:
+			var r: float = _rng.randf()
+			if r < 0.30:
+				var lat: float = 14.5 + _rng.randf() * 14.0
+				var pos: Vector3 = _pts[i] + _right(i) * side * lat
+				pos.y = _gy(i, side, lat) + 0.1
+				var rad: float = 0.5 + _rng.randf() * _rng.randf() * 2.4
+				var rc: Color = Color(0.50 + _rng.randf() * 0.12, 0.34 + _rng.randf() * 0.08, 0.24, 1.0)
+				TrackGen._blob(prop, pos, rad, rc, _rng)
+			elif r < 0.42:
+				var lat2: float = 15.0 + _rng.randf() * 18.0
+				var pos2: Vector3 = _pts[i] + _right(i) * side * lat2
+				pos2.y = _gy(i, side, lat2) - 0.05
+				TrackGen.tree(prop, leaf, pos2, 0.22 + _rng.randf() * 0.25, _rng, false)
+	# power poles along the inside, every 60 m
+	var d: float = 130.0
+	for i in range(0, _n - 1):
+		if _dist[i] < d:
+			continue
+		d += 60.0
+		var side2: float = _inner
+		var rr: Vector3 = _right(i)
+		var bs: Basis = Basis(rr, Vector3.UP, -_fwd[i])
+		var base: Vector3 = _pts[i] + rr * side2 * 16.0
+		base.y = _gy(i, side2, 16.0)
+		TrackGen.box(prop, base + Vector3(0, 5.0, 0), bs, Vector3(0.28, 10.0, 0.28), Color(0.30, 0.22, 0.16))
+		TrackGen.box(prop, base + Vector3(0, 9.3, 0), bs, Vector3(2.6, 0.14, 0.14), Color(0.28, 0.20, 0.15))
+
 func _house(pos: Vector3, f: Vector3, r: Vector3, w: float, d: float, h: float, wall: Color, roof: Color) -> void:
 	var prop: TrackGen.Buf = _buf("prop")
 	var bs: Basis = Basis(r, Vector3.UP, -f)
@@ -498,6 +579,8 @@ func _house(pos: Vector3, f: Vector3, r: Vector3, w: float, d: float, h: float, 
 		TrackGen.box(prop, wp, bs, Vector3(w * 0.14, h * 0.28, 0.08), Color(0.12, 0.14, 0.17))
 
 func _buildings() -> void:
+	if theme == "desert":
+		return
 	var out_side: float = _inner
 	var sites: Array = [160.0, 420.0, 700.0, 1010.0, 1330.0, 1700.0, 2050.0]
 	for k in range(sites.size()):
@@ -548,4 +631,13 @@ func _assemble() -> void:
 		wm.translation = Vector3(300, -12.5, -150)
 		wm.cast_shadow = GeometryInstance.SHADOW_CASTING_SETTING_OFF
 		add_child(wm)
+	if _M.has("floor"):
+		var fm: MeshInstance = MeshInstance.new()
+		var fp: PlaneMesh = PlaneMesh.new()
+		fp.size = Vector2(6000, 6000)
+		fm.mesh = fp
+		fm.material_override = _M["floor"]
+		fm.translation = Vector3(300, -3.0, -150)
+		fm.cast_shadow = GeometryInstance.SHADOW_CASTING_SETTING_OFF
+		add_child(fm)
 	print("[Themed:", theme, "] lap_len=", _len, " tris=", tris, " collision_tris=", faces.size() / 3, " inner_side=", _inner)
