@@ -15,6 +15,7 @@ then reads the .pck back and lists what actually landed inside it.
 import argparse
 import os
 import struct
+import re
 import subprocess
 import sys
 
@@ -22,11 +23,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GODOT = os.path.expanduser("~/tools/Godot_v3.6.3-stable_x11.64")
 
 KEEP_EXT = {".gd", ".tscn", ".tres", ".json", ".cfg", ".shader", ".gdshader",
-            ".material", ".escn", ".theme", ".translation"}
+            ".material", ".escn", ".theme", ".translation", ".import"}
 DROP_PREFIX = ("build/", "tools/", "tests/", "dev/", "addons/", "assets/", "cars_branded/",
                "cars_generic/", "audio/music/", "audio/sfx/", "fonts/", ".import/")
 DROP_EXT = {".png", ".jpg", ".jpeg", ".webp", ".exr", ".hdr", ".wav", ".ogg", ".mp3", ".glb",
-            ".gltf", ".import", ".pck", ".apk", ".zip", ".exe", ".x86_64", ".so", ".ttf",
+            ".gltf", ".pck", ".apk", ".zip", ".exe", ".x86_64", ".so", ".ttf",
             ".otf", ".md5", ".sample"}
 MAX_FILE = 1_500_000
 
@@ -96,6 +97,33 @@ def main():
     keep, skipped = pick(paths)
     if not keep:
         sys.exit("nothing patchable changed since " + a.base)
+
+    # A reimported texture is a pair: the .import remap (text, patched above) and
+    # the .stex it points at (binary, dropped as art). Ship the pair together or
+    # the patch would carry a remap pointing at a texture that is not there.
+    # Godot mounts the patch with load_resource_pack(path, true), which replaces
+    # the base pack's copy of the same path - verified in dev/pak_test.gd.
+    carried = []
+    for p in keep:
+        if not p.endswith(".import"):
+            continue
+        try:
+            with open(os.path.join(ROOT, p), "r", errors="replace") as f:
+                m = re.search(r'^path="res://(.+?)"', f.read(), re.M)
+        except OSError:
+            continue
+        if not m:
+            continue
+        stex = m.group(1)
+        full = os.path.join(ROOT, stex)
+        if stex in keep or stex in carried or not os.path.exists(full):
+            continue
+        if os.path.getsize(full) > MAX_FILE:
+            skipped.append((stex, "too big (%d B)" % os.path.getsize(full)))
+            continue
+        carried.append(stex)
+    if carried:
+        keep = keep + carried
 
     print("base %s -> HEAD %s: %d files changed, %d in the patch" % (a.base[:7], head, len(paths), len(keep)))
     for p, why in skipped:
