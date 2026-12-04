@@ -589,6 +589,13 @@ func _read_player_inputs() -> void:
 		steer_input = 0.0
 		handbrake_input = false
 		return
+	if input_prefix != "" and not InputMap.has_action(input_prefix + "accelerate"):
+		# seats 3 and 4 of a split screen have no input map yet: idle instead of an engine error on every frame
+		throttle_input = 0.0
+		brake_input = 0.0
+		steer_input = 0.0
+		handbrake_input = false
+		return
 	throttle_input = 1.0 if (Settings.assist_mode and not is_player_seat_two()) else Input.get_action_strength(input_prefix + "accelerate")
 	brake_input = Input.get_action_strength(input_prefix + "brake")
 	steer_input = Input.get_action_strength(input_prefix + "steer_right") - Input.get_action_strength(input_prefix + "steer_left")
