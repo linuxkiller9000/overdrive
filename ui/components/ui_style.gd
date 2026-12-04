@@ -58,6 +58,11 @@ static func icon(ci: CanvasItem, kind: String, c: Vector2, r: float, col: Color)
 			ci.draw_arc(c, r * 0.8, 0.6, TAU - 0.5, 24, col, w)
 			ci.draw_colored_polygon(PoolVector2Array([c + Vector2(r * 0.95, -r * 0.1), c + Vector2(r * 0.35, -r * 0.2), c + Vector2(r * 0.75, r * 0.5)]), col)
 			ci.draw_circle(c, r * 0.18, col)
+		"debug":
+			ci.draw_rect(Rect2(c + Vector2(-r * 0.85, -r * 0.3), Vector2(r * 0.5, r * 0.6)), col)
+			ci.draw_colored_polygon(PoolVector2Array([c + Vector2(-r * 0.35, -r * 0.3), c + Vector2(r * 0.1, -r * 0.85), c + Vector2(r * 0.1, r * 0.85), c + Vector2(-r * 0.35, r * 0.3)]), col)
+			ci.draw_arc(c + Vector2(r * 0.1, 0), r * 0.55, -0.9, 0.9, 12, col, w)
+			ci.draw_arc(c + Vector2(r * 0.1, 0), r * 0.95, -0.9, 0.9, 16, col, w)
 		"pad":
 			ci.draw_arc(c + Vector2(-r * 0.45, 0), r * 0.6, 0, TAU, 20, col, w)
 			ci.draw_arc(c + Vector2(r * 0.45, 0), r * 0.6, 0, TAU, 20, col, w)

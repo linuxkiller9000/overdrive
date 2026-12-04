@@ -28,6 +28,9 @@ var _spd_unit: Label = null
 var _sb_sel: StyleBoxFlat = null
 var _sb_idle: StyleBox = null
 var _fonts_ok: bool = false
+# Settings > AUDIO DEBUG: one line under the lap readout so he can read the audio state
+# off his own phone instead of guessing why it is silent.
+var _dbg: Label = null
 
 func _intro(c: Control, dx: float, dy: float, delay: float) -> void:
 	# fade in and slide in from an offset. Containers keep their layout, so only the fade applies to them.
@@ -159,6 +162,14 @@ func _ready() -> void:
 		add_child(preload("res://ui/hud/touch_controls.gd").new())
 		add_child(preload("res://ui/hud/pause_menu.gd").new())
 
+	var tl: Node = get_node_or_null("Root/TopLeft")
+	if tl != null and _dbg == null:
+		_dbg = Label.new()
+		_dbg.name = "AudioDebug"
+		_dbg.visible = false
+		_dbg.add_color_override("font_color", Color("#D4AF37"))
+		tl.add_child(_dbg)
+
 	if not has_node("DriftChain"):
 		_drift_chain = DriftChain.new()
 		_drift_chain.name = "DriftChain"
@@ -268,8 +279,30 @@ func update_hud(car: ArcadeVehicle, pos: int, total: int, laps: int, time_s: flo
 	_nitro_fx.car = car
 	wrong_way_label.visible = wrong_way
 	_update_powerups(car)
+	if _dbg != null:
+		_dbg.visible = Settings.audio_debug
+		if Settings.audio_debug:
+			_dbg.text = _audio_debug_text(car)
 	if _drift_chain != null:
 		_drift_chain.step(get_physics_process_delta_time(), car)
+
+func _audio_debug_text(car: ArcadeVehicle) -> String:
+	var state: String = "no audio node"
+	var audio: Node = car.get_node_or_null("VehicleAudio")
+	if audio == null:
+		for c in car.get_children():
+			if c.has_method("audio_state"):
+				audio = c
+				break
+	if audio != null and audio.has_method("audio_state"):
+		state = str(audio.audio_state())
+	var eng: int = AudioServer.get_bus_index("Engine")
+	var mas: int = AudioServer.get_bus_index("Master")
+	var eng_db: float = AudioServer.get_bus_volume_db(eng) if eng != -1 else -999.0
+	var mas_db: float = AudioServer.get_bus_volume_db(mas) if mas != -1 else -999.0
+	return "AUDIO %s  ENG %.1f dB  MAS %.1f dB  BUSES %d  DEVICE %s" % [
+		state, eng_db, mas_db, AudioServer.bus_count,
+		OS.get_name()]
 
 func _on_drift_chain_changed(car, multiplier: float) -> void:
 	if _drift_chain_label == null:

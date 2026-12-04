@@ -1,6 +1,9 @@
 class_name VehicleAudio
 extends Spatial
 # Engine, tyre, wind and one-shot audio for one car.
+# Phone speakers lose the low end of the engine loop, so every engine layer carries this
+# much extra gain. Master runs a compressor and a limiter, so it does not clip.
+const ENGINE_BOOST_DB: float = 3.0
 #
 # The car you are driving uses plain (2D) players: it sits at the listener, and a
 # 3D player there gains nothing while it can go silent on a device whose 3D audio
@@ -78,10 +81,10 @@ func update_audio(rpm_norm: float, speed_norm: float, is_drifting: bool) -> void
 			if p != null and p.stream != null and not p.playing:
 				p.play()
 	var pitch: float = (0.8 + rpm_norm * 0.9) * pitch_bias
-	_set_db(_idle_p, linear2db(max(0.01, 1.0 - rpm_norm * 2.2)) - 8.0)
-	_set_db(_low_p, linear2db(max(0.01, 1.0 - abs(rpm_norm - 0.35) * 2.5)) - 6.0)
-	_set_db(_mid_p, linear2db(max(0.01, 1.0 - abs(rpm_norm - 0.65) * 2.5)) - 5.0)
-	_set_db(_high_p, linear2db(max(0.01, (rpm_norm - 0.55) * 2.2)) - 4.0)
+	_set_db(_idle_p, linear2db(max(0.01, 1.0 - rpm_norm * 2.2)) - 8.0 + ENGINE_BOOST_DB)
+	_set_db(_low_p, linear2db(max(0.01, 1.0 - abs(rpm_norm - 0.35) * 2.5)) - 6.0 + ENGINE_BOOST_DB)
+	_set_db(_mid_p, linear2db(max(0.01, 1.0 - abs(rpm_norm - 0.65) * 2.5)) - 5.0 + ENGINE_BOOST_DB)
+	_set_db(_high_p, linear2db(max(0.01, (rpm_norm - 0.55) * 2.2)) - 4.0 + ENGINE_BOOST_DB)
 	_low_p.pitch_scale = pitch
 	_mid_p.pitch_scale = pitch
 	_high_p.pitch_scale = pitch
@@ -109,7 +112,7 @@ func restore_engine() -> void:
 	for p in [_idle_p, _low_p, _mid_p, _high_p, _screech_p, _wind_p]:
 		if p != null and not p.playing:
 			p.play()
-	_set_db(_idle_p, -8.0)
+	_set_db(_idle_p, -8.0 + ENGINE_BOOST_DB)
 
 # Used by the pause menu diagnostics line: is the race audio actually running?
 func audio_state() -> String:

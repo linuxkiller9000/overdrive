@@ -28,7 +28,9 @@ func test_engine_goes_quiet_on_wreck_and_comes_back() -> void:
 	va.silence_engine()
 	assert_almost_eq(va._get_db(va._idle_p), -60.0, 0.01)
 	va.restore_engine()
-	assert_almost_eq(va._get_db(va._idle_p), -8.0, 0.01)
+	# restore_engine puts the idle loop back at its normal level, which carries the
+	# phone-speaker boost applied to every engine layer.
+	assert_almost_eq(va._get_db(va._idle_p), -8.0 + va.ENGINE_BOOST_DB, 0.01)
 	va.free()
 
 func test_pitch_bias_scales_the_whole_engine() -> void:

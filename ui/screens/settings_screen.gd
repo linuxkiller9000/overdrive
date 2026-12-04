@@ -12,6 +12,7 @@ var blur_chk: Button
 var shake_chk: Button
 var assist_chk: Button
 var respawn_chk: Button
+var debug_chk: Button
 var apply_btn: Button
 var controller_btn: Button
 var back_btn: Button
@@ -72,6 +73,7 @@ func _ready() -> void:
 	shake_chk = _row(g, "shake", "CAMERA SHAKE", "Impacts and rough surfaces", Settings.camera_shake)
 	assist_chk = _row(g, "assist", "ARCADE ASSIST", "Auto-accelerate", Settings.assist_mode)
 	respawn_chk = _row(g, "respawn", "RESPAWN", "Off: destroyed means out of the race", Settings.respawn_after_destroy)
+	debug_chk = _row(g, "debug", "AUDIO DEBUG", "Race HUD shows audio state and bus levels", Settings.audio_debug)
 
 	var sp: Control = Control.new()
 	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -128,6 +130,7 @@ func _on_ApplyButton_pressed() -> void:
 	Settings.camera_shake = shake_chk.pressed
 	Settings.assist_mode = assist_chk.pressed
 	Settings.respawn_after_destroy = respawn_chk.pressed
+	Settings.audio_debug = debug_chk.pressed
 	Settings.apply_settings()
 	Settings.save_settings()
 
