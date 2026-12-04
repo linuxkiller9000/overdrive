@@ -108,4 +108,9 @@ func _on_upgrade_pressed(stat_key: String) -> void:
 
 func _on_BackButton_pressed() -> void:
 	Audio.play_ui_back()
-	SceneLoader.change_scene("res://ui/screens/Garage.tscn")
+	var back: String = Game.tune_return
+	Game.tune_return = ""
+	if back != "" and ResourceLoader.exists(back):
+		SceneLoader.change_scene(back)
+	else:
+		SceneLoader.change_scene("res://ui/screens/Garage.tscn")

@@ -28,8 +28,12 @@ var _f_tiny: DynamicFont
 var _f_btn: DynamicFont
 var _f_btn_sm: DynamicFont
 var _start_rect: Rect2
+var _tune_rect: Rect2
 var _back_rect: Rect2
 var _time: float = 0.0
+
+var _warn: String = ""
+var _warn_t: float = 0.0
 
 func _ready() -> void:
 	Audio.play_music("res://audio/music/menu_neon_pulse.wav")
@@ -45,6 +49,9 @@ func _ready() -> void:
 	set_process(true)
 
 func _process(d: float) -> void:
+	if _warn_t > 0.0:
+		_warn_t = max(0.0, _warn_t - d)
+		update()
 	_time += d
 	if int(_time * 4.0) % 2 == 0:
 		update()
@@ -192,7 +199,17 @@ func _draw() -> void:
 	_txt(_f_tiny, 48, 946, "ARROWS  SELECT", S.MUTED)
 	_txt(_f_tiny, 48, 972, "ENTER   RACE", S.MUTED)
 	_txt(_f_tiny, 48, 998, "ESC     BACK", S.MUTED)
+	_draw_tune()
 	_draw_back()
+
+func _draw_tune() -> void:
+	_tune_rect = Rect2(48, 866, 288, 56)
+	var poly: PoolVector2Array = S.skew_rect(_tune_rect, 18.0)
+	draw_colored_polygon(poly, Color(0.092, 0.092, 0.092, 0.9))
+	draw_polyline(PoolVector2Array([poly[0], poly[1], poly[2], poly[3], poly[0]]), S.ORANGE, 2.0)
+	var f: DynamicFont = _f_btn_sm
+	var lbl: String = "TUNE CAR"
+	draw_string(f, Vector2(_tune_rect.position.x + (_tune_rect.size.x - f.get_string_size(lbl).x) * 0.5, _tune_rect.position.y + 36), lbl, S.ORANGE)
 
 func _cleared(evs: Array) -> int:
 	var n: int = 0
@@ -280,8 +297,17 @@ func _draw_footer(evs: Array) -> void:
 			if str(ev.desc) != str(rv.tagline) and str(ev.desc) != "":
 				desc_txt += "  ·  " + str(ev.desc)
 	_txt(_f_small, CX, 992, desc_txt, desc_col)
-	_txt(_f_tiny, CX, 1026, "REWARD  %s CR  ·  %s XP  ·  RECOMMENDED RANK %s" % [
-		_commas(int(ev.reward_credits)), _commas(int(ev.reward_xp)), _commas(int(ev.recommended_rank))], S.MUTED)
+	var mine: int = _car_rank()
+	var rec: int = int(ev.recommended_rank)
+	var rank_col: Color = S.MUTED
+	if rec > 0 and mine + 300 < rec:
+		rank_col = S.RED
+	elif rec > 0 and mine + 120 < rec:
+		rank_col = S.ORANGE
+	_txt(_f_tiny, CX, 1026, "REWARD  %s CR  ·  %s XP  ·  RECOMMENDED RANK %s  ·  YOUR CAR %s" % [
+		_commas(int(ev.reward_credits)), _commas(int(ev.reward_xp)), _commas(rec), _commas(mine)], rank_col)
+	if _warn_t > 0.0 and _warn != "":
+		_txt(_f_small, CX, 1058, _warn, S.RED)
 	# start button
 	var pulse: float = 0.0
 	if open_ch:
@@ -380,14 +406,32 @@ func _click(p: Vector2) -> void:
 	if _start_rect.has_point(p):
 		_start()
 		return
+	if _tune_rect.has_point(p):
+		_open_tune()
+		return
 	if _back_rect.has_point(p):
 		_back()
+
+func _car_rank() -> int:
+	var car = load(Game.selected_car_path)
+	if car == null:
+		return 0
+	return Progression.get_effective_rank(car)
 
 func _start() -> void:
 	if not _chapter_open(_ch):
 		return
 	var ev = _cur_event()
 	if ev == null:
+		return
+	# Rank gate: a car far under the recommended rank is turned away with a pointer to the
+	# garage instead of being sent out to lose. The economy pays an underdog bonus for the
+	# events it does allow.
+	var rec: int = int(ev.recommended_rank)
+	if rec > 0 and _car_rank() + 300 < rec:
+		_warn = "CAR RANK %s IS BELOW %s - TUNE IT IN THE GARAGE" % [_commas(_car_rank()), _commas(rec)]
+		_warn_t = 3.5
+		Audio.play_ui_back()
 		return
 	Game.selected_event_path = ev.resource_path
 	if str(ev.track_resource_path) != "" and ResourceLoader.exists(str(ev.track_resource_path)):
@@ -398,6 +442,13 @@ func _start() -> void:
 	Save.data["career_last_event"] = ev.id
 	Save.save_game()
 	get_tree().change_scene("res://race/Race.tscn")
+
+func _open_tune() -> void:
+	# Career credits are the main income, so the parts shop has to be reachable from here
+	# and come back here.
+	Audio.play_ui_click()
+	Game.tune_return = "res://ui/screens/CareerMap.tscn"
+	get_tree().change_scene("res://ui/screens/Upgrades.tscn")
 
 func _back() -> void:
 	get_tree().change_scene("res://ui/screens/MainMenu.tscn")

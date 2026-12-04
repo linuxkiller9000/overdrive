@@ -16,7 +16,7 @@ func test_effective_rank_adds_rank_per_stage() -> void:
 	if car == null:
 		return
 	var stages: int = 0
-	for k in ["top_speed", "acceleration", "handling", "nitro"]:
+	for k in Progression.TUNING_KEYS:
 		stages += Progression.get_upgrade_stage(car.id, k)
 	assert_eq(Progression.get_effective_rank(car), car.rank + stages * Progression.RANK_PER_STAGE,
 		"rank = base rank + RANK_PER_STAGE per installed stage")
@@ -39,3 +39,19 @@ func test_car_roster_is_complete() -> void:
 		f = dir.get_next()
 	dir.list_dir_end()
 	assert_gt(float(count), 29.0, "at least 30 cars in the roster")
+
+func test_underdog_bonus_scales_with_rank_gap() -> void:
+	Save.data = Save.create_default_data()
+	Game.selected_car_path = "res://data/cars/vortex_rs.tres"
+	var car: CarData = load(Game.selected_car_path) as CarData
+	var mine: int = Progression.get_effective_rank(car)
+	assert_eq(Progression.underdog_multiplier("ch1_01"), 1.0, "no bonus when the car outranks the event")
+	var top: String = "ch4_06"
+	if ResourceLoader.exists("res://data/events/%s.tres" % top):
+		var rec: int = int(load("res://data/events/%s.tres" % top).recommended_rank)
+		var want: float = 1.25 if mine + 300 <= rec else (1.10 if mine + 120 <= rec else 1.0)
+		assert_eq(Progression.underdog_multiplier(top), want, "top event pays the under-rank bonus")
+	var before: int = Progression.get_credits()
+	var r: Dictionary = Progression.award_race_rewards(6, 0, 0, "ch1_01")
+	assert_eq(r["underdog"], 1.0, "payout carries the multiplier")
+	assert_eq(Progression.get_credits() - before, int(r["credits"]), "credits added match the award")

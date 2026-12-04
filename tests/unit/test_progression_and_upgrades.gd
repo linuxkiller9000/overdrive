@@ -10,6 +10,6 @@ func test_blueprint_unlock_and_stage_upgrades() -> void:
 
 	var car: CarData = load("res://data/cars/vortex_rs.tres") as CarData
 	var base_rank: int = Progression.get_effective_rank(car)
-	assert_true(Progression.purchase_upgrade("vortex_rs", "top_speed"))
-	assert_eq(Progression.get_upgrade_stage("vortex_rs", "top_speed"), 1)
+	assert_true(Progression.purchase_upgrade("vortex_rs", "engine"))
+	assert_eq(Progression.get_upgrade_stage("vortex_rs", "engine"), 1)
 	assert_eq(Progression.get_effective_rank(car), base_rank + Progression.RANK_PER_STAGE)

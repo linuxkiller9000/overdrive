@@ -10,6 +10,8 @@ var last_race_results: Dictionary = {}
 # Quick-race options from the track select screen. -1 = use the event's own values.
 # career_map resets both to -1 so a career event never inherits quick-race settings.
 var quick_laps: int = -1
+# Where the tuning screen goes back to. Empty means the garage.
+var tune_return: String = ""
 var quick_ai: int = -1
 # Per player slot car and colour. Slot 0 is the player today; extra slots are
 # where multiplayer seats will sit, so the garage picker and the race grid

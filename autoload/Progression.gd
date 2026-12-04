@@ -4,6 +4,8 @@ const XP_PER_LEVEL: int = 1000
 const MAX_UPGRADE_STAGE: int = 5
 const UPGRADE_COSTS: Array = [1200, 2400, 4200, 6800, 10500]
 const RANK_PER_STAGE: int = 45
+# The six parts in the garage tuning screen. These are the stages that raise a car's rank.
+const TUNING_KEYS: Array = ["engine", "turbo", "gearbox", "brakes", "tires", "suspension"]
 
 func get_credits() -> int:
 	return int(Save.data.get("credits", 0))
@@ -61,10 +63,36 @@ func purchase_upgrade(car_id: String, stat_key: String) -> bool:
 	return true
 
 func get_effective_rank(car: CarData) -> int:
+	# All six tuning parts count, so what he buys in the garage raises the number the
+	# career uses to decide whether an event is within reach.
 	var total_stages: int = 0
-	for k in ["top_speed", "acceleration", "handling", "nitro"]:
+	for k in TUNING_KEYS:
 		total_stages += get_upgrade_stage(car.id, k)
 	return car.rank + total_stages * RANK_PER_STAGE
+
+# Credits bonus for racing under the recommended rank: the car is outgunned, so the
+# payout carries the difference. Tuning the car up trades that bonus for a bigger rank.
+func underdog_multiplier(event_id: String) -> float:
+	if event_id == "":
+		return 1.0
+	var path: String = "res://data/events/%s.tres" % event_id
+	if not ResourceLoader.exists(path):
+		return 1.0
+	var ev = load(path)
+	if ev == null:
+		return 1.0
+	var rec: int = int(ev.recommended_rank)
+	if rec <= 0:
+		return 1.0
+	var car = load(Game.selected_car_path)
+	if car == null:
+		return 1.0
+	var mine: int = get_effective_rank(car)
+	if mine + 300 <= rec:
+		return 1.25
+	if mine + 120 <= rec:
+		return 1.10
+	return 1.0
 
 func get_car_customization(car_id: String) -> Dictionary:
 	var cust: Dictionary = Save.data.get("customization", {})
@@ -89,7 +117,8 @@ func save_car_customization(car_id: String, cfg: Dictionary) -> void:
 func award_race_rewards(position: int, stunts_count: int, takedowns_count: int, event_id: String = "") -> Dictionary:
 	var base_credits: int = max(250, (9 - position) * 350)
 	var bonus_credits: int = stunts_count * 120 + takedowns_count * 250
-	var total_credits: int = base_credits + bonus_credits
+	var mult: float = underdog_multiplier(event_id)
+	var total_credits: int = int(round(float(base_credits + bonus_credits) * mult))
 	var gained_xp: int = max(150, (9 - position) * 140) + takedowns_count * 80
 	var stars: int = 3 if position == 1 else (2 if position <= 3 else 1)
 
@@ -106,7 +135,8 @@ func award_race_rewards(position: int, stunts_count: int, takedowns_count: int, 
 		"credits": total_credits,
 		"xp": gained_xp,
 		"stars": stars,
-		"new_level": Save.data["level"]
+		"new_level": Save.data["level"],
+		"underdog": mult
 	}
 
 
