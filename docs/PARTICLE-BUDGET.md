@@ -3,16 +3,23 @@
 Live particle counts by preset, from `autoload/Settings.gd` (`get_particle_budget()`: low 24,
 medium 64, high 128) times each system's multiplier. Low is the default preset.
 
-| Track | Systems | Low | Medium | High | High x 4 split-screen seats |
+| Track | Systems | Low | Medium | High | High x 4 split-screen seats | Emission per second (low) |
 | --- | --- | --- | --- | --- | --- |
-| coastal_sunset_a | none | 0 | 0 | 0 | 0 |
-| snowy_pass_a | SnowParticles | 960 | 2560 | 3000 | 12000 |
-| desert_canyon_a | DustSheet + DustLift | 336 + 72 | 896 + 192 | 1792 + 384 | 8704 |
-| rainy_downtown_a | RainParticles | 72 | 192 | 384 | 1536 |
-| industrial_docks_a | RainParticles | 72 | 192 | 384 | 1536 |
-| the five neon tracks | legacy builders, rain only on the rainy one | unmeasured | unmeasured | unmeasured | unmeasured |
+| coastal_sunset_a | none | 0 | 0 | 0 | 0 | 0 |
+| snowy_pass_a | SnowParticles | 960 | 2560 | 3000 | 12000 | 160 |
+| desert_canyon_a | DustSheet + DustLift x2 | 336 + 72 | 896 + 192 | 1792 + 384 | 8704 | 373 + 55 |
+| rainy_downtown_a | RainParticles | 72 | 192 | 384 | 1536 | 131 |
+| industrial_docks_a | RainParticles | 72 | 192 | 384 | 1536 | 131 |
+| the five neon tracks | legacy builders, rain only on the rainy one | unmeasured | unmeasured | unmeasured | unmeasured | unmeasured |
 
-The last column is the one that matters on a phone: the systems live once in the shared track scene,
+The count columns are the particle POOL: in Godot 3 a CPUParticles `amount` is the pool size, so live
+particles can never exceed it. The emission rate column is `amount / lifetime`, which is what the
+system actually spawns per second, and it is the number that bites on a phone: the dust sheet spawns
+373 per second at low from a pool of only 336, because its lifetime is 0.9 s, while the snow spawns
+160 per second from a pool of 960 because its lifetime is 6 s. Busiest system first, not biggest pool
+first.
+
+The split-screen column is the one that matters on a phone: the systems live once in the shared track scene,
 but every split-screen seat renders that world again, so the particle work is paid per seat. Snowy on
 high in four seats is 12000 live particles drawn, not 3000.
 
