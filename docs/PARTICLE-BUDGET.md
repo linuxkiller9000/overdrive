@@ -3,16 +3,20 @@
 Live particle counts by preset, from `autoload/Settings.gd` (`get_particle_budget()`: low 24,
 medium 64, high 128) times each system's multiplier. Low is the default preset.
 
-| Track | Systems | Low | Medium | High |
-| --- | --- | --- | --- | --- |
-| coastal_sunset_a | none | 0 | 0 | 0 |
-| snowy_pass_a | SnowParticles | 960 | 2560 | 5120 |
-| desert_canyon_a | DustSheet + DustLift | 300 | 800 | 1600 |
-| rainy_downtown_a | RainParticles | 72 | 192 | 384 |
-| industrial_docks_a | RainParticles | 72 | 192 | 384 |
-| the five neon tracks | legacy builders, rain only on the rainy one | unmeasured | unmeasured | unmeasured |
+| Track | Systems | Low | Medium | High | High x 4 split-screen seats |
+| --- | --- | --- | --- | --- | --- |
+| coastal_sunset_a | none | 0 | 0 | 0 | 0 |
+| snowy_pass_a | SnowParticles | 960 | 2560 | 3000 | 12000 |
+| desert_canyon_a | DustSheet + DustLift | 336 + 72 | 896 + 192 | 1792 + 384 | 8704 |
+| rainy_downtown_a | RainParticles | 72 | 192 | 384 | 1536 |
+| industrial_docks_a | RainParticles | 72 | 192 | 384 | 1536 |
+| the five neon tracks | legacy builders, rain only on the rainy one | unmeasured | unmeasured | unmeasured | unmeasured |
 
-Multipliers: snow 40x, dust sheet 10x, dust lift 2.5x, rain 3x.
+The last column is the one that matters on a phone: the systems live once in the shared track scene,
+but every split-screen seat renders that world again, so the particle work is paid per seat. Snowy on
+high in four seats is 12000 live particles drawn, not 3000.
+
+Multipliers: snow 40x capped at 3000, dust sheet 14x, dust lift 3x, rain 3x.
 
 Caveats that matter when reading this table:
 

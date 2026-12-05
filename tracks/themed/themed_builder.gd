@@ -736,7 +736,7 @@ func _snow_fx() -> void:
 	#    and compare the averages: particle noise averages out, density and coverage do not.
 	var snow: CPUParticles = CPUParticles.new()
 	snow.name = "SnowParticles"
-	snow.amount = Settings.get_particle_budget() * 40
+	snow.amount = min(Settings.get_particle_budget() * 40, 3000)
 	snow.lifetime = 6.0
 	snow.emission_shape = CPUParticles.EMISSION_SHAPE_BOX
 	snow.emission_box_extents = Vector3(14.0, 4.0, 14.0)
@@ -796,8 +796,8 @@ func _dust_fx() -> void:
 	# sheet: the sand itself, crossing the road at car height
 	var sheet: CPUParticles = CPUParticles.new()
 	sheet.name = "DustSheet"
-	sheet.amount = int(b * 10.0)
-	sheet.lifetime = 1.5
+	sheet.amount = int(b * 14.0)
+	sheet.lifetime = 0.9
 	sheet.emission_shape = CPUParticles.EMISSION_SHAPE_BOX
 	sheet.emission_box_extents = Vector3(15.0, 0.9, 8.0)
 	sheet.direction = Vector3(1.0, -0.06, 0.25)
@@ -809,10 +809,13 @@ func _dust_fx() -> void:
 	sheet.scale_amount_random = 0.6
 	sheet.local_coords = true
 	var m1: QuadMesh = QuadMesh.new()
-	m1.size = Vector2(0.035, 0.34)
+	# long axis on X, not Y: with BILLBOARD_ENABLED the quad faces the camera with Y up, so the
+	# streak lies horizontally on screen. Trusting BILLBOARD_PARTICLES to align Y to the velocity drew
+	# vertical streaks that read as rain, so the axis is now in the geometry where it can be checked.
+	m1.size = Vector2(0.34, 0.035)
 	var s1: SpatialMaterial = SpatialMaterial.new()
 	s1.flags_unshaded = true
-	s1.params_billboard_mode = SpatialMaterial.BILLBOARD_PARTICLES
+	s1.params_billboard_mode = SpatialMaterial.BILLBOARD_ENABLED
 	s1.flags_transparent = true
 	s1.albedo_color = Color(0.78, 0.66, 0.48, 0.34)
 	s1.albedo_texture = tex
@@ -824,10 +827,10 @@ func _dust_fx() -> void:
 	# weather rather than as an effect, so it is tuned first and the sheet is balanced around it.
 	var lift: CPUParticles = CPUParticles.new()
 	lift.name = "DustLift"
-	lift.amount = int(b * 2.5)
+	lift.amount = int(b * 3.0)
 	lift.lifetime = 2.6
 	lift.emission_shape = CPUParticles.EMISSION_SHAPE_BOX
-	lift.emission_box_extents = Vector3(17.0, 0.7, 9.0)
+	lift.emission_box_extents = Vector3(17.0, 0.8, 9.0)
 	lift.direction = Vector3(1.0, 0.25, 0.2)
 	lift.spread = 30.0
 	lift.gravity = Vector3(0.0, 0.25, 0.0)
@@ -837,12 +840,14 @@ func _dust_fx() -> void:
 	lift.scale_amount_random = 0.7
 	lift.local_coords = true
 	var m2: QuadMesh = QuadMesh.new()
-	m2.size = Vector2(0.9, 0.9)
+	m2.size = Vector2(1.4, 1.4)
 	var s2: SpatialMaterial = SpatialMaterial.new()
 	s2.flags_unshaded = true
 	s2.params_billboard_mode = SpatialMaterial.BILLBOARD_ENABLED
 	s2.flags_transparent = true
-	s2.albedo_color = Color(0.82, 0.70, 0.52, 0.16)
+	# warm and thick enough to composite warm over dark tarmac: at alpha 0.16 the blend was mostly
+	# road, which is why the lift came out grey instead of sand.
+	s2.albedo_color = Color(0.88, 0.70, 0.45, 0.30)
 	s2.albedo_texture = tex
 	m2.material = s2
 	lift.mesh = m2
@@ -868,7 +873,7 @@ func _process(_delta: float) -> void:
 		_dust.global_transform.origin = cam.global_transform.origin + Vector3(0.0, -1.6, 0.0)
 	if _dust_lift != null:
 		_dust_lift.global_transform.basis = cam.global_transform.basis
-		_dust_lift.global_transform.origin = cam.global_transform.origin + Vector3(0.0, -1.0, 0.0)
+		_dust_lift.global_transform.origin = cam.global_transform.origin + Vector3(0.0, -0.8, 0.0)
 
 func _conifer(buf: TrackGen.Buf, pos: Vector3, s: float) -> void:
 	# spruce: trunk plus four stacked 7-sided cones, snow lying on the upper side of each
