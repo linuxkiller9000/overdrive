@@ -73,7 +73,9 @@ func _yield_sky_to_track() -> void:
 	if dome == null or not dome.visible:
 		return
 	for n in get_tree().get_nodes_in_group("track_look"):
-		if n.find_node("CircuitSky") != null or n.find_node("ProcSky") != null:
+		# owned=false: the domes are built at runtime, so they have no owner and the default
+		# owned=true find_node never sees them (that is why the fallback never stepped aside).
+		if n.find_node("CircuitSky", true, false) != null or n.find_node("ProcSky", true, false) != null:
 			dome.hide()
 			return
 
