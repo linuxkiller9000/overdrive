@@ -717,6 +717,19 @@ func _snow_fx() -> void:
 	# faded out in the shader (near_kill / near_fade), because a particle 20 cm from the camera draws
 	# at full size and paints a block across the frame.
 	# Tiered off the same particle budget the rain uses.
+	#
+	# Two things anyone measuring this will get wrong, both measured the hard way:
+	# 1. There is NO per-flake distance fade available for CPUParticles in GLES2. The multimesh
+	#    per-instance transform is applied after vertex(), so MODELVIEW * VERTEX returns the same
+	#    distance for every flake (forcing near_fade 30 m dimmed the whole field uniformly: 86093 ->
+	#    70447 changed pixels), and a fragment VIEW distance fades the whole field too (30 m -> 28129,
+	#    2 m -> 1926). A near flake has to be handled geometrically or with a smaller flake, not with
+	#    a fade in the particle shader.
+	# 2. A pixel diff is the wrong instrument for a particle system. CPUParticles has no seed
+	#    property in 3.6.3 and seeding the global RNG does not pin it: two renders of the same build
+	#    with the same seed differed by 48507 pixels, and one flake passing the lens can cover 20000
+	#    of them. Render ten frames spread over a second or two from a fixed camera, average them,
+	#    and compare the averages: particle noise averages out, density and coverage do not.
 	var snow: CPUParticles = CPUParticles.new()
 	snow.name = "SnowParticles"
 	snow.amount = Settings.get_particle_budget() * 40
