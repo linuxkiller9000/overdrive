@@ -61,6 +61,8 @@ func _ready() -> void:
 		_rain_fx()
 	if theme == "snowy":
 		_snow_fx()
+	if theme == "desert":
+		_dust_fx()
 
 # ---------------------------------------------------------------------------
 # themes
@@ -683,6 +685,8 @@ func _vegetation() -> void:
 
 var _rain: CPUParticles = null
 var _snow: CPUParticles = null
+var _dust: CPUParticles = null
+var _dust_lift: CPUParticles = null
 
 func _rain_fx() -> void:
 	# falling rain: thin short streaks, dense and fast, slight slant, in a tight box
@@ -782,8 +786,72 @@ func _flake_tex() -> ImageTexture:
 	tex.create_from_image(img, 0)
 	return tex
 
+func _dust_fx() -> void:
+	# Sand streaming low across the road, plus a thin lift of dust at the shoulders. Two systems, two
+	# draw calls, no shader, no asset. Streaks are stretched along their own velocity (BILLBOARD_PARTICLES)
+	# because a round dot at 240 km/h is invisible: it is the length along the motion that reads in a
+	# single frame. Tuned off the particle budget like the rain and the snow.
+	var b: int = Settings.get_particle_budget()
+	var tex: ImageTexture = _flake_tex()
+	# sheet: the sand itself, crossing the road at car height
+	var sheet: CPUParticles = CPUParticles.new()
+	sheet.name = "DustSheet"
+	sheet.amount = int(b * 10.0)
+	sheet.lifetime = 1.5
+	sheet.emission_shape = CPUParticles.EMISSION_SHAPE_BOX
+	sheet.emission_box_extents = Vector3(15.0, 0.9, 8.0)
+	sheet.direction = Vector3(1.0, -0.06, 0.25)
+	sheet.spread = 20.0
+	sheet.gravity = Vector3(0.0, -0.6, 0.0)
+	sheet.initial_velocity = 12.0
+	sheet.initial_velocity_random = 3.0
+	sheet.scale_amount = 1.0
+	sheet.scale_amount_random = 0.6
+	sheet.local_coords = true
+	var m1: QuadMesh = QuadMesh.new()
+	m1.size = Vector2(0.035, 0.34)
+	var s1: SpatialMaterial = SpatialMaterial.new()
+	s1.flags_unshaded = true
+	s1.params_billboard_mode = SpatialMaterial.BILLBOARD_PARTICLES
+	s1.flags_transparent = true
+	s1.albedo_color = Color(0.78, 0.66, 0.48, 0.34)
+	s1.albedo_texture = tex
+	m1.material = s1
+	sheet.mesh = m1
+	add_child(sheet)
+	_dust = sheet
+	# lift: dust off the shoulders, slower and much fainter. This is the part that makes it read as
+	# weather rather than as an effect, so it is tuned first and the sheet is balanced around it.
+	var lift: CPUParticles = CPUParticles.new()
+	lift.name = "DustLift"
+	lift.amount = int(b * 2.5)
+	lift.lifetime = 2.6
+	lift.emission_shape = CPUParticles.EMISSION_SHAPE_BOX
+	lift.emission_box_extents = Vector3(17.0, 0.7, 9.0)
+	lift.direction = Vector3(1.0, 0.25, 0.2)
+	lift.spread = 30.0
+	lift.gravity = Vector3(0.0, 0.25, 0.0)
+	lift.initial_velocity = 2.0
+	lift.initial_velocity_random = 1.0
+	lift.scale_amount = 1.0
+	lift.scale_amount_random = 0.7
+	lift.local_coords = true
+	var m2: QuadMesh = QuadMesh.new()
+	m2.size = Vector2(0.9, 0.9)
+	var s2: SpatialMaterial = SpatialMaterial.new()
+	s2.flags_unshaded = true
+	s2.params_billboard_mode = SpatialMaterial.BILLBOARD_ENABLED
+	s2.flags_transparent = true
+	s2.albedo_color = Color(0.82, 0.70, 0.52, 0.16)
+	s2.albedo_texture = tex
+	m2.material = s2
+	lift.mesh = m2
+	add_child(lift)
+	_dust_lift = lift
+	set_process(true)
+
 func _process(_delta: float) -> void:
-	if _rain == null and _snow == null:
+	if _rain == null and _snow == null and _dust == null:
 		set_process(false)
 		return
 	var cam: Camera = get_viewport().get_camera()
@@ -793,6 +861,14 @@ func _process(_delta: float) -> void:
 		_rain.global_transform.origin = cam.global_transform.origin + Vector3(0.0, 15.0, 0.0)
 	if _snow != null:
 		_snow.global_transform.origin = cam.global_transform.origin + Vector3(0.0, 9.0, 0.0)
+	# dust rides the camera and takes its basis from it, so "sideways" means across the road as the
+	# camera sees it rather than a fixed world axis on a track that turns.
+	if _dust != null:
+		_dust.global_transform.basis = cam.global_transform.basis
+		_dust.global_transform.origin = cam.global_transform.origin + Vector3(0.0, -1.6, 0.0)
+	if _dust_lift != null:
+		_dust_lift.global_transform.basis = cam.global_transform.basis
+		_dust_lift.global_transform.origin = cam.global_transform.origin + Vector3(0.0, -1.0, 0.0)
 
 func _conifer(buf: TrackGen.Buf, pos: Vector3, s: float) -> void:
 	# spruce: trunk plus four stacked 7-sided cones, snow lying on the upper side of each
