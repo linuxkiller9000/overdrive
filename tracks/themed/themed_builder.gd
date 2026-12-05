@@ -1143,16 +1143,16 @@ func _parked_car(pos: Vector3, f: Vector3, r: Vector3, col: Color) -> void:
 	# hood/cabin silhouette, dark glass band, bumpers and lights; solid to drive against
 	var prop: TrackGen.Buf = _buf("prop")
 	var bs: Basis = Basis(r, Vector3.UP, -f)
-	var dark: Color = Color(0.05, 0.05, 0.06)
+	var dark: Color = Color(0.115, 0.115, 0.125)
 	TrackGen.box(prop, pos + Vector3(0, 0.24, 0), bs, Vector3(1.66, 0.3, 4.2), dark)
 	for sx in [-0.84, 0.84]:
 		for sz in [-1.4, 1.4]:
 			TrackGen.box(prop, pos + r * sx + f * sz + Vector3(0, 0.31, 0), bs, Vector3(0.26, 0.62, 0.66), dark)
 	TrackGen.box(prop, pos + Vector3(0, 0.62, 0), bs, Vector3(1.78, 0.5, 4.35), col)
 	TrackGen.box(prop, pos + Vector3(0, 1.06, 0) + f * 0.15, bs, Vector3(1.5, 0.42, 2.15), col.darkened(0.25))
-	TrackGen.box(prop, pos + Vector3(0, 1.1, 0) + f * 0.15, bs, Vector3(1.56, 0.24, 1.95), Color(0.06, 0.075, 0.09))
+	TrackGen.box(prop, pos + Vector3(0, 1.1, 0) + f * 0.15, bs, Vector3(1.56, 0.24, 1.95), Color(0.13, 0.15, 0.19))
 	for sz in [-2.16, 2.16]:
-		TrackGen.box(prop, pos + f * sz + Vector3(0, 0.5, 0), bs, Vector3(1.8, 0.2, 0.22), Color(0.12, 0.12, 0.13))
+		TrackGen.box(prop, pos + f * sz + Vector3(0, 0.5, 0), bs, Vector3(1.8, 0.2, 0.22), Color(0.17, 0.17, 0.19))
 	for sx in [-0.58, 0.58]:
 		TrackGen.box(prop, pos + r * sx + f * 2.18 + Vector3(0, 0.68, 0), bs, Vector3(0.34, 0.12, 0.06), Color(0.85, 0.84, 0.7))
 		TrackGen.box(prop, pos + r * sx - f * 2.18 + Vector3(0, 0.68, 0), bs, Vector3(0.34, 0.1, 0.06), Color(0.6, 0.07, 0.06))
@@ -1256,7 +1256,7 @@ func _rainy_dressing() -> void:
 		for latl in [-2.5, 2.5]:
 			TrackGen.rect(line, _pts[i] + _fwd[i] * 4.5 + _right(i) * latl, _fwd[i], _right(i), 2.0, 0.06, 0.011, Color(0.85, 0.85, 0.83))
 	# parked cars in the parking lane, never in corners so the AI racing line stays clear
-	var car_cols: Array = [Color(0.55, 0.42, 0.18), Color(0.10, 0.10, 0.12), Color(0.70, 0.70, 0.68), Color(0.45, 0.08, 0.07), Color(0.62, 0.27, 0.06), Color(0.12, 0.20, 0.38)]
+	var car_cols: Array = [Color(0.55, 0.42, 0.18), Color(0.22, 0.22, 0.25), Color(0.70, 0.70, 0.68), Color(0.52, 0.12, 0.10), Color(0.62, 0.27, 0.06), Color(0.18, 0.28, 0.50)]
 	var dc: float = 60.0
 	var kc: int = 0
 	var cside: float = 1.0
