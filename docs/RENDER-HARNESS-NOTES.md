@@ -89,3 +89,14 @@ radius and `across = dot(p, perp)` equal to zero everywhere. Every pixel lands i
 column, the dash gate never opens, and the shader draws almost nothing while looking perfectly correct
 in code. Streaks that fan with perspective need a vertical base direction leaned by the horizontal
 offset (`dir = normalize(vec2(x * lean, -1))`), not a radial one.
+
+## Desktop export (Linux, Windows)
+
+- Export with the x11 binary under xvfb, not the headless server binary:
+  `xvfb-run -a ~/tools/Godot_v3.6.3-stable_x11.64 --path . --export "Linux/X11" build/desk/linux/overdrive.x86_64`.
+  The linux_server binary hung with no output (5 s CPU in 14 minutes, empty log). The x11 binary finished in under a minute.
+- Boot-check the exported binary with `--quit`. Without it, `timeout` kills the process and stdout is lost (full buffering), so the log looks empty.
+- A race frame from the exported binary: run it with `res://dev/track_view.tscn -- --track=... --frame=N --out=...` (dev/ is in the pck).
+- Updater on desktop works. Patch pak + state.json in the binary's user dir gives:
+  `[Updater] mounted patch overdrive-patch-d7fb7f3.pck (v0.7.47-jarama-d7fb7f3, 2226112 bytes)` and `res://data entries=6 ui/screens entries=26`, so base data stays visible under the patch. It does not download by itself: the menu checks, the user taps download, the next launch mounts.
+- The Updater reads /releases/latest and wants an overdrive-patch-*.pck asset. Desktop releases must be created with `--latest=false`, and `gh release create --target` needs the full SHA.
