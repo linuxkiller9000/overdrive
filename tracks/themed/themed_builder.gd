@@ -881,7 +881,7 @@ func _wisp_sheet(b: int, tex: ImageTexture) -> void:
 	wisp.amount = int(b * 1.7)
 	wisp.lifetime = 1.2
 	wisp.emission_shape = CPUParticles.EMISSION_SHAPE_BOX
-	wisp.emission_box_extents = Vector3(15.0, 0.9, 8.0)
+	wisp.emission_box_extents = Vector3(13.0, 0.25, 7.0)
 	wisp.direction = Vector3(1.0, 0.08, 0.15)
 	wisp.spread = 12.0
 	wisp.gravity = Vector3(0.0, -0.2, 0.0)
@@ -891,12 +891,18 @@ func _wisp_sheet(b: int, tex: ImageTexture) -> void:
 	wisp.scale_amount_random = 0.8
 	wisp.local_coords = true
 	var m: QuadMesh = QuadMesh.new()
-	m.size = Vector2(5.0, 2.2)
+	# wide and low, not square: a soft near-square billboard at low alpha is a ball, which is why
+	# forty of them read as forty countable orbs. Wide flat quads overlap into a sheet; square ones
+	# never do, however many are added.
+	m.size = Vector2(6.0, 0.8)
 	var sm: SpatialMaterial = SpatialMaterial.new()
 	sm.flags_unshaded = true
 	sm.params_billboard_mode = SpatialMaterial.BILLBOARD_ENABLED
 	sm.flags_transparent = true
-	sm.albedo_color = Color(0.86, 0.70, 0.48, 0.13)
+	# normal alpha, never additive: dust is matter, and additive dust always reads as light. Warm and
+	# a touch darker than the sky it sits against.
+	sm.params_blend_mode = SpatialMaterial.BLEND_MODE_MIX
+	sm.albedo_color = Color(0.80, 0.64, 0.44, 0.11)
 	sm.albedo_texture = tex
 	m.material = sm
 	wisp.mesh = m
@@ -908,7 +914,7 @@ func _wisp_sheet(b: int, tex: ImageTexture) -> void:
 	haze.amount = int(b * 1.0)
 	haze.lifetime = 2.0
 	haze.emission_shape = CPUParticles.EMISSION_SHAPE_BOX
-	haze.emission_box_extents = Vector3(16.0, 0.25, 12.0)
+	haze.emission_box_extents = Vector3(14.0, 0.15, 10.0)
 	haze.direction = Vector3(1.0, 0.02, 0.1)
 	haze.spread = 8.0
 	haze.gravity = Vector3(0.0, 0.0, 0.0)
@@ -918,12 +924,13 @@ func _wisp_sheet(b: int, tex: ImageTexture) -> void:
 	haze.scale_amount_random = 0.6
 	haze.local_coords = true
 	var mh: QuadMesh = QuadMesh.new()
-	mh.size = Vector2(3.0, 1.2)
+	mh.size = Vector2(4.5, 0.6)
 	var sh2: SpatialMaterial = SpatialMaterial.new()
 	sh2.flags_unshaded = true
 	sh2.params_billboard_mode = SpatialMaterial.BILLBOARD_ENABLED
 	sh2.flags_transparent = true
-	sh2.albedo_color = Color(0.90, 0.76, 0.54, 0.08)
+	sh2.params_blend_mode = SpatialMaterial.BLEND_MODE_MIX
+	sh2.albedo_color = Color(0.84, 0.70, 0.50, 0.07)
 	sh2.albedo_texture = tex
 	mh.material = sh2
 	haze.mesh = mh
