@@ -57,7 +57,7 @@ func _ready() -> void:
 	_build_ground()
 	_build_props()
 	_assemble()
-	if theme == "rainy":
+	if theme == "rainy" or theme == "docks":
 		_rain_fx()
 
 # ---------------------------------------------------------------------------
@@ -71,6 +71,8 @@ func _theme_cfg() -> Dictionary:
 		return {"look": l, "sun_az": -50.0, "sun_el": 30.0}
 	if theme == "rainy":
 		return {"look": l, "sun_az": -55.0, "sun_el": 55.0}
+	if theme == "docks":
+		return {"look": l, "sun_az": -35.0, "sun_el": 42.0}
 	return {"look": l, "sun_az": -75.0, "sun_el": 16.0}
 
 func _apply_look() -> void:
@@ -215,6 +217,40 @@ func _make_mats() -> void:
 	_theme_mats()
 
 func _theme_mats() -> void:
+	if theme == "docks":
+		# wet concrete apron under everything, damp dark asphalt, sodium mast lamps, harbour water
+		_M["asph"] = TrackGen.mat_tex(TrackGen.road_tex(), Vector3(1, 1.0 / 30.0, 1), 0.38, true, true)
+		_M["apron"] = _ground_mat(101, Color(0.28, 0.28, 0.28), Color(0.40, 0.40, 0.39), Color(0.36, 0.34, 0.31), 0.4, 0.12, 9.0, 0.42)
+		# the apron is a flat plane to the horizon: anisotropic filtering on it cost 3 to 10x frame time
+		# on the software renderer, so plain trilinear mipmaps here
+		var apt: Texture = (_M["apron"] as SpatialMaterial).albedo_texture
+		apt.flags = apt.flags & ~8
+		_M["ckerb"] = TrackGen.mat_color(Color(0.60, 0.60, 0.59), 0.7, 0.0, true)
+		var dpud: SpatialMaterial = SpatialMaterial.new()
+		dpud.albedo_color = Color(1, 1, 1)
+		dpud.vertex_color_use_as_albedo = true
+		dpud.flags_transparent = true
+		dpud.roughness = 0.1
+		dpud.emission_enabled = true
+		dpud.emission = Color(0.22, 0.25, 0.28)
+		dpud.emission_energy = 0.7
+		dpud.params_cull_mode = SpatialMaterial.CULL_DISABLED
+		_M["pud"] = dpud
+		var dlamp: SpatialMaterial = SpatialMaterial.new()
+		dlamp.albedo_color = Color(0.9, 0.8, 0.6)
+		dlamp.emission_enabled = true
+		dlamp.emission = Color(1.0, 0.78, 0.45)
+		dlamp.emission_energy = 2.0
+		_M["lamp"] = dlamp
+		var dw: ShaderMaterial = ShaderMaterial.new()
+		var dsh: Shader = Shader.new()
+		dsh.code = "shader_type spatial;\nrender_mode unshaded;\nuniform vec4 deep : hint_color;\nuniform vec4 shallow : hint_color;\nuniform vec4 haze : hint_color;\nvoid fragment() {\n\tfloat d = length(VERTEX);\n\tvec3 c = mix(deep.rgb, shallow.rgb, smoothstep(30.0, 400.0, d));\n\tc = mix(c, haze.rgb, clamp(1.0 - exp(-d / 380.0), 0.0, 1.0));\n\tALBEDO = c;\n}\n"
+		dw.shader = dsh
+		dw.set_shader_param("deep", Color(0.07, 0.11, 0.13))
+		dw.set_shader_param("shallow", Color(0.17, 0.24, 0.27))
+		dw.set_shader_param("haze", look.fog_color)
+		_M["floor"] = dw
+		return
 	if theme == "rainy":
 		# wet asphalt: same road texture, darker and glossy enough to catch the sky
 		_M["asph"] = TrackGen.mat_tex(TrackGen.road_tex(), Vector3(1, 1.0 / 30.0, 1), 0.35, true, true)
@@ -294,6 +330,18 @@ func _theme_mats() -> void:
 
 # profile: list of [lat, height, material, step]; first entry is the road side edge
 func _profiles() -> void:
+	if theme == "docks":
+		# concrete apron to the horizon on the yard side; quay edge and a drop to the harbour on the other
+		var yard: Array = [
+			[9.0, 0.0, "sh", 1], [10.0, 0.0, "sh", 1], [10.4, 0.14, "ckerb", 1],
+			[14.0, 0.15, "apron", 1], [40.0, 0.15, "apron", 1], [120.0, 0.15, "apron", 3]]
+		var quay: Array = [
+			[9.0, 0.0, "sh", 1], [10.0, 0.0, "sh", 1], [10.4, 0.14, "ckerb", 1],
+			[14.0, 0.15, "apron", 1], [56.0, 0.15, "apron", 1], [56.5, 0.15, "ckerb", 1],
+			[56.7, -3.0, "ckerb", 1], [60.0, -3.0, "ckerb", 3]]
+		_P[_inner] = {"pts": yard, "amp": 0.0, "l0": 24.0, "l1": 70.0}
+		_P[-_inner] = {"pts": quay, "amp": 0.0, "l0": 24.0, "l1": 70.0}
+		return
 	if theme == "rainy":
 		# dead flat city blocks: kerb, pavement, then dark plaza ground the towers stand on
 		var blocks: Array = [
@@ -454,7 +502,7 @@ func _seg(buf: TrackGen.Buf, side: float, i0: int, i1: int, step: int, a: Array,
 # ---------------------------------------------------------------------------
 # ground
 # ---------------------------------------------------------------------------
-var _ground_keys: Array = ["asph", "sh", "kerb", "ckerb", "verge", "grass", "hill", "rock", "sand", "dune", "mesa", "snow", "city"]
+var _ground_keys: Array = ["asph", "sh", "kerb", "ckerb", "verge", "grass", "hill", "rock", "sand", "dune", "mesa", "snow", "city", "apron"]
 var _noncollide: Array = []
 
 func _build_ground() -> void:
@@ -572,6 +620,9 @@ func _start_area() -> void:
 	TrackGen.box(prop, sp + Vector3(0, 6.1, 0) - sf * 0.2, bg, Vector3(9.0, 0.25, 0.3), Color(0.15, 0.15, 0.17))
 
 func _vegetation() -> void:
+	if theme == "docks":
+		_docks_dressing()
+		return
 	if theme == "rainy":
 		_rainy_dressing()
 		return
@@ -678,6 +729,30 @@ func _parked_car(pos: Vector3, f: Vector3, r: Vector3, col: Color) -> void:
 		TrackGen.box(prop, pos + r * sx - f * 2.18 + Vector3(0, 0.68, 0), bs, Vector3(0.34, 0.1, 0.06), Color(0.6, 0.07, 0.06))
 	TrackGen.box(_col, pos + Vector3(0, 0.6, 0), bs, Vector3(1.9, 1.2, 4.4), Color(1, 1, 1))
 
+func _scatter_puddles() -> void:
+	# puddles: irregular sky-mirror blobs clustered at the kerb and gutter lines where
+	# water actually ponds, a few in the wheel tracks; fewer and better, never in corners
+	var dpu: float = 40.0
+	while dpu < _len - 25.0:
+		var icl: int = int(dpu / STEP) % (_n - 1)
+		dpu += 55.0 + _prng.randf() * 65.0
+		if _corner[icl]:
+			continue
+		var clside: float = 1.0 if _prng.randf() < 0.5 else -1.0
+		var nbl: int = 1 + int(_prng.randf() * 2.99)
+		for bl in range(nbl):
+			var prb: float = _prng.randf()
+			var plat: float
+			if prb < 0.60:
+				plat = clside * (6.1 + _prng.randf() * 1.1)
+			elif prb < 0.80:
+				plat = clside * (7.6 + _prng.randf() * 1.2)
+			else:
+				plat = clside * (2.0 + _prng.randf() * 2.4)
+			plat += (_prng.randf() - 0.5) * 1.2
+			var pc: Vector3 = _pts[icl] + _right(icl) * plat + _fwd[icl] * (_prng.randf() - 0.5) * 14.0
+			_puddle(pc, _fwd[icl], _right(icl))
+
 func _puddle(c: Vector3, f: Vector3, r: Vector3) -> void:
 	# one standing-water blob: bright middle fading to nothing at an irregular rim,
 	# a triangle fan with per-vertex colour/alpha (soft edge, no hard outline)
@@ -766,28 +841,7 @@ func _rainy_dressing() -> void:
 		cp.y = 0.0
 		_parked_car(cp, _fwd[ic], _right(ic), car_cols[kc % car_cols.size()])
 		kc += 1
-	# puddles: irregular sky-mirror blobs clustered at the kerb and gutter lines where
-	# water actually ponds, a few in the wheel tracks; fewer and better, never in corners
-	var dpu: float = 40.0
-	while dpu < _len - 25.0:
-		var icl: int = int(dpu / STEP) % (_n - 1)
-		dpu += 55.0 + _prng.randf() * 65.0
-		if _corner[icl]:
-			continue
-		var clside: float = 1.0 if _prng.randf() < 0.5 else -1.0
-		var nbl: int = 1 + int(_prng.randf() * 2.99)
-		for bl in range(nbl):
-			var prb: float = _prng.randf()
-			var plat: float
-			if prb < 0.60:
-				plat = clside * (6.1 + _prng.randf() * 1.1)
-			elif prb < 0.80:
-				plat = clside * (7.6 + _prng.randf() * 1.2)
-			else:
-				plat = clside * (2.0 + _prng.randf() * 2.4)
-			plat += (_prng.randf() - 0.5) * 1.2
-			var pc: Vector3 = _pts[icl] + _right(icl) * plat + _fwd[icl] * (_prng.randf() - 0.5) * 14.0
-			_puddle(pc, _fwd[icl], _right(icl))
+	_scatter_puddles()
 	# two junctions break the run
 	_junction(int(700.0 / STEP))
 	_junction(int(1700.0 / STEP))
@@ -829,6 +883,163 @@ func _rainy_dressing() -> void:
 			var pos: Vector3 = _pts[i] + _right(i) * side * lat
 			pos.y = _gy(i, side, lat) - 0.05
 			TrackGen.tree(prop, leaf, pos, 0.35 + _rng.randf() * 0.3, _rng, false)
+
+func _container(pos: Vector3, f: Vector3, r: Vector3, col: Color) -> void:
+	var prop: TrackGen.Buf = _buf("prop")
+	var bs: Basis = Basis(r, Vector3.UP, -f)
+	TrackGen.box(prop, pos + Vector3(0, 1.3, 0), bs, Vector3(2.44, 2.6, 12.0), col)
+	TrackGen.box(prop, pos + Vector3(0, 0.07, 0), bs, Vector3(2.5, 0.14, 12.1), col.darkened(0.45))
+	TrackGen.box(prop, pos + Vector3(0, 2.57, 0), bs, Vector3(2.5, 0.14, 12.1), col.darkened(0.35))
+	TrackGen.box(prop, pos + r * 1.23 - f * 3.0 + Vector3(0, 1.8, 0), bs, Vector3(0.03, 0.45, 2.2), col.lightened(0.45))
+	TrackGen.box(prop, pos + f * 6.02 + Vector3(0, 1.3, 0), bs, Vector3(0.1, 2.3, 0.06), col.darkened(0.55))
+
+func _container_block(i: int, side: float, lat0: float) -> void:
+	var cols: Array = [
+		Color(0.50, 0.12, 0.09), Color(0.10, 0.19, 0.38), Color(0.13, 0.30, 0.20), Color(0.62, 0.30, 0.08),
+		Color(0.45, 0.46, 0.46), Color(0.72, 0.72, 0.70), Color(0.62, 0.48, 0.14), Color(0.34, 0.20, 0.12)]
+	var ncol: int = 1 + int(_rng.randf() * 2.99)
+	var along: int = 2
+	for cx in range(ncol):
+		var hgt: int = 1 + int(_rng.randf() * (2.99 if lat0 < 25.0 else 2.99))
+		var lat: float = lat0 + float(cx) * 2.85 + 1.2
+		var cc: Color = cols[int(_rng.randf() * 7.99)]
+		for ca in range(along):
+			var ccc: Color = cc if _rng.randf() < 0.6 else cols[int(_rng.randf() * 7.99)]
+			for hk in range(hgt):
+				var c: Color = ccc.lightened(_rng.randf() * 0.10 - 0.04)
+				var pos: Vector3 = _pts[i] + _right(i) * side * lat + _fwd[i] * (float(ca) - 0.5) * 12.4
+				pos.y = _gy(i, side, lat) + float(hk) * 2.6
+				_container(pos, _fwd[i], _right(i), c)
+
+func _warehouse(i: int, side: float, lat: float, w: float, dep: float, h: float, col: Color) -> void:
+	var prop: TrackGen.Buf = _buf("prop")
+	var f: Vector3 = _fwd[i]
+	var r: Vector3 = _right(i)
+	var bs: Basis = Basis(r, Vector3.UP, -f)
+	var pos: Vector3 = _pts[i] + r * side * lat
+	pos.y = _gy(i, side, lat)
+	TrackGen.box(prop, pos + Vector3(0, 0.6, 0), bs, Vector3(dep + 0.4, 1.2, w + 0.4), col.darkened(0.45))
+	TrackGen.box(prop, pos + Vector3(0, h * 0.5 + 1.2, 0), bs, Vector3(dep, h, w), col)
+	TrackGen.box(prop, pos + Vector3(0, h + 1.5, 0), bs, Vector3(dep + 0.5, 0.6, w + 0.5), col.darkened(0.3))
+	TrackGen.box(prop, pos + Vector3(0, h + 2.2, 0), bs, Vector3(dep * 0.5, 1.0, w * 0.7), col.darkened(0.15))
+	var nd: int = int(w / 9.0)
+	for k in range(nd):
+		var off: float = (float(k) - float(nd - 1) * 0.5) * 9.0
+		var dp: Vector3 = pos - r * side * (dep * 0.5 + 0.06) + f * off
+		TrackGen.box(prop, dp + Vector3(0, 2.8, 0), bs, Vector3(0.14, 3.6, 4.2), Color(0.20, 0.22, 0.25))
+		TrackGen.box(prop, dp - r * side * 0.5 + Vector3(0, 4.9, 0), bs, Vector3(1.4, 0.18, 5.0), Color(0.16, 0.17, 0.19))
+	for k2 in range(nd * 2):
+		var off2: float = (float(k2) - float(nd * 2 - 1) * 0.5) * 4.5
+		var wp: Vector3 = pos - r * side * (dep * 0.5 + 0.05) + f * off2
+		TrackGen.box(_buf("win"), wp + Vector3(0, h * 0.8 + 1.2, 0), bs, Vector3(0.05, 0.9, 2.4), Color(1, 1, 1))
+
+func _crane(i: int, side: float, col: Color) -> void:
+	var prop: TrackGen.Buf = _buf("prop")
+	var f: Vector3 = _fwd[i]
+	var rs: Vector3 = _right(i) * side
+	var bs: Basis = Basis(rs, Vector3.UP, -f)
+	var base: Vector3 = _pts[i]
+	var gy: float = _gy(i, side, 46.0)
+	var dk: Color = col.darkened(0.3)
+	for lt in [41.0, 51.5]:
+		for al in [-5.5, 5.5]:
+			var lp: Vector3 = base + rs * lt + f * al
+			lp.y = gy
+			TrackGen.box(prop, lp + Vector3(0, 14.0, 0), bs, Vector3(1.2, 28.0, 1.2), col)
+			TrackGen.box(prop, lp + Vector3(0, 0.4, 0), bs, Vector3(1.8, 0.8, 1.8), dk)
+		var rp: Vector3 = base + rs * lt
+		rp.y = gy
+		TrackGen.box(prop, rp + Vector3(0, 0.1, 0), bs, Vector3(0.35, 0.2, 46.0), Color(0.16, 0.16, 0.17))
+		TrackGen.box(prop, rp + Vector3(0, 27.0, 0), bs, Vector3(1.4, 1.6, 12.5), col)
+		TrackGen.box(prop, rp + Vector3(0, 14.0, 0), bs, Vector3(0.7, 0.7, 12.0), dk)
+	var top: Vector3 = base + rs * 46.0
+	top.y = gy
+	for al2 in [-5.5, 5.5]:
+		TrackGen.box(prop, top + f * al2 + Vector3(0, 27.0, 0), bs, Vector3(10.5, 1.6, 1.4), col)
+		TrackGen.box(prop, top + f * al2 + Vector3(0, 14.0, 0), bs, Vector3(10.5, 0.7, 0.7), dk)
+	TrackGen.box(prop, top + Vector3(0, 30.5, 0), bs, Vector3(9.0, 3.4, 8.5), col.lightened(0.08))
+	TrackGen.box(prop, top + Vector3(0, 32.4, 0), bs, Vector3(9.4, 0.3, 8.9), dk)
+	TrackGen.box(prop, top + rs * 26.0 + Vector3(0, 30.0, 0), bs, Vector3(52.0, 1.7, 2.2), col)
+	TrackGen.box(prop, top - rs * 9.0 + Vector3(0, 30.0, 0), bs, Vector3(18.0, 1.7, 2.2), col)
+	TrackGen.box(prop, top + Vector3(0, 38.0, 0), bs, Vector3(1.0, 12.0, 1.0), col)
+	var mast: Vector3 = top + Vector3(0, 44.0, 0)
+	var tip: Vector3 = top + rs * 52.0 + Vector3(0, 30.0, 0)
+	var tail: Vector3 = top - rs * 18.0 + Vector3(0, 30.0, 0)
+	for tgt in [tip, tail]:
+		var dv: Vector3 = tgt - mast
+		var sb: Basis = Utils.basis_looking_at(dv.normalized())
+		TrackGen.box(prop, (mast + tgt) * 0.5, sb, Vector3(0.3, 0.3, dv.length()), dk)
+	TrackGen.box(prop, top + rs * 8.0 + Vector3(0, 27.4, 0), bs, Vector3(2.4, 4.0, 3.0), dk)
+
+func _docks_dressing() -> void:
+	var prop: TrackGen.Buf = _buf("prop")
+	var lamp: TrackGen.Buf = _buf("lamp")
+	var line: TrackGen.Buf = _buf("line")
+	var quay: float = -_inner
+	# floodlight masts on the apron behind the barrier, alternating sides
+	var dm: float = 0.0
+	var ms: float = 1.0
+	for i in range(0, _n - 1):
+		if _dist[i] < dm:
+			continue
+		dm += 64.0
+		ms = -ms
+		var base: Vector3 = _pts[i] + _right(i) * ms * 15.0
+		base.y = _gy(i, ms, 15.0)
+		var bs: Basis = Basis(_right(i), Vector3.UP, -_fwd[i])
+		TrackGen.box(prop, base + Vector3(0, 8.0, 0), bs, Vector3(0.45, 16.0, 0.45), Color(0.28, 0.30, 0.32))
+		TrackGen.box(prop, base + Vector3(0, 16.2, 0) - _right(i) * ms * 0.8, bs, Vector3(2.6, 0.2, 0.5), Color(0.22, 0.23, 0.25))
+		for hk in [-0.9, 0.0, 0.9]:
+			TrackGen.box(lamp, base + Vector3(0, 16.0, 0) - _right(i) * ms * 1.5 + _fwd[i] * hk, bs, Vector3(0.7, 0.2, 0.5), Color(1, 1, 1))
+	# hazard dashes between kerb and barrier, bollards along the quay edge
+	var dh: float = 0.0
+	for i in range(0, _n - 1):
+		if _dist[i] < dh:
+			continue
+		dh += 6.0
+		for sd in [-1.0, 1.0]:
+			var hp: Vector3 = _pts[i] + _right(i) * sd * 11.6
+			hp.y = _gy(i, sd, 11.6)
+			TrackGen.rect(line, hp, _fwd[i], _right(i), 1.5, 0.12, 0.012, Color(0.80, 0.62, 0.06))
+	var db: float = 0.0
+	for i in range(0, _n - 1):
+		if _dist[i] < db:
+			continue
+		db += 12.0
+		var bp: Vector3 = _pts[i] + _right(i) * quay * 55.4
+		bp.y = _gy(i, quay, 55.4)
+		var bbs: Basis = Basis(_right(i), Vector3.UP, -_fwd[i])
+		TrackGen.box(prop, bp + Vector3(0, 0.35, 0), bbs, Vector3(0.5, 0.7, 0.5), Color(0.16, 0.16, 0.17))
+		TrackGen.box(prop, bp + Vector3(0, 0.74, 0), bbs, Vector3(0.6, 0.12, 0.6), Color(0.75, 0.58, 0.06))
+	# container stacks, two rows on each side, with gaps and lanes between blocks
+	var dc: float = 30.0
+	while dc < _len - 40.0:
+		var ic: int = int(dc / STEP) % (_n - 1)
+		dc += 36.0
+		for sd2 in [-1.0, 1.0]:
+			if _corner[ic] or (_dist[ic] > 10.0 and _dist[ic] < 90.0):
+				continue
+			if _rng.randf() < 0.55:
+				_container_block(ic, sd2, 20.0)
+			if _rng.randf() < 0.40:
+				_container_block(ic, sd2, 33.0)
+	# warehouses on the yard side, set well back
+	var dw: float = 120.0
+	var wk: int = 0
+	var wcols: Array = [Color(0.52, 0.55, 0.58), Color(0.62, 0.60, 0.54), Color(0.40, 0.46, 0.52), Color(0.56, 0.42, 0.36)]
+	while dw < _len - 100.0:
+		var iw: int = int(dw / STEP) % (_n - 1)
+		var wl: float = 62.0 + _rng.randf() * 8.0
+		_warehouse(iw, _inner, wl + 16.0, 50.0 + _rng.randf() * 36.0, 30.0, 11.0 + _rng.randf() * 4.0, wcols[wk % wcols.size()])
+		wk += 1
+		dw += 130.0 + _rng.randf() * 40.0
+	# ship-to-shore cranes along the quay
+	var csites: Array = [250.0, 620.0, 980.0, 1450.0, 1860.0, 2200.0]
+	var ccols: Array = [Color(0.62, 0.66, 0.70), Color(0.74, 0.30, 0.14)]
+	for k in range(csites.size()):
+		var icr: int = int(csites[k] / STEP) % (_n - 1)
+		_crane(icr, quay, ccols[k % 2])
+	_scatter_puddles()
 
 func _snow_dressing() -> void:
 	var prop: TrackGen.Buf = _buf("prop")
@@ -971,6 +1182,8 @@ func _towers() -> void:
 		d += 26.0 + _rng.randf() * 10.0
 
 func _buildings() -> void:
+	if theme == "docks":
+		return
 	if theme == "rainy":
 		_towers()
 		return

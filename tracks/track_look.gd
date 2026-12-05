@@ -497,6 +497,22 @@ static func rainy_real() -> TrackLook:
 	t.sun_energy = 0.55
 	return t
 
+static func docks_real() -> TrackLook:
+	# Container port on a damp, hazy morning: warm grey sky, soft light, wet concrete.
+	var t: TrackLook = day()
+	t.sky_top = Color(0.36, 0.42, 0.50, 1.0)
+	t.sky_horizon = Color(0.68, 0.69, 0.68, 1.0)
+	t.sky_ground = Color(0.68, 0.69, 0.68, 1.0)
+	t.background_color = Color(0.68, 0.69, 0.68, 1.0)
+	t.fog_color = Color(0.64, 0.66, 0.67, 1.0)
+	t.fog_begin = 90.0
+	t.fog_end = 900.0
+	t.ambient_color = Color(0.66, 0.67, 0.70, 1.0)
+	t.ambient_energy = 0.72
+	t.sun_color = Color(0.96, 0.90, 0.80, 1.0)
+	t.sun_energy = 0.75
+	return t
+
 static func by_name(n: String) -> TrackLook:
 	var k: String = n.to_lower()
 	if k == "day":
@@ -519,6 +535,8 @@ static func by_name(n: String) -> TrackLook:
 		return coastal_real()
 	if k == "rainy_real":
 		return rainy_real()
+	if k == "docks_real":
+		return docks_real()
 	if k == "spa":
 		return spa()
 	if k == "braga":
