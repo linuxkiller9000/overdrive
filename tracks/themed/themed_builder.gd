@@ -59,6 +59,7 @@ func _ready() -> void:
 	_assemble()
 	if theme == "rainy" or theme == "docks":
 		_rain_fx()
+		_rain_overlay_fx()
 	if theme == "snowy":
 		_snow_fx()
 	if theme == "desert" and _dust_enabled:
@@ -684,6 +685,17 @@ func _vegetation() -> void:
 			TrackGen.tree(prop, leaf, pos, (0.9 + _rng.randf() * 0.8) if big else (0.3 + _rng.randf() * 0.3), _rng, big and _rng.randf() < 0.55)
 
 var _rain: CPUParticles = null
+# the rain's own fall speed, so the apparent velocity can be worked out against the camera's motion
+# 12 m/s, not 45: 45 m/s is 162 km/h, sixteen times real rain. At 45 a drop moved 0.75 m per frame at
+# 60 fps, which is longer than the streak, so the streak was one frame of travel and read as a scratch.
+# At 12 m/s the same streak spans about three and a half frames of motion, and each drop lives five
+# times as long, so density goes up without adding a particle.
+const _RAIN_FALL: float = 12.0
+var _rain_mat: ShaderMaterial = null
+var _rain_overlay: CanvasLayer = null
+var _rain_overlay_mat: ShaderMaterial = null
+var _cam_prev: Vector3 = Vector3.ZERO
+var _cam_vel: Vector3 = Vector3.ZERO
 var _snow: CPUParticles = null
 var _dust: CPUParticles = null
 var _dust_lift: Array = []
@@ -711,23 +723,116 @@ func _rain_fx() -> void:
 	var rain: CPUParticles = CPUParticles.new()
 	rain.name = "RainParticles"
 	rain.amount = Settings.get_particle_budget() * 3
-	rain.lifetime = 0.55
+	rain.lifetime = 1.0
 	rain.emission_shape = CPUParticles.EMISSION_SHAPE_BOX
-	rain.emission_box_extents = Vector3(26.0, 1.0, 26.0)
+	# Density experiment: a 26 x 26 m footprint at 72 to 384 drops is a tenth of a drop per square
+	# metre, and no count a phone can afford makes that read as rain. The footprint is 10 x 10 m and
+	# the volume is 12 m tall instead of a 1 m slab, so the same drops are about seven times denser and
+	# spawn at staggered heights rather than falling as one synchronised curtain.
+	rain.emission_box_extents = Vector3(5.0, 6.0, 5.0)
 	rain.direction = Vector3(0.06, -1.0, 0.10)
-	rain.initial_velocity = 45.0
+	rain.initial_velocity = _RAIN_FALL
+	rain.spread = 8.0
 	rain.local_coords = false
 	var mesh: CubeMesh = CubeMesh.new()
-	mesh.size = Vector3(0.012, 0.55, 0.012)
-	var mat: SpatialMaterial = SpatialMaterial.new()
-	mat.flags_unshaded = true
-	mat.albedo_color = Color(0.72, 0.78, 0.86, 0.38)
-	mat.flags_transparent = true
+	# a 0.012 m hair vanishes against the bright overcast sky; thicker and slightly longer, and a touch
+	# more opaque, so it reads against a light background and not only against dark buildings.
+	mesh.size = Vector3(0.03, 0.70, 0.03)
+	# The streak has to point along the drop's motion as the camera sees it, and that direction changes
+	# every frame. Rotating the particle NODE rotates the emission box with it (measured: at 93 km/h the
+	# apparent velocity is nearly horizontal, the 12 m tall box became a horizontal slab and the rain left
+	# the frame), so the rotation lives in the material and the node keeps an identity basis.
+	var sh: Shader = Shader.new()
+	sh.code = "shader_type spatial;\n" \
+		+ "render_mode unshaded, cull_disabled, depth_draw_never, blend_mix;\n" \
+		+ "uniform vec3 axis_x = vec3(1.0, 0.0, 0.0);\n" \
+		+ "uniform vec3 axis_y = vec3(0.0, 1.0, 0.0);\n" \
+		+ "uniform vec3 axis_z = vec3(0.0, 0.0, 1.0);\n" \
+		+ "uniform float len_scale = 1.0;\n" \
+		+ "uniform vec4 tint : hint_color = vec4(0.72, 0.78, 0.86, 0.45);\n" \
+		+ "void vertex() {\n" \
+		+ "	vec3 p = VERTEX;\n" \
+		+ "	p.y *= len_scale;\n" \
+		+ "	VERTEX = axis_x * p.x + axis_y * p.y + axis_z * p.z;\n" \
+		+ "}\n" \
+		+ "void fragment() {\n" \
+		+ "	ALBEDO = tint.rgb;\n" \
+		+ "	ALPHA = tint.a;\n" \
+		+ "}\n"
+	var mat: ShaderMaterial = ShaderMaterial.new()
+	mat.shader = sh
+	mat.set_shader_param("tint", Color(0.72, 0.78, 0.86, 0.45))
 	mesh.material = mat
+	_rain_mat = mat
 	rain.mesh = mesh
 	add_child(rain)
 	_rain = rain
 	set_process(true)
+
+func _rain_overlay_fx() -> void:
+	# Screen-space rain. Particles cannot carry this: the visible volume for a forward camera is about
+	# 15,000 cubic metres, so 72 drops is one drop per 200 m3 and no phone-affordable count fills it. The
+	# overlay gives density, the particle system (kept, low count) gives parallax and drops that are
+	# genuinely between the camera and the car.
+	#
+	# The perspective fake is the whole trick: streak length and speed both rise with distance from the
+	# centre of the screen, because a streak near the edge is closer to the camera. Constant length and
+	# speed reads as a dirty lens instead of weather.
+	#
+	# Layer 5 draws over the 3D view but under the post-process layer (10) and the HUD (20), so the
+	# effect never covers the speedometer or the minimap.
+	var cl: CanvasLayer = CanvasLayer.new()
+	cl.name = "RainOverlay"
+	cl.layer = 5
+	var rect: ColorRect = ColorRect.new()
+	rect.name = "RainStreaks"
+	rect.set_anchors_and_margins_preset(Control.PRESET_WIDE)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sh: Shader = Shader.new()
+	sh.code = "shader_type canvas_item;\n" \
+		+ "render_mode blend_mix, unshaded;\n" \
+		+ "uniform float speed01 = 0.0;\n" \
+		+ "uniform float density = 1.0;\n" \
+		+ "uniform vec4 tint : hint_color = vec4(0.80, 0.85, 0.92, 0.70);\n" \
+		+ "float hash11(float n) { return fract(sin(n * 78.233) * 43758.5453); }\n" \
+		+ "void fragment() {\n" \
+		+ "	vec2 c = SCREEN_UV - vec2(0.5, 0.5);\n" \
+		+ "	vec2 p = vec2(c.x * 1.7778, c.y);\n" \
+		+ "	float edge = clamp(abs(p.x) * 1.5, 0.0, 1.0);\n" \
+		+ "	vec2 dir = normalize(vec2(p.x * 1.8, -1.0));\n" \
+		+ "	vec2 q = vec2(-dir.y, dir.x);\n" \
+		+ "	float along = dot(p, dir);\n" \
+		+ "	float across = dot(p, q);\n" \
+		+ "	float len = mix(0.05, 0.115, min(edge, 0.85));\n" \
+		+ "	float spd = mix(0.6, 1.9, edge) * (0.35 + 1.1 * speed01);\n" \
+		+ "	float acc = 0.0;\n" \
+		+ "	for (int i = 0; i < 3; i++) {\n" \
+		+ "		float fi = float(i);\n" \
+		+ "		float cols = 55.0 + 45.0 * fi;\n" \
+		+ "		float colf = across * cols + fi * 13.0;\n" \
+		+ "		float col = floor(colf);\n" \
+		+ "		float h = hash11(col + fi * 37.0);\n" \
+		+ "		if (h < 0.72) { continue; }\n" \
+		+ "		float phase = fract(along / len + TIME * spd * (0.7 + 0.6 * h) + h * 5.0);\n" \
+		+ "		float dash = smoothstep(0.0, 0.25, phase) * (1.0 - smoothstep(0.25, 0.85, phase));\n" \
+		+ "		float thin = 1.0 - smoothstep(0.0, 0.14, abs(fract(colf) - 0.5));\n" \
+		+ "		acc += dash * thin * (0.55 + 0.45 * edge);\n" \
+		+ "	}\n" \
+		+ "	float bottom = smoothstep(0.74, 1.0, SCREEN_UV.y);\n" \
+		+ "	float a = acc * 0.30 * density * tint.a;\n" \
+		+ "	a *= (1.0 - 0.45 * edge);\n" \
+		+ "	a *= (1.0 - 0.85 * bottom);\n" \
+		+ "	COLOR = vec4(tint.rgb, clamp(a, 0.0, 0.34));\n" \
+		+ "}\n"
+	var mat: ShaderMaterial = ShaderMaterial.new()
+	mat.shader = sh
+	mat.set_shader_param("tint", Color(0.80, 0.85, 0.92, 0.70))
+	rect.material = mat
+	cl.add_child(rect)
+	add_child(cl)
+	print("[rain] overlay layer %d rect %s viewport %s" % [cl.layer, str(rect.rect_size), str(get_viewport().size)])
+	_rain_overlay = cl
+	_rain_overlay_mat = mat
 
 func _snow_fx() -> void:
 	# falling snow: slow drifting flakes in a box above the camera. Snow falls at roughly one to
@@ -957,8 +1062,40 @@ func _process(_delta: float) -> void:
 	var cam: Camera = get_viewport().get_camera()
 	if cam == null:
 		return
+	if _rain_overlay_mat != null:
+		var tgt: Object = cam.get("target")
+		var kmh: float = 0.0
+		if tgt != null and tgt.get("speed_kmh") != null:
+			kmh = float(tgt.get("speed_kmh"))
+		_rain_overlay_mat.set_shader_param("speed01", clamp(kmh / 240.0, 0.0, 1.0))
 	if _rain != null:
-		_rain.global_transform.origin = cam.global_transform.origin + Vector3(0.0, 15.0, 0.0)
+		# 8 m rather than 15 m: with a 12 m tall volume the drops now span 2 to 14 m above the camera,
+		# so some of them are down at the car instead of all of them being a slab overhead.
+		var cam_now: Vector3 = cam.global_transform.origin
+		if _delta > 0.0 and _cam_prev != Vector3.ZERO:
+			var v: Vector3 = (cam_now - _cam_prev) / _delta
+			# smoothed, because a single frame of camera motion is noisy and the streak angle should not
+			# flicker: 0.15 of the new sample per frame settles in about a fifth of a second.
+			_cam_vel = _cam_vel.linear_interpolate(v, 0.15)
+		_cam_prev = cam_now
+		# The streak must point along the drop's motion as the camera sees it: its own fall minus the
+		# camera's velocity. Aligning the mesh's long axis (local Y) with that vector gives the radial fan
+		# automatically - near vertical in the middle of the frame, leaning outward toward the edges - and
+		# it scales with speed, so a crawling car gets near-vertical rain and a fast one gets streaks.
+		var fall_dir: Vector3 = Vector3(0.06, -1.0, 0.10).normalized() * _RAIN_FALL
+		var apparent: Vector3 = fall_dir - _cam_vel
+		var ay: Vector3 = apparent.normalized()
+		var ax: Vector3 = ay.cross(Vector3(0.0, 0.0, 1.0))
+		if ax.length() < 0.01:
+			ax = ay.cross(Vector3(1.0, 0.0, 0.0))
+		ax = ax.normalized()
+		var az: Vector3 = ax.cross(ay).normalized()
+		if _rain_mat != null:
+			_rain_mat.set_shader_param("axis_x", ax)
+			_rain_mat.set_shader_param("axis_y", ay)
+			_rain_mat.set_shader_param("axis_z", az)
+			_rain_mat.set_shader_param("len_scale", clamp(apparent.length() / _RAIN_FALL, 1.0, 2.0))
+		_rain.global_transform.origin = cam_now + Vector3(0.0, 8.0, 0.0)
 	if _snow != null:
 		_snow.global_transform.origin = cam.global_transform.origin + Vector3(0.0, 9.0, 0.0)
 	# dust rides the camera and takes its basis from it, so "sideways" means across the road as the

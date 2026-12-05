@@ -61,3 +61,31 @@ failure and the line was reported as passing.
 
 One render at a time, one core. Always `--fixed-fps 60` and `OVERDRIVE_NOANISO=1`. Frame cost grows
 with the frame number; frame 900 costs about 4 minutes at 480x270 on llvmpipe.
+
+## Three wrong turns that cost a session (rain, 5 December)
+
+### Rotating the particle node drags the emission box with it
+
+The rain streak has to point along the drop's motion as the camera sees it, which changes every frame.
+Rotating the `CPUParticles` node to do that also rotates its emission box, because the box is built in
+the node's space. At 93 km/h the apparent velocity is nearly horizontal, so a 12 m tall emission volume
+became a horizontal slab and the rain left the frame almost entirely. The fix is to keep the node's
+basis at identity and rotate the streak geometry in the material instead (a `ShaderMaterial` with
+`axis_x` / `axis_y` / `axis_z` uniforms, applied to `VERTEX` in `vertex()`).
+
+### The density arithmetic is over the real visible volume, not the emission box
+
+A "denser" 10 x 10 x 12 m box near the camera is mostly above and behind the view: the camera looks
+down the road, so most of the drops in it are out of frame. The volume that actually has to be full of
+drops for rain to read is about 25 m wide, 15 m tall and 40 m deep, roughly 15,000 cubic metres. At 72
+drops that is one drop per 200 cubic metres, and no count a phone can afford fills it. The dust sheet
+that did read as streaks was at about 0.4 per cubic metre, which would be 6,000 drops here - eighty
+times the low budget. Measure density against the visible volume, not the box you authored.
+
+### A radial streak coordinate system is degenerate
+
+Building the streak space from `dir = normalize(pixel_offset)` makes `along = dot(p, dir)` equal to the
+radius and `across = dot(p, perp)` equal to zero everywhere. Every pixel lands in the same hashed
+column, the dash gate never opens, and the shader draws almost nothing while looking perfectly correct
+in code. Streaks that fan with perspective need a vertical base direction leaned by the horizontal
+offset (`dir = normalize(vec2(x * lean, -1))`), not a radial one.
