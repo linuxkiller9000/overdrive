@@ -809,13 +809,14 @@ func _dust_fx() -> void:
 	sheet.scale_amount_random = 0.6
 	sheet.local_coords = true
 	var m1: QuadMesh = QuadMesh.new()
-	# long axis on X, not Y: with BILLBOARD_ENABLED the quad faces the camera with Y up, so the
-	# streak lies horizontally on screen. Trusting BILLBOARD_PARTICLES to align Y to the velocity drew
-	# vertical streaks that read as rain, so the axis is now in the geometry where it can be checked.
-	m1.size = Vector2(0.34, 0.035)
+	# Long axis on Y with BILLBOARD_PARTICLES, which aligns the quad's Y to the particle's velocity as
+	# seen by the camera. That is the direction the streak has to lie along: at 240 km/h the camera's
+	# own 67 m/s dominates the 12 m/s of wind, so the apparent motion points away up the road and the
+	# streak must too. Screen-horizontal was right at 93 km/h and wrong at speed.
+	m1.size = Vector2(0.035, 0.34)
 	var s1: SpatialMaterial = SpatialMaterial.new()
 	s1.flags_unshaded = true
-	s1.params_billboard_mode = SpatialMaterial.BILLBOARD_ENABLED
+	s1.params_billboard_mode = SpatialMaterial.BILLBOARD_PARTICLES
 	s1.flags_transparent = true
 	s1.albedo_color = Color(0.78, 0.66, 0.48, 0.34)
 	s1.albedo_texture = tex
