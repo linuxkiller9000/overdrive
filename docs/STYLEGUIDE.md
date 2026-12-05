@@ -18,6 +18,8 @@
 | Class A | `#A259FF` | Supercar tier |
 | Class S | `#FFB800` | Hypercar tier |
 
+**Vehicle paint floor.** Black is in the palette, so a black car has to read as a black car and never as a void. The darkest body value used on any car - player roster, traffic or parked prop - is `0.22, 0.22, 0.25`; glass, bumpers and wheels sit at `0.115` to `0.19`. Below about `0.10` nothing separates under the overcast and night lighting and the car becomes a hole in the frame.
+
 ## Typography (SIL OFL 1.1)
 - **Display / Headlines / Speedometer:** **Saira** or **Exo 2** (Bold Italic) via `DynamicFont`.
 - **Body / Labels / Telemetry:** **Rajdhani** (Medium / SemiBold) via `DynamicFont`.

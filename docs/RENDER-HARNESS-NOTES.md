@@ -100,3 +100,11 @@ offset (`dir = normalize(vec2(x * lean, -1))`), not a radial one.
 - Updater on desktop works. Patch pak + state.json in the binary's user dir gives:
   `[Updater] mounted patch overdrive-patch-d7fb7f3.pck (v0.7.47-jarama-d7fb7f3, 2226112 bytes)` and `res://data entries=6 ui/screens entries=26`, so base data stays visible under the patch. It does not download by itself: the menu checks, the user taps download, the next launch mounts.
 - The Updater reads /releases/latest and wants an overdrive-patch-*.pck asset. Desktop releases must be created with `--latest=false`, and `gh release create --target` needs the full SHA.
+
+## A black slab in the corner is usually a car
+
+Twice on 5 December an unexplained black shape in a rainy frame turned out to be a car: first a
+traffic car's roof, then a parked prop from `themed_builder._parked_car()`. Both times the geometry
+was deliberate and the near-black paint was the defect, not the renderer. Before chasing a rendering
+bug, look for a car: hide traffic, then the parked props, then shadows, and only then start reading
+shader code. See the paint floor in `docs/STYLEGUIDE.md`.
