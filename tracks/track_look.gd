@@ -24,6 +24,10 @@ var glow_bloom: float = 0.3
 
 var sun_color: Color = Color(0.65, 0.82, 1.0, 1.0)
 var sun_energy: float = 0.75
+# visible sun disc in the sky shader (defaults are the original look)
+var sun_disc_gain: float = 1.5
+var sun_disc_pow: float = 600.0
+var sun_halo_gain: float = 0.18
 
 # Materials
 var asphalt_color: Color = Color(0.035, 0.04, 0.055, 1.0)
@@ -307,6 +311,9 @@ static func coastal_real() -> TrackLook:
 	t.ambient_energy = 0.75
 	t.sun_color = Color(1.0, 0.76, 0.52, 1.0)
 	t.sun_energy = 1.5
+	t.sun_disc_gain = 0.55
+	t.sun_disc_pow = 1800.0
+	t.sun_halo_gain = 0.30
 	return t
 
 static func desert_real() -> TrackLook:
@@ -323,6 +330,9 @@ static func desert_real() -> TrackLook:
 	t.ambient_energy = 0.55
 	t.sun_color = Color(1.0, 0.94, 0.82, 1.0)
 	t.sun_energy = 1.05
+	t.sun_disc_gain = 0.55
+	t.sun_disc_pow = 1800.0
+	t.sun_halo_gain = 0.30
 	return t
 
 static func snowy_real() -> TrackLook:
@@ -339,6 +349,9 @@ static func snowy_real() -> TrackLook:
 	t.ambient_energy = 0.80
 	t.sun_color = Color(0.96, 0.97, 1.0, 1.0)
 	t.sun_energy = 0.95
+	t.sun_disc_gain = 0.55
+	t.sun_disc_pow = 1800.0
+	t.sun_halo_gain = 0.30
 	return t
 
 static func spa() -> TrackLook:

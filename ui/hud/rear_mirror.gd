@@ -44,7 +44,7 @@ func _ready() -> void:
 		add_child(_vp)
 		_cam = Camera.new()
 		_cam.fov = 62.0
-		_cam.far = 350.0
+		_cam.far = 620.0
 		_cam.keep_aspect = Camera.KEEP_HEIGHT
 		_vp.add_child(_cam)
 		_cam.current = true

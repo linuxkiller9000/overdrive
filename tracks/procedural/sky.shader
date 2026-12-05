@@ -5,6 +5,10 @@ uniform vec4 top_color : hint_color = vec4(0.17, 0.38, 0.74, 1.0);
 uniform vec4 horizon_color : hint_color = vec4(0.80, 0.84, 0.86, 1.0);
 uniform vec3 sun_dir = vec3(0.3, 0.5, 0.8);
 uniform vec4 sun_color : hint_color = vec4(1.0, 0.86, 0.62, 1.0);
+// sun disc: gain and tightness of the core, strength of the wide glow. Defaults are the old look.
+uniform float disc_gain = 1.5;
+uniform float disc_pow = 600.0;
+uniform float halo_gain = 0.18;
 // What the sky dome shows below the horizon: the haze colour, so ground fog and sky meet
 // without a hard line.
 uniform vec4 ground_color : hint_color = vec4(0.68, 0.74, 0.82, 1.0);
@@ -50,7 +54,7 @@ void fragment() {
 	vec3 cloud_col = mix(vec3(0.93, 0.93, 0.95), vec3(0.62, 0.66, 0.74), clamp(cl * 1.2, 0.0, 1.0) * 0.5);
 	cloud_col += sun_color.rgb * pow(s, 8.0) * 0.25;
 	col = mix(col, cloud_col, cl * 0.9);
-	col += sun_color.rgb * (pow(s, 600.0) * 1.5 + pow(s, 24.0) * 0.18 + pow(s, 4.0) * 0.06);
+	col += sun_color.rgb * (pow(s, disc_pow) * disc_gain + pow(s, 24.0) * halo_gain + pow(s, 4.0) * 0.06);
 	// below horizon fades to haze
 	col = mix(col, ground_color.rgb, smoothstep(0.04, -0.10, d.y));
 	ALBEDO = col;
