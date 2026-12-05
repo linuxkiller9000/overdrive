@@ -248,7 +248,6 @@ static func snowy() -> TrackLook:
 	t.neon_colors = [Color("#F2F2F2"), Color("#00E5FF"), Color("#F2A33A"), Color("#8A93A6")]
 	t.lut_strength = 0.20
 	t.exposure = 1.0
-	t.cloud_horizon = 0.1
 	return t
 
 static func desert() -> TrackLook:
@@ -273,7 +272,6 @@ static func desert() -> TrackLook:
 	t.neon_colors = [Color("#F2A33A"), Color("#F2F2F2"), Color("#C81E1E"), Color("#FFB800")]
 	t.lut_strength = 0.25
 	t.exposure = 1.02
-	t.cloud_horizon = 0.1
 	return t
 
 static func coastal() -> TrackLook:
@@ -299,7 +297,6 @@ static func coastal() -> TrackLook:
 	t.ramp_color = Color("#F2A33A")
 	t.lut_strength = 0.30
 	t.exposure = 1.05
-	t.cloud_horizon = 0.1
 	return t
 
 static func coastal_real() -> TrackLook:
