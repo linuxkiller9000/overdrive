@@ -240,11 +240,12 @@ func _theme_mats() -> void:
 		_M["lamp"] = dlamp
 		var dw: ShaderMaterial = ShaderMaterial.new()
 		var dsh: Shader = Shader.new()
-		dsh.code = "shader_type spatial;\nrender_mode unshaded;\nuniform vec4 deep : hint_color;\nuniform vec4 shallow : hint_color;\nuniform vec4 haze : hint_color;\nvoid fragment() {\n\tfloat d = length(VERTEX);\n\tvec3 c = mix(deep.rgb, shallow.rgb, smoothstep(30.0, 400.0, d));\n\tc = mix(c, haze.rgb, clamp(1.0 - exp(-d / 380.0), 0.0, 1.0));\n\tALBEDO = c;\n}\n"
+		dsh.code = "shader_type spatial;\nrender_mode unshaded;\nuniform vec4 deep : hint_color;\nuniform vec4 shallow : hint_color;\nuniform vec4 haze : hint_color;\nuniform vec4 haze_top : hint_color;\nuniform float haze_scale = 1.35;\nvarying vec3 wpos;\nvarying vec3 cpos;\nvoid vertex() {\n\twpos = (WORLD_MATRIX * vec4(VERTEX, 1.0)).xyz;\n\tcpos = CAMERA_MATRIX[3].xyz;\n}\nvoid fragment() {\n\tfloat d = length(wpos - cpos);\n\tvec3 c = mix(deep.rgb, shallow.rgb, smoothstep(30.0, 400.0, d));\n\tfloat h = clamp((1.0 - exp(-d / 380.0)) * haze_scale, 0.0, 1.0);\n\tc = mix(c, mix(haze.rgb, haze_top.rgb, h), h);\n\tALBEDO = c;\n}\n"
 		dw.shader = dsh
 		dw.set_shader_param("deep", Color(0.07, 0.11, 0.13))
 		dw.set_shader_param("shallow", Color(0.17, 0.24, 0.27))
 		dw.set_shader_param("haze", look.fog_color)
+		dw.set_shader_param("haze_top", look.fog_color.linear_interpolate(look.sky_horizon, 0.5))
 		_M["floor"] = dw
 		return
 	if theme == "rainy":
@@ -945,6 +946,13 @@ func _warehouse(i: int, side: float, lat: float, w: float, dep: float, h: float,
 		var off2: float = (float(k2) - float(nd * 2 - 1) * 0.5) * 4.5
 		var wp: Vector3 = pos - r * side * (dep * 0.5 + 0.05) + f * off2
 		TrackGen.box(_buf("win"), wp + Vector3(0, h * 0.8 + 1.2, 0), bs, Vector3(0.05, 0.9, 2.4), Color(1, 1, 1))
+	# sign band across the facade and roof plant, so the shed reads as a working building
+	TrackGen.box(prop, pos - r * side * (dep * 0.5 + 0.14) + Vector3(0, h + 0.95, 0), bs, Vector3(0.14, 1.5, w * 0.82), Color(0.12, 0.17, 0.26))
+	TrackGen.box(prop, pos - r * side * (dep * 0.5 + 0.19) + Vector3(0, h + 1.55, 0), bs, Vector3(0.08, 0.2, w * 0.82), Color(0.86, 0.88, 0.90))
+	for vk in range(2):
+		var voff: float = (float(vk) - 0.5) * w * 0.5
+		TrackGen.box(prop, pos + f * voff + Vector3(0, h + 3.0, 0), bs, Vector3(2.6, 1.0, 3.2), col.darkened(0.4))
+		TrackGen.box(prop, pos + f * voff + Vector3(0, h + 3.6, 0), bs, Vector3(1.8, 0.4, 2.4), Color(0.52, 0.54, 0.56))
 
 func _crane(i: int, side: float, col: Color) -> void:
 	var prop: TrackGen.Buf = _buf("prop")
@@ -1053,6 +1061,18 @@ func _docks_dressing() -> void:
 		var icr: int = int(csites[k] / STEP) % (_n - 1)
 		_crane(icr, quay, ccols[k % 2])
 	_scatter_puddles()
+	# last, so the existing port layout keeps its random draws: a few stacks right behind the
+	# barrier, where the race camera passes them instead of reading them as distant scenery
+	var dn: float = 55.0
+	while dn < _len - 60.0:
+		var inn: int = int(dn / STEP) % (_n - 1)
+		dn += 84.0 + _rng.randf() * 44.0
+		if _corner[inn]:
+			continue
+		if _rng.randf() < 0.78:
+			_container_block(inn, _inner, 17.0)
+			if _rng.randf() < 0.55:
+				_container_block(inn, _inner, 25.0)
 
 func _snow_dressing() -> void:
 	var prop: TrackGen.Buf = _buf("prop")
