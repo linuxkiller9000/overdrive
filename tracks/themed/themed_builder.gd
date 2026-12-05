@@ -61,7 +61,7 @@ func _ready() -> void:
 		_rain_fx()
 	if theme == "snowy":
 		_snow_fx()
-	if theme == "desert":
+	if theme == "desert" and _dust_enabled:
 		_dust_fx()
 
 # ---------------------------------------------------------------------------
@@ -688,8 +688,21 @@ var _snow: CPUParticles = null
 var _dust: CPUParticles = null
 var _dust_lift: Array = []
 var _dust_haze: CPUParticles = null
-# true: large slow wisps plus a ground haze. false: the velocity-aligned streak sheet from 85b2f44,
-# kept so the two can be rendered at the same frame and compared before one is chosen.
+# PARKED (not shipped, not deleted). Two rounds of desert dust were built and neither read on screen,
+# so the whole effect sits behind _dust_enabled = false until there is a better idea.
+#
+# What was tried, and why it did not read:
+# - Round one, a soft near-square billboard at low alpha: read as countable orbs, not sand.
+# - Round two, wide and low quads (6 x 0.8 m, emission box 26 x 0.5 x 14 m at road level, BLEND_MODE_MIX
+#   because additive dust reads as light, albedo 0.80/0.64/0.44 at alpha 0.11): read as thin drizzle,
+#   not sand in the air.
+# - Round two alt, sheets aligned to apparent velocity (85b2f44): same drizzle read.
+# - Round two alt, large slow wisps plus a ground haze (haze 4.5 x 0.6 m at alpha 0.07): too subtle to
+#   notice unless you are told it is there, so it is per-frame work on the phone for nothing. One wisp
+#   also came near the near plane and showed as an orange artefact bottom right of frame.
+# Both variants are kept so a future attempt starts from here. _dust_wisps selects between them:
+# true = wisps plus haze, false = the velocity-aligned streak sheet.
+var _dust_enabled: bool = false
 var _dust_wisps: bool = true
 
 func _rain_fx() -> void:
