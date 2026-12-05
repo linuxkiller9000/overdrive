@@ -59,6 +59,8 @@ func _ready() -> void:
 	_assemble()
 	if theme == "rainy" or theme == "docks":
 		_rain_fx()
+	if theme == "snowy":
+		_snow_fx()
 
 # ---------------------------------------------------------------------------
 # themes
@@ -680,6 +682,7 @@ func _vegetation() -> void:
 			TrackGen.tree(prop, leaf, pos, (0.9 + _rng.randf() * 0.8) if big else (0.3 + _rng.randf() * 0.3), _rng, big and _rng.randf() < 0.55)
 
 var _rain: CPUParticles = null
+var _snow: CPUParticles = null
 
 func _rain_fx() -> void:
 	# falling rain: thin short streaks, dense and fast, slight slant, in a tight box
@@ -705,13 +708,78 @@ func _rain_fx() -> void:
 	_rain = rain
 	set_process(true)
 
+func _snow_fx() -> void:
+	# falling snow: slow drifting flakes in a box above the camera. Snow falls at roughly one to
+	# two metres a second, so the velocity is slow and gravity is nearly off; the drift and the
+	# per-flake size variation are what stop it reading as a uniform curtain.
+	# The box sits around the camera and the flakes fall through the whole view, which is what puts
+	# snow low in the frame as well as in the sky. A flake that drifts within two metres of the lens is
+	# faded out in the shader (near_kill / near_fade), because a particle 20 cm from the camera draws
+	# at full size and paints a block across the frame.
+	# Tiered off the same particle budget the rain uses.
+	var snow: CPUParticles = CPUParticles.new()
+	snow.name = "SnowParticles"
+	snow.amount = Settings.get_particle_budget() * 40
+	snow.lifetime = 6.0
+	snow.emission_shape = CPUParticles.EMISSION_SHAPE_BOX
+	snow.emission_box_extents = Vector3(14.0, 4.0, 14.0)
+	snow.direction = Vector3(0.20, -1.0, 0.12)
+	snow.spread = 14.0
+	snow.gravity = Vector3(0.0, -0.25, 0.0)
+	snow.initial_velocity = 1.6
+	snow.initial_velocity_random = 0.5
+	snow.scale_amount = 1.0
+	snow.scale_amount_random = 0.6
+		# local_coords true: the flakes ride with the camera node instead of being left behind in world
+	# space. With world-space flakes and a camera doing 9 m/s (67 m/s at 240 km/h) the emission box
+	# outruns its own snow and only the last second of it is ever on screen, which is why the field
+	# measured dense in the numbers and looked like eight flakes.
+	snow.local_coords = true
+	var mesh: QuadMesh = QuadMesh.new()
+	mesh.size = Vector2(0.075, 0.075)
+	var mat: SpatialMaterial = SpatialMaterial.new()
+	mat.flags_unshaded = true
+	mat.params_billboard_mode = SpatialMaterial.BILLBOARD_ENABLED
+	mat.flags_transparent = true
+	mat.albedo_color = Color(0.96, 0.98, 1.0, 0.7)
+	mat.albedo_texture = _flake_tex()
+	mesh.material = mat
+	snow.mesh = mesh
+	add_child(snow)
+	_snow = snow
+	set_process(true)
+
+func _flake_tex() -> ImageTexture:
+	# soft radial alpha, generated rather than shipped: one 32x32 texture, no new dependency,
+	# no import step, so a flake reads as a dot instead of a hard-edged white square.
+	var img: Image = Image.new()
+	img.create(32, 32, false, Image.FORMAT_RGBA8)
+	img.lock()
+	for y in range(32):
+		for x in range(32):
+			var dx: float = (float(x) + 0.5) / 16.0 - 1.0
+			var dy: float = (float(y) + 0.5) / 16.0 - 1.0
+			var d: float = sqrt(dx * dx + dy * dy)
+			# solid core with a short soft edge: a fully soft falloff made the flakes read as
+			# nothing at all on a pale overcast sky, a hard edge made them read as white squares.
+			var a: float = clamp((1.0 - clamp(d, 0.0, 1.0)) * 2.4, 0.0, 1.0)
+			img.set_pixel(x, y, Color(1.0, 1.0, 1.0, a))
+	img.unlock()
+	var tex: ImageTexture = ImageTexture.new()
+	tex.create_from_image(img, 0)
+	return tex
+
 func _process(_delta: float) -> void:
-	if _rain == null:
+	if _rain == null and _snow == null:
 		set_process(false)
 		return
 	var cam: Camera = get_viewport().get_camera()
-	if cam != null:
+	if cam == null:
+		return
+	if _rain != null:
 		_rain.global_transform.origin = cam.global_transform.origin + Vector3(0.0, 15.0, 0.0)
+	if _snow != null:
+		_snow.global_transform.origin = cam.global_transform.origin + Vector3(0.0, 9.0, 0.0)
 
 func _conifer(buf: TrackGen.Buf, pos: Vector3, s: float) -> void:
 	# spruce: trunk plus four stacked 7-sided cones, snow lying on the upper side of each
