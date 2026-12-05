@@ -323,12 +323,19 @@ func _theme_mats() -> void:
 	# still only ~74% mixed where the sky dome cuts the water off, leaving a teal strip at the horizon.
 	# The haze now completes at the look's fog_end (600 m on coastal), and its far colour is halfway
 	# to the sky horizon colour, which is what the dome shows just above the water edge.
-	sh.code = "shader_type spatial;\nrender_mode unshaded;\nuniform vec4 deep : hint_color;\nuniform vec4 shallow : hint_color;\nuniform vec4 haze : hint_color;\nuniform vec4 haze_top : hint_color;\nuniform float haze_scale = 1.35;\nvarying vec3 wpos;\nvarying vec3 cpos;\nvoid vertex() {\n\twpos = (WORLD_MATRIX * vec4(VERTEX, 1.0)).xyz;\n\tcpos = CAMERA_MATRIX[3].xyz;\n}\nvoid fragment() {\n\tfloat d = length(wpos - cpos);\n\tvec3 c = mix(deep.rgb, shallow.rgb, smoothstep(40.0, 500.0, d));\n\tfloat h = clamp((1.0 - exp(-d / 420.0)) * haze_scale, 0.0, 1.0);\n\tc = mix(c, mix(haze.rgb, haze_top.rgb, h), h);\n\tALBEDO = c;\n}\n"
+	sh.code = "shader_type spatial;\nrender_mode unshaded;\nuniform vec4 deep : hint_color;\nuniform vec4 shallow : hint_color;\nuniform vec4 haze : hint_color;\nuniform vec4 haze_top : hint_color;\nuniform vec4 sun_color : hint_color;\nuniform vec3 sun_dir = vec3(0.3, 0.4, 0.8);\nuniform float haze_scale = 1.35;\nuniform vec4 glint_col : hint_color;\nuniform float glitter = 1.0;\nvarying vec3 wpos;\nvarying vec3 cpos;\nfloat hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\nfloat vnoise(vec2 p) {\n\tvec2 i = floor(p);\n\tvec2 f = fract(p);\n\tf = f * f * (3.0 - 2.0 * f);\n\treturn mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);\n}\nvoid vertex() {\n\twpos = (WORLD_MATRIX * vec4(VERTEX, 1.0)).xyz;\n\tcpos = CAMERA_MATRIX[3].xyz;\n}\nvoid fragment() {\n\tfloat d = length(wpos - cpos);\n\tvec3 c = mix(deep.rgb, shallow.rgb, smoothstep(40.0, 500.0, d));\n\tfloat h = clamp((1.0 - exp(-d / 420.0)) * haze_scale, 0.0, 1.0);\n\tc = mix(c, mix(haze.rgb, haze_top.rgb, h), h);\n\tvec3 vd = normalize(wpos - cpos);\n\tvec3 rd = reflect(vd, vec3(0.0, 1.0, 0.0));\n\tvec3 sd = normalize(sun_dir);\n\tfloat fres = pow(1.0 - abs(vd.y), 3.0);\n\tfloat lobe = pow(max(dot(normalize(vec3(rd.x, 0.0, rd.z)), normalize(vec3(sd.x, 0.0, sd.z))), 0.0), 3.0);\n\tfloat g = pow(max(dot(rd, sd), 0.0), 20.0);\n\tfloat cell = 0.6 + d * 0.022;\n\tfloat n = vnoise(wpos.xz / cell + vec2(TIME * 0.07, TIME * 0.11));\n\tfloat sp = smoothstep(0.50, 0.90, n);\n\tc += glint_col.rgb * (fres * (0.14 + lobe * 0.55 + g * 1.5) * sp);\n\tALBEDO = c;\n}"
 	w.shader = sh
 	w.set_shader_param("deep", Color(0.02, 0.22, 0.38))
 	w.set_shader_param("shallow", Color(0.10, 0.38, 0.50))
 	w.set_shader_param("haze", look.fog_color)
 	w.set_shader_param("haze_top", look.fog_color.linear_interpolate(look.sky_horizon, 0.5))
+	w.set_shader_param("sun_color", look.sun_color)
+	w.set_shader_param("glint_col", look.sun_color.linear_interpolate(look.sky_horizon, 0.55))
+	# the glitter path sits where the water mirrors the sun, so the shader needs the real
+	# light direction rather than a guess
+	var sdl: DirectionalLight = get_node_or_null("DirectionalLight") as DirectionalLight
+	if sdl != null:
+		w.set_shader_param("sun_dir", sdl.transform.basis.z)
 	_M["water"] = w
 
 # profile: list of [lat, height, material, step]; first entry is the road side edge
