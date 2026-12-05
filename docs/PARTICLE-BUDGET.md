@@ -54,6 +54,6 @@ Caveats that matter when reading this table:
 
 Only 2 cars (low), 3 (medium) or 4 (high) may smoke at the same moment, however many slide. The player always
 holds a slot (the oldest AI car is bumped if the slots are full). Hard worst case of live smoke puffs:
-low 2 x 2 wheels x 40 = 160, medium 3 x 2 x 128 = 768 is NOT reached because the pool is max(40, budget*2) = 128
-only at medium budget 64, so 768; high 4 x 2 x 256 = 2048. Skid ribbons are separate and already capped at 24 draw calls.
+low 2 cars x 2 wheels x 40 = 160, medium 3 x 2 x 128 = 768, high 4 x 2 x 256 = 2048.
+Skid ribbons are separate and already capped at 24 draw calls.
 Phone frame time with this cap is NOT measured (no phone here, llvmpipe numbers are not valid).
