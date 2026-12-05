@@ -925,6 +925,35 @@ func _container_block(i: int, side: float, lat0: float) -> void:
 				pos.y = _gy(i, side, lat) + float(hk) * 2.6
 				_container(pos, _fwd[i], _right(i), c)
 
+func _yard_gantry(i: int, side: float, lat0: float, col: Color) -> void:
+	# portal frame straddling the yard stacks. From the car this reads as a working port at any
+	# distance, and it breaks the skyline, which a painted facade cannot do.
+	var prop: TrackGen.Buf = _buf("prop")
+	var f: Vector3 = _fwd[i]
+	var r: Vector3 = _right(i) * side
+	var bs: Basis = Basis(r, Vector3.UP, -f)
+	var gy: float = _gy(i, side, lat0 + 6.5)
+	var lt: Color = col.lightened(0.12)
+	var dk: Color = col.darkened(0.3)
+	for a in [-11.0, 11.0]:
+		for b in [0.0, 13.0]:
+			var lp: Vector3 = _pts[i] + r * (lat0 + b) + f * a
+			lp.y = gy
+			TrackGen.box(prop, lp + Vector3(0, 7.0, 0), bs, Vector3(1.1, 14.0, 1.1), col)
+	for b2 in [0.0, 13.0]:
+		var tp: Vector3 = _pts[i] + r * (lat0 + b2)
+		tp.y = gy + 14.4
+		TrackGen.box(prop, tp, bs, Vector3(23.0, 1.0, 1.4), lt)
+	for a2 in [-11.0, 11.0]:
+		var tp2: Vector3 = _pts[i] + r * (lat0 + 6.5) + f * a2
+		tp2.y = gy + 14.4
+		TrackGen.box(prop, tp2, bs, Vector3(1.2, 1.0, 14.0), lt)
+	var tr: Vector3 = _pts[i] + r * (lat0 + 6.5)
+	tr.y = gy + 13.1
+	TrackGen.box(prop, tr, bs, Vector3(3.2, 1.6, 3.2), dk)
+	TrackGen.box(prop, tr + Vector3(0, -1.9, 0), bs, Vector3(0.5, 2.2, 0.5), dk)
+	TrackGen.box(prop, tr + Vector3(0, -3.2, 0), bs, Vector3(1.7, 0.9, 1.7), col.darkened(0.45))
+
 func _warehouse(i: int, side: float, lat: float, w: float, dep: float, h: float, col: Color) -> void:
 	var prop: TrackGen.Buf = _buf("prop")
 	var f: Vector3 = _fwd[i]
@@ -953,6 +982,13 @@ func _warehouse(i: int, side: float, lat: float, w: float, dep: float, h: float,
 		var voff: float = (float(vk) - 0.5) * w * 0.5
 		TrackGen.box(prop, pos + f * voff + Vector3(0, h + 3.0, 0), bs, Vector3(2.6, 1.0, 3.2), col.darkened(0.4))
 		TrackGen.box(prop, pos + f * voff + Vector3(0, h + 3.6, 0), bs, Vector3(1.8, 0.4, 2.4), Color(0.52, 0.54, 0.56))
+	# canopy row over the loading bays and three tall roof stacks: outline against the sky,
+	# which is what a shed reads as from a car, unlike anything painted on the facade
+	TrackGen.box(prop, pos - r * side * (dep * 0.5 + 1.7) + Vector3(0, 5.2, 0), bs, Vector3(3.6, 0.32, w * 0.94), col.darkened(0.25))
+	for sk in range(3):
+		var soff: float = (float(sk) - 1.0) * w * 0.28
+		TrackGen.box(prop, pos + f * soff + Vector3(0, h + 4.4, 0), bs, Vector3(2.2, 3.4, 2.2), col.darkened(0.35))
+		TrackGen.box(prop, pos + f * soff + Vector3(0, h + 6.2, 0), bs, Vector3(2.6, 0.3, 2.6), Color(0.44, 0.46, 0.48))
 
 func _crane(i: int, side: float, col: Color) -> void:
 	var prop: TrackGen.Buf = _buf("prop")
@@ -1073,6 +1109,37 @@ func _docks_dressing() -> void:
 			_container_block(inn, _inner, 17.0)
 			if _rng.randf() < 0.55:
 				_container_block(inn, _inner, 25.0)
+	# gantry cranes over the yard stacks, where the race camera passes them
+	for gs in [74.0, 660.0]:
+		var ig: int = int(gs / STEP) % (_n - 1)
+		if not _corner[ig]:
+			_yard_gantry(ig, _inner, 17.0, Color(0.60, 0.64, 0.68))
+	# apron: drums and crates by the barrier plus painted yard lines, so the grey plane
+	# between the barrier and the stacks is not blank
+	var dd: float = 40.0
+	while dd < _len - 40.0:
+		var idd: int = int(dd / STEP) % (_n - 1)
+		dd += 21.0 + _rng.randf() * 27.0
+		if _corner[idd]:
+			continue
+		var sd3: float = _inner if _rng.randf() < 0.6 else -_inner
+		var latd: float = 13.1 + _rng.randf() * 2.2
+		var dbs: Basis = Basis(_right(idd), Vector3.UP, -_fwd[idd])
+		var cnt: int = 2 + int(_rng.randf() * 4.0)
+		for k in range(cnt):
+			var dp2: Vector3 = _pts[idd] + _right(idd) * sd3 * latd + _fwd[idd] * (float(k) * 0.95 - 1.4)
+			dp2.y = _gy(idd, sd3, latd)
+			var dcol: Color = [Color(0.30, 0.34, 0.24), Color(0.46, 0.28, 0.16), Color(0.22, 0.30, 0.40)][k % 3]
+			TrackGen.box(prop, dp2 + Vector3(0, 0.45, 0), dbs, Vector3(0.85, 0.9, 0.85), dcol)
+	var dl: float = 30.0
+	while dl < _len - 40.0:
+		var idl: int = int(dl / STEP) % (_n - 1)
+		dl += 34.0
+		if _corner[idl]:
+			continue
+		var lb: Vector3 = _pts[idl] + _right(idl) * _inner * 17.0
+		lb.y = _gy(idl, _inner, 17.0) + 0.02
+		TrackGen.rect(line, lb, _fwd[idl], _right(idl), 13.0, 0.14, 0.012, Color(0.76, 0.76, 0.72))
 
 func _snow_dressing() -> void:
 	var prop: TrackGen.Buf = _buf("prop")
