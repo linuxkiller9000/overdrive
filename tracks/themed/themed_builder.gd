@@ -354,9 +354,11 @@ func _profiles() -> void:
 		var mt: Array = [
 			[9.0, 0.0, "sh", 1], [10.8, 0.12, "verge", 1], [BARRIER, 0.55, "snow", 1],
 			[18.0, 0.3, "snow", 1], [32.0, 2.0, "snow", 1], [52.0, 8.0, "snow", 1],
-			[70.0, 20.0, "snow", 1], [90.0, 36.0, "rock", 2], [140.0, 70.0, "rock", 3]]
-		_P[-1.0] = {"pts": mt, "amp": 7.0, "l0": 22.0, "l1": 80.0}
-		_P[1.0] = {"pts": mt, "amp": 6.0, "l0": 22.0, "l1": 80.0}
+			[70.0, 20.0, "snow", 1], [92.0, 38.0, "rock", 2], [118.0, 54.0, "rock", 3],
+			[150.0, 74.0, "snow", 3], [186.0, 56.0, "rock", 4], [246.0, 102.0, "rock", 5],
+			[320.0, 140.0, "snow", 6]]
+		_P[-1.0] = {"pts": mt, "amp": 16.0, "l0": 70.0, "l1": 150.0}
+		_P[1.0] = {"pts": mt, "amp": 16.0, "l0": 70.0, "l1": 150.0}
 		return
 	if theme == "desert":
 		var wall: Array = [
@@ -504,6 +506,9 @@ func _seg(buf: TrackGen.Buf, side: float, i0: int, i1: int, step: int, a: Array,
 # ---------------------------------------------------------------------------
 var _ground_keys: Array = ["asph", "sh", "kerb", "ckerb", "verge", "grass", "hill", "rock", "sand", "dune", "mesa", "snow", "city", "apron"]
 var _noncollide: Array = []
+# ground bands that start at or beyond this lat are scenery only: drawn, but not in the collision mesh
+const COL_LAT: float = 140.0
+var _nocol: Dictionary = {}
 
 func _build_ground() -> void:
 	_profiles()
@@ -537,7 +542,15 @@ func _build_ground() -> void:
 			var mk: String = b[2]
 			var us: float = 1.0 / 8.0
 			_band = (mk == "rock" or mk == "mesa") and theme == "desert"
-			_seg(_buf(mk), side, i0, i1, int(b[3]), a, b, Color(1, 1, 1), us, 0.16, P)
+			var gb: TrackGen.Buf = _buf(mk)
+			var gv0: int = gb.v.size()
+			_seg(gb, side, i0, i1, int(b[3]), a, b, Color(1, 1, 1), us, 0.16, P)
+			# collision covers the ground within COL_LAT of the road; the bands beyond it are
+			# scenery the car can never reach, so they are drawn but kept out of the collision mesh
+			if a[0] >= COL_LAT:
+				if not _nocol.has(mk):
+					_nocol[mk] = []
+				_nocol[mk].append(Vector2(gv0, gb.v.size()))
 	_band = false
 	# collision: everything within 140 m of the road
 	_ground_collision()
@@ -1219,7 +1232,21 @@ func _assemble() -> void:
 		root.add_child(mi)
 		tris += bf.v.size() / 3
 		if key in _ground_keys:
-			faces.append_array(bf.v)
+			if _nocol.has(key):
+				# PoolVector3Array has no subarray() in Godot 3, so copy the collidable runs vertex by vertex
+				var vi: int = 0
+				var vn: int = bf.v.size()
+				for r in _nocol[key]:
+					var rs: int = int(r.x)
+					while vi < rs:
+						faces.append(bf.v[vi])
+						vi += 1
+					vi = int(r.y)
+				while vi < vn:
+					faces.append(bf.v[vi])
+					vi += 1
+			else:
+				faces.append_array(bf.v)
 	faces.append_array(_col.v)
 	var sb: StaticBody = StaticBody.new()
 	sb.name = "TrackCollision"
