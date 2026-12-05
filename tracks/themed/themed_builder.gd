@@ -315,13 +315,17 @@ func _theme_mats() -> void:
 	var w: ShaderMaterial = ShaderMaterial.new()
 	var sh: Shader = Shader.new()
 	# unshaded: fog in GLES2 is per vertex and a 6 km quad has 4 of them, so the haze is mixed
-	# here per fragment instead. Far water becomes exactly the fog colour, so it meets the sky.
-	sh.code = "shader_type spatial;\nrender_mode unshaded;\nuniform vec4 deep : hint_color;\nuniform vec4 shallow : hint_color;\nuniform vec4 haze : hint_color;\nuniform float far_d = 1300.0;\nvoid fragment() {\n\tfloat d = length(VERTEX);\n\tvec3 c = mix(deep.rgb, shallow.rgb, smoothstep(40.0, 500.0, d));\n\tc = mix(c, haze.rgb, clamp(1.0 - exp(-d / 420.0), 0.0, 1.0));\n\tALBEDO = c;\n}\n"
+	# here per fragment instead. The distance must be to the camera, not to the quad's own origin:
+	# the quad is fixed in the world, so object space distance made the haze a static blob that was
+	# still only ~74% mixed where the sky dome cuts the water off, leaving a teal strip at the horizon.
+	# The haze now completes at the look's fog_end (600 m on coastal), and its far colour is halfway
+	# to the sky horizon colour, which is what the dome shows just above the water edge.
+	sh.code = "shader_type spatial;\nrender_mode unshaded;\nuniform vec4 deep : hint_color;\nuniform vec4 shallow : hint_color;\nuniform vec4 haze : hint_color;\nuniform vec4 haze_top : hint_color;\nuniform float haze_scale = 1.35;\nvarying vec3 wpos;\nvarying vec3 cpos;\nvoid vertex() {\n\twpos = (WORLD_MATRIX * vec4(VERTEX, 1.0)).xyz;\n\tcpos = CAMERA_MATRIX[3].xyz;\n}\nvoid fragment() {\n\tfloat d = length(wpos - cpos);\n\tvec3 c = mix(deep.rgb, shallow.rgb, smoothstep(40.0, 500.0, d));\n\tfloat h = clamp((1.0 - exp(-d / 420.0)) * haze_scale, 0.0, 1.0);\n\tc = mix(c, mix(haze.rgb, haze_top.rgb, h), h);\n\tALBEDO = c;\n}\n"
 	w.shader = sh
 	w.set_shader_param("deep", Color(0.02, 0.22, 0.38))
 	w.set_shader_param("shallow", Color(0.10, 0.38, 0.50))
 	w.set_shader_param("haze", look.fog_color)
-	w.set_shader_param("far_d", look.fog_end)
+	w.set_shader_param("haze_top", look.fog_color.linear_interpolate(look.sky_horizon, 0.5))
 	_M["water"] = w
 
 # profile: list of [lat, height, material, step]; first entry is the road side edge
