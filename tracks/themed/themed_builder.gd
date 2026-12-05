@@ -223,13 +223,15 @@ func _theme_mats() -> void:
 		_M["apron"] = _ground_mat(101, Color(0.28, 0.28, 0.28), Color(0.40, 0.40, 0.39), Color(0.36, 0.34, 0.31), 0.4, 0.12, 9.0, 0.42)
 		_M["ckerb"] = TrackGen.mat_color(Color(0.60, 0.60, 0.59), 0.7, 0.0, true)
 		var dpud: SpatialMaterial = SpatialMaterial.new()
-		dpud.albedo_color = Color(1, 1, 1)
+		# damp patches, not white smears: the bright centred vertex colour plus emission used
+		# to blow out against the grey tarmac and read as an artifact at racing speed
+		dpud.albedo_color = Color(0.52, 0.54, 0.57)
 		dpud.vertex_color_use_as_albedo = true
 		dpud.flags_transparent = true
 		dpud.roughness = 0.1
 		dpud.emission_enabled = true
-		dpud.emission = Color(0.22, 0.25, 0.28)
-		dpud.emission_energy = 0.7
+		dpud.emission = Color(0.18, 0.20, 0.22)
+		dpud.emission_energy = 0.12
 		dpud.params_cull_mode = SpatialMaterial.CULL_DISABLED
 		_M["pud"] = dpud
 		var dlamp: SpatialMaterial = SpatialMaterial.new()
@@ -1110,10 +1112,10 @@ func _docks_dressing() -> void:
 			if _rng.randf() < 0.55:
 				_container_block(inn, _inner, 25.0)
 	# gantry cranes over the yard stacks, where the race camera passes them
-	for gs in [74.0, 660.0]:
+	for gs in [50.0, 660.0]:
 		var ig: int = int(gs / STEP) % (_n - 1)
 		if not _corner[ig]:
-			_yard_gantry(ig, _inner, 17.0, Color(0.60, 0.64, 0.68))
+			_yard_gantry(ig, _inner, 17.0, Color(0.20, 0.22, 0.25))
 	# apron: drums and crates by the barrier plus painted yard lines, so the grey plane
 	# between the barrier and the stacks is not blank
 	var dd: float = 40.0
