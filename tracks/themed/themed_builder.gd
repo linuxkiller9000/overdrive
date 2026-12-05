@@ -221,10 +221,6 @@ func _theme_mats() -> void:
 		# wet concrete apron under everything, damp dark asphalt, sodium mast lamps, harbour water
 		_M["asph"] = TrackGen.mat_tex(TrackGen.road_tex(), Vector3(1, 1.0 / 30.0, 1), 0.38, true, true)
 		_M["apron"] = _ground_mat(101, Color(0.28, 0.28, 0.28), Color(0.40, 0.40, 0.39), Color(0.36, 0.34, 0.31), 0.4, 0.12, 9.0, 0.42)
-		# the apron is a flat plane to the horizon: anisotropic filtering on it cost 3 to 10x frame time
-		# on the software renderer, so plain trilinear mipmaps here
-		var apt: Texture = (_M["apron"] as SpatialMaterial).albedo_texture
-		apt.flags = apt.flags & ~8
 		_M["ckerb"] = TrackGen.mat_color(Color(0.60, 0.60, 0.59), 0.7, 0.0, true)
 		var dpud: SpatialMaterial = SpatialMaterial.new()
 		dpud.albedo_color = Color(1, 1, 1)
