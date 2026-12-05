@@ -31,11 +31,11 @@ func _ready() -> void:
 	_mat.flags_transparent = true
 	_mat.vertex_color_use_as_albedo = true
 	_mat.params_cull_mode = SpatialMaterial.CULL_DISABLED
-	_mat.albedo_color = Color(0.02, 0.02, 0.025, 1.0)
+	_mat.albedo_color = Color(1.0, 1.0, 1.0, 1.0)
 
 # stream: one id per wheel of one car. pos/normal: where the tyre meets the road.
 # right: unit vector across the tyre. width: ribbon width in metres. strength 0..1 darkness.
-func lay(stream: int, pos: Vector3, normal: Vector3, right: Vector3, width: float, strength: float) -> void:
+func lay(stream: int, pos: Vector3, normal: Vector3, right: Vector3, width: float, strength: float, tint: Color = Color(0.02, 0.02, 0.025)) -> void:
 	var st: Dictionary = _streams.get(stream, {})
 	var p: Vector3 = pos + normal * LIFT
 	if st.empty() or not st["has"]:
@@ -57,8 +57,8 @@ func lay(stream: int, pos: Vector3, normal: Vector3, right: Vector3, width: floa
 	var ra: Vector3 = st["right"]
 	var wa: float = float(st["lastw"]) * 0.5
 	var wb: float = width * 0.5
-	var col_edge: Color = Color(1, 1, 1, 0.0)
-	var col_mid: Color = Color(1, 1, 1, 0.62 * clamp(strength, 0.0, 1.0))
+	var col_edge: Color = Color(tint.r, tint.g, tint.b, 0.0)
+	var col_mid: Color = Color(tint.r, tint.g, tint.b, clamp(strength, 0.0, 1.0))
 	var a_l: Vector3 = a - ra * wa
 	var a_c: Vector3 = a
 	var a_r: Vector3 = a + ra * wa

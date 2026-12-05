@@ -41,9 +41,10 @@ Caveats that matter when reading this table:
 
 ## Tyre smoke and skid marks (v0.7.48)
 
-- Tyre smoke: two CPUParticles per car (one per rear wheel), pool `max(14, budget*3/4)` each, so 18 at low,
-  48 at medium, 96 at high, lifetime 1.5 s, only while a car slides. Grey puff texture generated at runtime,
-  normal blend, vertex colour alpha fade.
+- Tyre smoke: two CPUParticles per car (one per rear wheel), pool `max(40, budget*2)` each, so 80 per car at low,
+  128 at medium, 256 at high (v0.7.49), lifetime 1.3 s, only while a car slides. World-space puffs (they stay where the
+  tyre left them and trail), damping 2.2. Lumpy puff texture generated at runtime, normal blend, vertex colour alpha fade.
+  Colour and alpha per surface: grey tarmac, wet spray, white snow spray, warm desert dust (group surface_<theme>).
 - Skid marks: `vfx/skid_marks.gd`, one shared node per scene. Ribbons per grounded rear wheel, built in chunks
   of 36 segments, one new segment per 0.45 m of sliding, only the chunk being filled is rebuilt. Pool of 24
   chunks for the whole scene (all cars share it), oldest recycled, so at most 24 extra draw calls and about

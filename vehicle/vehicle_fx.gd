@@ -19,6 +19,10 @@ var boom_flash: CPUParticles       # takedown: white-orange light flash
 var absorb_burst: CPUParticles     # shield absorbs a hit: blue spray
 var ring: MeshInstance             # ground shockwave ring
 var _skids: Node = null            # shared SkidMarks node for the whole scene
+var _surface_done: bool = false
+var _skid_tint: Color = Color(0.02, 0.02, 0.025)
+var _skid_alpha: float = 0.62
+var _skid_width: float = 0.34
 var debug_force_marking: bool = false   # dev harness only: pretend the car is sliding
 var _prev_nitro_state: int = NitroSystem.State.IDLE
 var _flash_rect: ColorRect = null
@@ -174,11 +178,13 @@ func _make_glow_particles(col: Color, lifetime_s: float, vel: float, quad: float
 func _make_smoke() -> CPUParticles:
 	var p: CPUParticles = CPUParticles.new()
 	p.emitting = false
-	p.lifetime = 1.5
-	p.initial_velocity = 1.4
-	p.direction = Vector3(0.0, 0.25, 1.0)   # back and a little up
-	p.spread = 35.0
-	p.gravity = Vector3(0.0, 0.9, 0.0)      # hot air lifts the puff
+	p.lifetime = 1.3
+	p.local_coords = false                  # puffs stay where the tyre left them, so the car drags a plume
+	p.initial_velocity = 1.6
+	p.damping = 2.2                         # and stop dead instead of riding along
+	p.direction = Vector3(0.0, 0.3, 1.0)    # back and a little up, in the car's frame at the moment of spawn
+	p.spread = 40.0
+	p.gravity = Vector3(0.0, 0.7, 0.0)      # hot air lifts the puff
 	p.angle = 180.0
 	p.angle_random = 1.0
 	p.angular_velocity = 25.0
@@ -193,7 +199,7 @@ func _make_smoke() -> CPUParticles:
 	ramp.set_color(1, Color(1, 1, 1, 0.0))
 	p.color_ramp = ramp
 	var mesh: QuadMesh = QuadMesh.new()
-	mesh.size = Vector2(1.5, 1.5)
+	mesh.size = Vector2(2.3, 2.3)
 	var mat: SpatialMaterial = SpatialMaterial.new()
 	mat.flags_unshaded = true
 	mat.flags_transparent = true
@@ -307,8 +313,8 @@ func apply_quality_budget() -> void:
 	var budget: int = Settings.get_particle_budget()
 	sparks.amount = max(8, budget / 2)
 	drift_sparks.amount = max(8, budget / 2)
-	tire_smoke.amount = max(14, budget * 3 / 4)
-	tire_smoke_r.amount = max(14, budget * 3 / 4)
+	tire_smoke.amount = max(40, budget * 2)
+	tire_smoke_r.amount = max(40, budget * 2)
 	exhaust_flames.amount = max(10, budget / 2)
 	flame_core.amount = max(6, budget / 3)
 	nitro_streaks.amount = max(8, budget / 2)
@@ -381,7 +387,44 @@ func trigger_explosion() -> void:
 	ring.visible = true
 	_ring_t = 0.0
 
+func _resolve_surface() -> void:
+	# What the car is driving on decides how its tyres mark and smoke. The themed track builder
+	# puts its scene root in the group surface_<theme>; anything else (the neon tracks) is plain tarmac.
+	_surface_done = true
+	var t: SceneTree = get_tree()
+	var smoke_col: Color = Color(0.86, 0.87, 0.89)
+	var smoke_a: float = 0.42
+	var smoke_scale: float = 1.0
+	if t.get_nodes_in_group("surface_snowy").size() > 0:
+		_skid_tint = Color(0.50, 0.55, 0.63)    # packed, rutted snow: a darker grey-blue track
+		_skid_alpha = 0.50
+		_skid_width = 0.40
+		smoke_col = Color(1.0, 1.0, 1.0)         # white spray
+		smoke_a = 0.55
+	elif t.get_nodes_in_group("surface_desert").size() > 0:
+		_skid_tint = Color(0.62, 0.48, 0.30)    # scuffed, dust-covered track
+		_skid_alpha = 0.40
+		_skid_width = 0.38
+		smoke_col = Color(0.88, 0.72, 0.48)      # warm dust
+		smoke_a = 0.55
+		smoke_scale = 1.35
+	elif t.get_nodes_in_group("surface_rainy").size() > 0 or t.get_nodes_in_group("surface_docks").size() > 0:
+		_skid_tint = Color(0.01, 0.012, 0.02)   # wet tarmac: darker, softer
+		_skid_alpha = 0.46
+		smoke_col = Color(0.78, 0.82, 0.88)      # spray more than smoke
+		smoke_a = 0.30
+	for sp in [tire_smoke, tire_smoke_r]:
+		var m: Mesh = (sp as CPUParticles).mesh
+		(m.material as SpatialMaterial).albedo_color = smoke_col
+		var g: Gradient = Gradient.new()
+		g.set_color(0, Color(1, 1, 1, smoke_a))
+		g.set_color(1, Color(1, 1, 1, 0.0))
+		(sp as CPUParticles).color_ramp = g
+		(sp as CPUParticles).scale_amount = smoke_scale
+
 func _lay_skids(marking: bool) -> void:
+	if marking and not _surface_done:
+		_resolve_surface()
 	# Real tyre marks: one ribbon per grounded rear wheel, laid where the tyre touches the road.
 	var car: Node = get_parent()
 	if car == null:
@@ -408,6 +451,6 @@ func _lay_skids(marking: bool) -> void:
 		var sid: int = base + side
 		side += 1
 		if marking and w.is_grounded:
-			_skids.lay(sid, w.contact_point, w.contact_normal, right, 0.34, 1.0)
+			_skids.lay(sid, w.contact_point, w.contact_normal, right, _skid_width, _skid_alpha, _skid_tint)
 		else:
 			_skids.release(sid)

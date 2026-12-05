@@ -45,6 +45,7 @@ func _init() -> void:
 	add_to_group("track_look")
 
 func _ready() -> void:
+	add_to_group("surface_" + theme)
 	_rng.seed = 90210
 	_prng.seed = 5150
 	_cfg = _theme_cfg()
