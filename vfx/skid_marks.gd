@@ -124,3 +124,24 @@ func _commit(c: Dictionary) -> void:
 	(c["mi"] as MeshInstance).mesh = m
 	# the mesh is rebuilt in world space already, so give it a generous cull box
 	(c["mi"] as MeshInstance).extra_cull_margin = 0.0
+
+# Scene-wide smoke cap. Tyre smoke is the expensive part (a pooled CPUParticles pair per car), so
+# only `cap` cars may smoke at the same time, however many are sliding. The player always gets a
+# slot: if the slots are full the oldest non-player car is bumped. The worst case live puff count
+# is therefore cap * 2 wheels * pool, not cars * 2 * pool.
+var _smoke_slots: Array = []
+
+func smoke_ok(id: int, is_player: bool, cap: int) -> bool:
+	if _smoke_slots.has(id):
+		return true
+	if _smoke_slots.size() < cap:
+		_smoke_slots.append(id)
+		return true
+	if is_player:
+		_smoke_slots.pop_front()
+		_smoke_slots.append(id)
+		return true
+	return false
+
+func smoke_release(id: int) -> void:
+	_smoke_slots.erase(id)

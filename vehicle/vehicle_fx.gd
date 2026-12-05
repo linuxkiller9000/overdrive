@@ -326,8 +326,9 @@ func update_fx(is_drifting: bool, nitro_state: int, rear_pos: Vector3, shield_ac
 	var car: Node = get_parent()
 	if car != null and car.get("speed_kmh") != null:
 		spd = float(car.get("speed_kmh"))
-	tire_smoke.emitting = is_drifting
-	tire_smoke_r.emitting = is_drifting
+	var smoke_on: bool = is_drifting and _smoke_slot_ok()
+	tire_smoke.emitting = smoke_on
+	tire_smoke_r.emitting = smoke_on
 	drift_sparks.emitting = is_drifting and spd > 30.0
 	exhaust_flames.emitting = (nitro_state != NitroSystem.State.IDLE)
 	flame_core.emitting = (nitro_state != NitroSystem.State.IDLE)
@@ -347,6 +348,8 @@ func update_fx(is_drifting: bool, nitro_state: int, rear_pos: Vector3, shield_ac
 		_streak_l.modulate.a = a
 		_streak_r.modulate.a = a
 	_lay_skids(is_drifting)
+	if not is_drifting and _skids != null and is_instance_valid(_skids):
+		_skids.smoke_release(get_instance_id())
 
 func trigger_sparks(local_pos: Vector3) -> void:
 	sparks.translation = local_pos
@@ -387,13 +390,26 @@ func trigger_explosion() -> void:
 	ring.visible = true
 	_ring_t = 0.0
 
+func _smoke_slot_ok() -> bool:
+	# scene-wide cap on cars that smoke at once: 2 at low, 3 at medium, 4 at high
+	var id: int = get_instance_id()
+	if _skids == null or not is_instance_valid(_skids):
+		var found: Array = get_tree().get_nodes_in_group("skid_marks")
+		if found.size() == 0:
+			return true
+		_skids = found[0]
+	var cap: int = 2 if Settings.get_particle_budget() <= 24 else (3 if Settings.get_particle_budget() <= 64 else 4)
+	var car: Node = get_parent()
+	var is_pl: bool = car != null and car.get("is_player") == true
+	return _skids.smoke_ok(id, is_pl, cap)
+
 func _resolve_surface() -> void:
 	# What the car is driving on decides how its tyres mark and smoke. The themed track builder
 	# puts its scene root in the group surface_<theme>; anything else (the neon tracks) is plain tarmac.
 	_surface_done = true
 	var t: SceneTree = get_tree()
-	var smoke_col: Color = Color(0.86, 0.87, 0.89)
-	var smoke_a: float = 0.42
+	var smoke_col: Color = Color(0.72, 0.73, 0.76)
+	var smoke_a: float = 0.38
 	var smoke_scale: float = 1.0
 	if t.get_nodes_in_group("surface_snowy").size() > 0:
 		_skid_tint = Color(0.50, 0.55, 0.63)    # packed, rutted snow: a darker grey-blue track
@@ -454,3 +470,8 @@ func _lay_skids(marking: bool) -> void:
 			_skids.lay(sid, w.contact_point, w.contact_normal, right, _skid_width, _skid_alpha, _skid_tint)
 		else:
 			_skids.release(sid)
+
+func _exit_tree() -> void:
+	# free the scene-wide smoke slot if this car goes away while smoking
+	if _skids != null and is_instance_valid(_skids):
+		_skids.smoke_release(get_instance_id())
