@@ -686,7 +686,7 @@ func _vegetation() -> void:
 var _rain: CPUParticles = null
 var _snow: CPUParticles = null
 var _dust: CPUParticles = null
-var _dust_lift: CPUParticles = null
+var _dust_lift: Array = []
 
 func _rain_fx() -> void:
 	# falling rain: thin short streaks, dense and fast, slight slant, in a tight box
@@ -824,36 +824,39 @@ func _dust_fx() -> void:
 	sheet.mesh = m1
 	add_child(sheet)
 	_dust = sheet
-	# lift: dust off the shoulders, slower and much fainter. This is the part that makes it read as
-	# weather rather than as an effect, so it is tuned first and the sheet is balanced around it.
-	var lift: CPUParticles = CPUParticles.new()
-	lift.name = "DustLift"
-	lift.amount = int(b * 3.0)
-	lift.lifetime = 2.6
-	lift.emission_shape = CPUParticles.EMISSION_SHAPE_BOX
-	lift.emission_box_extents = Vector3(17.0, 0.8, 9.0)
-	lift.direction = Vector3(1.0, 0.25, 0.2)
-	lift.spread = 30.0
-	lift.gravity = Vector3(0.0, 0.25, 0.0)
-	lift.initial_velocity = 2.0
-	lift.initial_velocity_random = 1.0
-	lift.scale_amount = 1.0
-	lift.scale_amount_random = 0.7
-	lift.local_coords = true
-	var m2: QuadMesh = QuadMesh.new()
-	m2.size = Vector2(1.4, 1.4)
-	var s2: SpatialMaterial = SpatialMaterial.new()
-	s2.flags_unshaded = true
-	s2.params_billboard_mode = SpatialMaterial.BILLBOARD_ENABLED
-	s2.flags_transparent = true
-	# warm and thick enough to composite warm over dark tarmac: at alpha 0.16 the blend was mostly
-	# road, which is why the lift came out grey instead of sand.
-	s2.albedo_color = Color(0.88, 0.70, 0.45, 0.30)
-	s2.albedo_texture = tex
-	m2.material = s2
-	lift.mesh = m2
-	add_child(lift)
-	_dust_lift = lift
+	# lift: dust off the shoulders, slower and much fainter. Two systems, one per shoulder, offset
+	# 12 m lateral, because a single box centred on the camera put the dust in a ring around the car
+	# and it read as tyre smoke. Wind through a canyon does not put a cloud over the car: it moves
+	# sand across the floor and lifts dust where it hits the shoulders and the barriers.
+	for side in [-1.0, 1.0]:
+		var lift: CPUParticles = CPUParticles.new()
+		lift.name = "DustLift" + ("L" if side < 0.0 else "R")
+		lift.amount = int(b * 1.5)
+		lift.lifetime = 2.6
+		lift.emission_shape = CPUParticles.EMISSION_SHAPE_BOX
+		lift.emission_box_extents = Vector3(3.5, 0.8, 9.0)
+		lift.direction = Vector3(1.0, 0.25, 0.2)
+		lift.spread = 30.0
+		lift.gravity = Vector3(0.0, 0.25, 0.0)
+		lift.initial_velocity = 2.0
+		lift.initial_velocity_random = 1.0
+		lift.scale_amount = 1.0
+		lift.scale_amount_random = 0.7
+		lift.local_coords = true
+		var m2: QuadMesh = QuadMesh.new()
+		m2.size = Vector2(1.4, 1.4)
+		var s2: SpatialMaterial = SpatialMaterial.new()
+		s2.flags_unshaded = true
+		s2.params_billboard_mode = SpatialMaterial.BILLBOARD_ENABLED
+		s2.flags_transparent = true
+		# warm and thick enough to composite warm over dark tarmac: at alpha 0.16 the blend was mostly
+		# road, which is why the lift came out grey instead of sand.
+		s2.albedo_color = Color(0.88, 0.70, 0.45, 0.30)
+		s2.albedo_texture = tex
+		m2.material = s2
+		lift.mesh = m2
+		add_child(lift)
+		_dust_lift.append(lift)
 	set_process(true)
 
 func _process(_delta: float) -> void:
@@ -872,9 +875,13 @@ func _process(_delta: float) -> void:
 	if _dust != null:
 		_dust.global_transform.basis = cam.global_transform.basis
 		_dust.global_transform.origin = cam.global_transform.origin + Vector3(0.0, -1.6, 0.0)
-	if _dust_lift != null:
-		_dust_lift.global_transform.basis = cam.global_transform.basis
-		_dust_lift.global_transform.origin = cam.global_transform.origin + Vector3(0.0, -0.8, 0.0)
+	var li: int = 0
+	for lf in _dust_lift:
+		var side: float = -1.0 if li == 0 else 1.0
+		var lp: CPUParticles = lf
+		lp.global_transform.basis = cam.global_transform.basis
+		lp.global_transform.origin = cam.global_transform.origin + cam.global_transform.basis.x * (side * 12.0) + Vector3(0.0, -0.8, 0.0)
+		li += 1
 
 func _conifer(buf: TrackGen.Buf, pos: Vector3, s: float) -> void:
 	# spruce: trunk plus four stacked 7-sided cones, snow lying on the upper side of each
