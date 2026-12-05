@@ -38,3 +38,13 @@ Caveats that matter when reading this table:
   multimesh instance transform lands after vertex()), and a pixel diff cannot measure a particle
   system (no seed property in 3.6.3, and one near particle can cover 20000 pixels). See the notes in
   `tracks/themed/themed_builder.gd` above `_snow_fx`.
+
+## Tyre smoke and skid marks (v0.7.48)
+
+- Tyre smoke: two CPUParticles per car (one per rear wheel), pool `max(14, budget*3/4)` each, so 18 at low,
+  48 at medium, 96 at high, lifetime 1.5 s, only while a car slides. Grey puff texture generated at runtime,
+  normal blend, vertex colour alpha fade.
+- Skid marks: `vfx/skid_marks.gd`, one shared node per scene. Ribbons per grounded rear wheel, built in chunks
+  of 36 segments, one new segment per 0.45 m of sliding, only the chunk being filled is rebuilt. Pool of 24
+  chunks for the whole scene (all cars share it), oldest recycled, so at most 24 extra draw calls and about
+  10,400 vertices. No per-frame mesh work while no car is sliding.

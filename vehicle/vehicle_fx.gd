@@ -18,17 +18,18 @@ var boom_b: CPUParticles           # takedown: red secondaries
 var boom_flash: CPUParticles       # takedown: white-orange light flash
 var absorb_burst: CPUParticles     # shield absorbs a hit: blue spray
 var ring: MeshInstance             # ground shockwave ring
-var skid_geo: ImmediateGeometry
-var _skid_points: Array = []
+var _skids: Node = null            # shared SkidMarks node for the whole scene
+var debug_force_marking: bool = false   # dev harness only: pretend the car is sliding
 var _prev_nitro_state: int = NitroSystem.State.IDLE
 var _flash_rect: ColorRect = null
 var _streak_l: Sprite = null
 var _streak_r: Sprite = null
 var _glow_tex: ImageTexture = null
+var _smoke_tex: ImageTexture = null
 var _ring_tex: ImageTexture = null
 var _pulse_t: float = 0.0
 var _ring_t: float = -1.0          # >= 0 while the shockwave ring animates
-const MAX_SKID_POINTS: int = 96
+const SkidMarksScript = preload("res://vfx/skid_marks.gd")
 const BASE_EXHAUST_VEL: float = 12.0
 const COL_SPARK: Color = Color("#D4AF37")    # gold
 const COL_FLAME: Color = Color("#E8761A")    # orange
@@ -38,6 +39,7 @@ const COL_BOOM: Color = Color("#D42A1E")     # red
 func _ready() -> void:
 	_glow_tex = _make_glow_texture()
 	_ring_tex = _make_ring_texture()
+	_smoke_tex = _make_smoke_texture()
 	sparks = _make_glow_particles(COL_SPARK, 0.45, 9.0, 0.30)
 	tire_smoke = _make_smoke()
 	tire_smoke.translation = Vector3(-0.90, 0.25, 1.38)
@@ -64,15 +66,6 @@ func _ready() -> void:
 	boom_b = _make_burst(COL_BOOM, 18, 6.0, Vector3(0.0, 0.7, 0.0), 150.0, Vector3(0.0, -4.0, 0.0), 0.9, 0.42)
 	boom_flash = _make_burst(Color(1.0, 0.85, 0.55), 3, 0.5, Vector3(0.0, 1.0, 0.0), 180.0, Vector3.ZERO, 0.28, 4.2)
 	absorb_burst = _make_burst(COL_NITRO, 14, 6.0, Vector3(0.0, 0.6, 0.0), 160.0, Vector3.ZERO, 0.45, 0.5)
-
-	skid_geo = ImmediateGeometry.new()
-	var mat: SpatialMaterial = SpatialMaterial.new()
-	mat.flags_unshaded = true
-	mat.albedo_color = Color(0.05, 0.05, 0.07, 0.65)
-	mat.flags_transparent = true
-	skid_geo.material_override = mat
-	skid_geo.set_as_toplevel(true)
-	add_child(skid_geo)
 
 	var parent_car = get_parent()
 	if parent_car != null and parent_car.get("is_player") == true:
@@ -101,6 +94,29 @@ func _make_glow_texture() -> ImageTexture:
 			var a: float = clamp(1.0 - d, 0.0, 1.0)
 			a = pow(a, 2.4)
 			img.set_pixel(x, y, Color(1.0, 1.0, 1.0, a))
+	img.unlock()
+	var tex: ImageTexture = ImageTexture.new()
+	tex.create_from_image(img)
+	return tex
+
+func _make_smoke_texture() -> ImageTexture:
+	# A lumpy soft puff: wide smooth falloff with a few off-centre lobes so it does not read as a
+	# glow dot. Grey-white, alpha only carries the shape.
+	var img: Image = Image.new()
+	img.create(64, 64, false, Image.FORMAT_RGBA8)
+	img.lock()
+	var lobes: Array = [Vector3(0.0, 0.0, 0.62), Vector3(0.28, 0.1, 0.4), Vector3(-0.22, 0.22, 0.38), Vector3(0.05, -0.3, 0.36), Vector3(-0.3, -0.12, 0.3)]
+	for y in range(64):
+		for x in range(64):
+			var u: float = (float(x) - 31.5) / 32.0
+			var v: float = (float(y) - 31.5) / 32.0
+			var a: float = 0.0
+			for l in lobes:
+				var d: float = Vector2(u - l.x, v - l.y).length() / l.z
+				var f: float = clamp(1.0 - d, 0.0, 1.0)
+				a = max(a, f * f * (3.0 - 2.0 * f))
+			var edge: float = clamp((1.0 - Vector2(u, v).length()) * 4.0, 0.0, 1.0)
+			img.set_pixel(x, y, Color(0.86, 0.87, 0.89, a * edge))
 	img.unlock()
 	var tex: ImageTexture = ImageTexture.new()
 	tex.create_from_image(img)
@@ -158,22 +174,35 @@ func _make_glow_particles(col: Color, lifetime_s: float, vel: float, quad: float
 func _make_smoke() -> CPUParticles:
 	var p: CPUParticles = CPUParticles.new()
 	p.emitting = false
-	p.lifetime = 1.1
-	p.initial_velocity = 2.0
-	p.direction = Vector3(0.0, 0.35, 1.0)
-	p.spread = 30.0
-	p.gravity = Vector3(0.0, 1.2, 0.0)   # hot air lifts the puff
-	var scale_curve: Curve = Curve.new()  # expand as they rise
-	scale_curve.add_point(Vector2(0.0, 0.4))
-	scale_curve.add_point(Vector2(1.0, 1.8))
+	p.lifetime = 1.5
+	p.initial_velocity = 1.4
+	p.direction = Vector3(0.0, 0.25, 1.0)   # back and a little up
+	p.spread = 35.0
+	p.gravity = Vector3(0.0, 0.9, 0.0)      # hot air lifts the puff
+	p.angle = 180.0
+	p.angle_random = 1.0
+	p.angular_velocity = 25.0
+	p.angular_velocity_random = 1.0
+	p.scale_amount_random = 0.35
+	var scale_curve: Curve = Curve.new()    # puffs swell as they drift off
+	scale_curve.add_point(Vector2(0.0, 0.45))
+	scale_curve.add_point(Vector2(1.0, 1.9))
 	p.scale_amount_curve = scale_curve
-	var ramp: Gradient = Gradient.new()   # normal blend: fade alpha out
-	ramp.set_color(0, Color(1, 1, 1, 0.55))
+	var ramp: Gradient = Gradient.new()     # normal blend: fade alpha out
+	ramp.set_color(0, Color(1, 1, 1, 0.42))
 	ramp.set_color(1, Color(1, 1, 1, 0.0))
 	p.color_ramp = ramp
 	var mesh: QuadMesh = QuadMesh.new()
-	mesh.size = Vector2(0.9, 0.9)
-	mesh.material = _glow_material(Color(0.88, 0.89, 0.91), false)
+	mesh.size = Vector2(1.5, 1.5)
+	var mat: SpatialMaterial = SpatialMaterial.new()
+	mat.flags_unshaded = true
+	mat.flags_transparent = true
+	mat.vertex_color_use_as_albedo = true
+	mat.params_billboard_mode = SpatialMaterial.BILLBOARD_PARTICLES
+	mat.particles_anim_h_frames = 1
+	mat.particles_anim_v_frames = 1
+	mat.albedo_texture = _smoke_tex
+	mesh.material = mat
 	p.mesh = mesh
 	add_child(p)
 	return p
@@ -278,13 +307,14 @@ func apply_quality_budget() -> void:
 	var budget: int = Settings.get_particle_budget()
 	sparks.amount = max(8, budget / 2)
 	drift_sparks.amount = max(8, budget / 2)
-	tire_smoke.amount = max(8, budget / 2)
-	tire_smoke_r.amount = max(8, budget / 2)
+	tire_smoke.amount = max(14, budget * 3 / 4)
+	tire_smoke_r.amount = max(14, budget * 3 / 4)
 	exhaust_flames.amount = max(10, budget / 2)
 	flame_core.amount = max(6, budget / 3)
 	nitro_streaks.amount = max(8, budget / 2)
 
 func update_fx(is_drifting: bool, nitro_state: int, rear_pos: Vector3, shield_active: bool = false) -> void:
+	is_drifting = is_drifting or debug_force_marking
 	shield_mesh.visible = shield_active
 	var spd: float = 0.0
 	var car: Node = get_parent()
@@ -310,8 +340,7 @@ func update_fx(is_drifting: bool, nitro_state: int, rear_pos: Vector3, shield_ac
 		var a: float = 0.16 if streak_on else 0.0
 		_streak_l.modulate.a = a
 		_streak_r.modulate.a = a
-	if is_drifting:
-		_push_skid_point(rear_pos)
+	_lay_skids(is_drifting)
 
 func trigger_sparks(local_pos: Vector3) -> void:
 	sparks.translation = local_pos
@@ -352,14 +381,33 @@ func trigger_explosion() -> void:
 	ring.visible = true
 	_ring_t = 0.0
 
-func _push_skid_point(world_pos: Vector3) -> void:
-	_skid_points.append(world_pos)
-	if _skid_points.size() > MAX_SKID_POINTS:
-		_skid_points.pop_front()
-	skid_geo.clear()
-	if _skid_points.size() < 2:
+func _lay_skids(marking: bool) -> void:
+	# Real tyre marks: one ribbon per grounded rear wheel, laid where the tyre touches the road.
+	var car: Node = get_parent()
+	if car == null:
 		return
-	skid_geo.begin(Mesh.PRIMITIVE_LINE_STRIP)
-	for pt in _skid_points:
-		skid_geo.add_vertex(pt + Vector3(0.0, 0.04, 0.0))
-	skid_geo.end()
+	if _skids == null or not is_instance_valid(_skids):
+		var found: Array = get_tree().get_nodes_in_group("skid_marks")
+		_skids = found[0] if found.size() > 0 else null
+		if _skids == null:
+			var root: Node = get_tree().current_scene
+			if root == null:
+				root = get_tree().get_root()
+			var sm: Node = SkidMarksScript.new()
+			root.add_child(sm)
+			_skids = sm
+	var wheels: Array = car.get("wheels")
+	if wheels == null:
+		return
+	var right: Vector3 = (car as Spatial).global_transform.basis.x
+	var base: int = car.get_instance_id() * 4
+	var side: int = 0
+	for w in wheels:
+		if w.is_front:
+			continue
+		var sid: int = base + side
+		side += 1
+		if marking and w.is_grounded:
+			_skids.lay(sid, w.contact_point, w.contact_normal, right, 0.34, 1.0)
+		else:
+			_skids.release(sid)
