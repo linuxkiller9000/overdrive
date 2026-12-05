@@ -5,13 +5,10 @@ extends Spatial
 # much extra gain. Master runs a compressor and a limiter, so it does not clip.
 const ENGINE_BOOST_DB: float = 3.0
 #
-# Engine bands, low to high, are four loops of the same real recording pitched apart:
-#   idle <- loop_0 (43 Hz, no pitch_scale applied)
-#   low  <- loop_1_0 (60 Hz)
-#   mid  <- loop_3_0 (70 Hz)
-#   high <- loop_5_0 (77 Hz)
-# and pitch_scale (0.8 + rpm_norm * 0.9) then stretches low/mid/high up to 1.7x at the
-# limiter. Source and licences: CREDITS.md.
+# Engine bands are still the synthesised loops. A real CC0 recording was measured for the
+# four slots and rejected: 99.6-100% of its energy sits below 200 Hz, which a phone speaker
+# cannot reproduce. The measured mapping is kept in docs/AUDIO-BRANCH.md for when a brighter
+# recording turns up.
 #
 # The car you are driving uses plain (2D) players: it sits at the listener, and a
 # 3D player there gains nothing while it can go silent on a device whose 3D audio

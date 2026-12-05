@@ -14,29 +14,44 @@ corner for the tyre squeal.
 Or build nothing and run the exported binary from this branch - there is no code path that depends
 on a build step.
 
-## Engine bands, file by file
+## Engine bands: measured, mapped, and NOT enabled
 
-Four loops of one real recording (`racing-car-engine-sound-loops` by domasx2, CC0), mapped to the
-four bands `vehicle/vehicle_audio.gd` already crossfades. Measured fundamental of each file:
+Four loops of one real recording (`racing-car-engine-sound-loops` by domasx2, CC0) were measured and
+mapped to the four bands `vehicle/vehicle_audio.gd` crossfades. Measured fundamental of each:
 
-| Band | Source file | File in repo | Length | Pitch | Fades in at `rpm_norm` |
+| Band | Source file | Would be | Length | Pitch | Fades in at `rpm_norm` |
 | --- | --- | --- | --- | --- | --- |
 | idle | `loop_0.wav` | `audio/engines/engine_idle.wav` | 0.84 s | 43 Hz, no `pitch_scale` | always, gain falls as revs rise |
 | low | `loop_1_0.wav` | `audio/engines/engine_low.wav` | 0.64 s | 60 Hz | around 0.35 |
 | mid | `loop_3_0.wav` | `audio/engines/engine_mid.wav` | 0.59 s | 70 Hz | around 0.65 |
 | high | `loop_5_0.wav` | `audio/engines/engine_high.wav` | 0.61 s | 77 Hz | above 0.55 |
 
-`loop_2_0` (65 Hz) and `loop_4_0` (73 Hz) are unused: the four chosen are spread far enough apart
-that the pitch stretch below does not fold two bands onto the same note.
+`loop_2_0` (65 Hz) and `loop_4_0` (73 Hz) were left out: too close to their neighbours once the pitch
+stretch below is applied.
 
 Pitch mapping is unchanged from the old synthesised loops: `pitch_scale = (0.8 + rpm_norm * 0.9) *
-pitch_bias`, applied to low, mid and high only; idle plays at its recorded pitch. At the limiter
-(`rpm_norm` 1.0) the mid loop plays at 1.385x and the high loop at 1.7x, so the recorded 70 and 77
-Hz become roughly 97 and 131 Hz.
+pitch_bias` on low, mid and high only; idle plays at its recorded pitch. At the limiter the mid loop
+plays at 1.385x and the high loop at 1.7x.
 
-Old bands measured, for comparison: idle 48 Hz, low 86 Hz, mid 72 Hz, high 114 Hz - the old "low"
-file was pitched *above* the old "mid", so the crossfade order was not monotonic. The new set is
-monotonic: 43 < 60 < 70 < 77.
+**Then the spectra were measured, and the swap was pulled.** Share of energy above 200 Hz, which is
+roughly where a phone speaker starts working:
+
+| Loop | above 200 Hz | spectral centroid |
+| --- | --- | --- |
+| new idle (43 Hz) | 0.0% | 44 Hz |
+| new low (60 Hz) | 0.1% | 61 Hz |
+| new mid (70 Hz) | 0.3% | 72 Hz |
+| new high (77 Hz) | 0.4% | 78 Hz |
+| old idle (synthesised) | 2.2% | 69 Hz |
+| old low | 9.5% | 123 Hz |
+| old mid | 30.1% | 206 Hz |
+| old high | 100.0% | 327 Hz |
+
+The recording is a filtered rumble with almost no harmonics. On the target device it would be close
+to silence, so the four engine slots on this branch are **unchanged** - the synthesised loops stay.
+
+Two ways forward, both needing ears: find a brighter CC0 engine recording, or layer this recording
+under the synthesised loops so the real texture sits under the harmonics that make it audible.
 
 ## Tyre squeal
 
@@ -70,10 +85,8 @@ wanted, set `loop=false` in `neon_synthwave_house.ogg.import`.
 
 ## Levels
 
-Every replaced file is gain-matched to the file it replaces, measured as RMS over the whole file, so
-the mix balance does not move: engine loops 0.251 RMS (the old synthesised value) at 0.45 peak,
-tyre loop 0.198 RMS at 0.76 peak. Engine loops were already continuous at the wrap (step 0.002 to
-0.008 of peak, smaller than the waveform's own motion); they still get a 25 ms crossfade.
+The replaced tyre file is gain-matched to the file it replaces, measured as RMS over the whole file,
+so the mix balance does not move: 0.198 RMS at 0.76 peak. The engine loops are untouched.
 
 ## What is not measured
 
