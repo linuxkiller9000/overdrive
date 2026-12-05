@@ -5,6 +5,14 @@ extends Spatial
 # much extra gain. Master runs a compressor and a limiter, so it does not clip.
 const ENGINE_BOOST_DB: float = 3.0
 #
+# Engine bands, low to high, are four loops of the same real recording pitched apart:
+#   idle <- loop_0 (43 Hz, no pitch_scale applied)
+#   low  <- loop_1_0 (60 Hz)
+#   mid  <- loop_3_0 (70 Hz)
+#   high <- loop_5_0 (77 Hz)
+# and pitch_scale (0.8 + rpm_norm * 0.9) then stretches low/mid/high up to 1.7x at the
+# limiter. Source and licences: CREDITS.md.
+#
 # The car you are driving uses plain (2D) players: it sits at the listener, and a
 # 3D player there gains nothing while it can go silent on a device whose 3D audio
 # path misbehaves (this is what made the race silent on Android while the menus,
@@ -22,6 +30,7 @@ var _oneshot_i: int = 0
 var pitch_bias: float = 1.0
 var player_owned: bool = false   # set by the car before it enters the tree
 var _paused_state: bool = false
+var _was_drifting: bool = false
 
 func _ready() -> void:
 	# The engine loop keeps playing through get_tree().paused = true unless someone
@@ -106,6 +115,12 @@ func update_audio(rpm_norm: float, speed_norm: float, is_drifting: bool) -> void
 	_low_p.pitch_scale = pitch
 	_mid_p.pitch_scale = pitch
 	_high_p.pitch_scale = pitch
+	# The screech loop keeps running silently (-45 dB) between drifts, so without this
+	# it unmutes at whatever phase it happens to be in. Restart on the rising edge so the
+	# squeal starts on the recorded attack, on the same frame the marks start laying.
+	if is_drifting and not _was_drifting and _screech_p != null and _screech_p.stream != null:
+		_screech_p.play(0.0)
+	_was_drifting = is_drifting
 	_set_db(_screech_p, -6.0 if is_drifting else -45.0)
 	_set_db(_wind_p, lerp(-40.0, -8.0, clamp(speed_norm, 0.0, 1.0)))
 

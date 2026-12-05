@@ -580,7 +580,9 @@ func _physics_process(delta: float) -> void:
 	# Gears, RPM, Audio, FX
 	simulated_gear = int(clamp(1 + int(speed_ratio * 5.0), 1, 6))
 	rpm_norm = clamp(fmod(speed_ratio * 5.0, 1.0) * 0.7 + 0.25, 0.12, 1.0)
-	v_audio.update_audio(rpm_norm, speed_ratio, drift.is_drifting or is_sliding)
+	# Same gate the marks use: a car sliding through the air lays no marks, so it should
+	# not squeal either.
+	v_audio.update_audio(rpm_norm, speed_ratio, (drift.is_drifting or is_sliding) and is_grounded)
 	fx.update_fx((drift.is_drifting or is_sliding) and is_grounded, nitro.state, global_transform.origin - fwd * 1.8, inventory != null and inventory.has_shield())
 
 	if _debug_label != null and _debug_label.visible:

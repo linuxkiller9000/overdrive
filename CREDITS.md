@@ -28,3 +28,11 @@ OVERDRIVE is licensed under **GPL-2.0**. All third-party tools, libraries, fonts
 | Dijon-Prenois (`res://tracks/dijon/`) | Leandro Vergara (leillo1975), original track by TFL | CC BY 4.0 | https://codeberg.org/leillo1975/dijon | Converted AC3D to chunked OBJ via `tools/ac3d_to_atlas.py`; non-tiling textures packed into atlas pages, tiling textures kept standalone; centreline extracted from track mesh |
 | Fuente Alamo (`res://tracks/fuente_alamo/`) | Leandro Vergara (leillo1975) | CC BY 4.0 | https://codeberg.org/leillo1975/fuente-alamo | Converted AC3D to chunked OBJ via `tools/ac3d_to_atlas.py`; non-tiling textures packed into atlas pages, tiling textures kept standalone; centreline extracted from track mesh |
 | Cheste, Circuit Ricardo Tormo (`res://tracks/cheste/`) | Leandro Vergara (leillo1975) | CC BY 4.0 | https://codeberg.org/leillo1975/cheste | Converted AC3D to chunked OBJ via `tools/ac3d_to_atlas.py`; non-tiling textures packed into atlas pages, tiling textures kept standalone; centreline extracted from track mesh. Source is a layout-only work in progress. |
+
+## Engine, tyre and music audio (`res://audio/`)
+
+| Asset | Author | License | Source URL | Modifications |
+| --- | --- | --- | --- | --- |
+| `audio/engines/engine_idle.wav`, `engine_low.wav`, `engine_mid.wav`, `engine_high.wav` | domasx2, cut from a public-domain pdsounds.org recording | CC0 1.0 | https://opengameart.org/content/racing-car-engine-sound-loops | `loop_0.wav`, `loop_1_0.wav`, `loop_3_0.wav`, `loop_5_0.wav` picked by measured pitch and mapped to the idle/low/mid/high bands in `vehicle/vehicle_audio.gd`; converted to mono 22050 Hz 16-bit; each file level-matched to the previous synthesised loop it replaces (about -4 dB); looped forward in code |
+| `audio/sfx/tire_screech.wav` | audible-edge (Tom Haigh), submitted by qubodup | CC BY 3.0 | https://opengameart.org/content/car-tire-squeal-skid-loop | `tires_squal_loop.wav` downconverted from mono 96000 Hz 24-bit to mono 22050 Hz 16-bit and level-matched (-0.75 dB); no trimming, the recording starts on the squeal |
+| `audio/music/neon_synthwave_house.ogg` | Fupi | CC0 1.0 | https://opengameart.org/content/synthwave-house-loop | Unmodified `synthwavehouse_0.ogg`, 50.5 s, imported with loop enabled |

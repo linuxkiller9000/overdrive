@@ -12,7 +12,7 @@ var _rank_l: Label
 var _back_btn: Button
 
 func _ready() -> void:
-	Audio.play_music("res://audio/music/menu_neon_pulse.wav")
+	Audio.play_music("res://audio/music/neon_synthwave_house.ogg")
 	car = load(Game.selected_car_path) as CarData
 	if car == null:
 		car = load("res://data/cars/vortex_rs.tres") as CarData
