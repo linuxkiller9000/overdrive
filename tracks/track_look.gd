@@ -349,9 +349,9 @@ static func snowy_real() -> TrackLook:
 	t.ambient_energy = 0.80
 	t.sun_color = Color(0.96, 0.97, 1.0, 1.0)
 	t.sun_energy = 0.95
-	t.sun_disc_gain = 0.55
-	t.sun_disc_pow = 1800.0
-	t.sun_halo_gain = 0.30
+	t.sun_disc_gain = 0.30
+	t.sun_disc_pow = 3000.0
+	t.sun_halo_gain = 0.34
 	return t
 
 static func spa() -> TrackLook:
