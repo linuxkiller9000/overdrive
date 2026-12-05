@@ -27,6 +27,7 @@ static func create(look: TrackLook, sun: DirectionalLight) -> MeshInstance:
 	# below the horizon the dome shows the same haze the ground fogs into, so the seam
 	# between fogged distance and sky is not a line
 	m.set_shader_param("ground_color", look.fog_color)
+	m.set_shader_param("cloud_horizon", look.cloud_horizon)
 	if sun != null:
 		m.set_shader_param("sun_dir", sun.transform.basis.z)
 	sky.material_override = m

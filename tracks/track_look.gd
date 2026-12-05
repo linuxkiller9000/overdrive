@@ -7,6 +7,8 @@ var post_grade: bool = true
 var sky_top: Color = Color(0.031, 0.047, 0.122, 1.0)
 var sky_horizon: Color = Color(0.376, 0.165, 0.392, 1.0)
 var sky_ground: Color = Color(0.020, 0.027, 0.063, 1.0)
+# cloud layer fade-in height above the horizon; lower pulls clouds down into the chase view
+var cloud_horizon: float = 0.22
 
 var background_color: Color = Color(0.0627451, 0.0509804, 0.121569, 1.0)
 var ambient_color: Color = Color(0.203922, 0.254902, 0.415686, 1.0)
@@ -246,6 +248,7 @@ static func snowy() -> TrackLook:
 	t.neon_colors = [Color("#F2F2F2"), Color("#00E5FF"), Color("#F2A33A"), Color("#8A93A6")]
 	t.lut_strength = 0.20
 	t.exposure = 1.0
+	t.cloud_horizon = 0.1
 	return t
 
 static func desert() -> TrackLook:
@@ -270,6 +273,7 @@ static func desert() -> TrackLook:
 	t.neon_colors = [Color("#F2A33A"), Color("#F2F2F2"), Color("#C81E1E"), Color("#FFB800")]
 	t.lut_strength = 0.25
 	t.exposure = 1.02
+	t.cloud_horizon = 0.1
 	return t
 
 static func coastal() -> TrackLook:
@@ -295,6 +299,7 @@ static func coastal() -> TrackLook:
 	t.ramp_color = Color("#F2A33A")
 	t.lut_strength = 0.30
 	t.exposure = 1.05
+	t.cloud_horizon = 0.1
 	return t
 
 static func coastal_real() -> TrackLook:

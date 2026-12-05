@@ -12,6 +12,9 @@ uniform float halo_gain = 0.18;
 // What the sky dome shows below the horizon: the haze colour, so ground fog and sky meet
 // without a hard line.
 uniform vec4 ground_color : hint_color = vec4(0.68, 0.74, 0.82, 1.0);
+// how far above the horizon the cloud layer fades in. The chase camera spends the whole
+// race in this band, so a look that wants clouds on screen pulls this down.
+uniform float cloud_horizon = 0.22;
 varying vec3 dir;
 
 void vertex() {
@@ -49,7 +52,7 @@ void fragment() {
 	if (d.y > 0.0) {
 		vec2 uv = d.xz / (d.y + 0.18) * 0.9 + vec2(3.7, 1.3);
 		float n = fbm(uv);
-		cl = smoothstep(0.50, 0.78, n) * smoothstep(0.0, 0.22, d.y);
+		cl = smoothstep(0.50, 0.78, n) * smoothstep(0.0, cloud_horizon, d.y);
 	}
 	vec3 cloud_col = mix(vec3(0.93, 0.93, 0.95), vec3(0.62, 0.66, 0.74), clamp(cl * 1.2, 0.0, 1.0) * 0.5);
 	cloud_col += sun_color.rgb * pow(s, 8.0) * 0.25;
