@@ -687,6 +687,10 @@ var _rain: CPUParticles = null
 var _snow: CPUParticles = null
 var _dust: CPUParticles = null
 var _dust_lift: Array = []
+var _dust_haze: CPUParticles = null
+# true: large slow wisps plus a ground haze. false: the velocity-aligned streak sheet from 85b2f44,
+# kept so the two can be rendered at the same frame and compared before one is chosen.
+var _dust_wisps: bool = true
 
 func _rain_fx() -> void:
 	# falling rain: thin short streaks, dense and fast, slight slant, in a tight box
@@ -794,36 +798,10 @@ func _dust_fx() -> void:
 	var b: int = Settings.get_particle_budget()
 	var tex: ImageTexture = _flake_tex()
 	# sheet: the sand itself, crossing the road at car height
-	var sheet: CPUParticles = CPUParticles.new()
-	sheet.name = "DustSheet"
-	sheet.amount = int(b * 14.0)
-	sheet.lifetime = 0.9
-	sheet.emission_shape = CPUParticles.EMISSION_SHAPE_BOX
-	sheet.emission_box_extents = Vector3(15.0, 0.9, 8.0)
-	sheet.direction = Vector3(1.0, -0.06, 0.25)
-	sheet.spread = 20.0
-	sheet.gravity = Vector3(0.0, -0.6, 0.0)
-	sheet.initial_velocity = 12.0
-	sheet.initial_velocity_random = 3.0
-	sheet.scale_amount = 1.0
-	sheet.scale_amount_random = 0.6
-	sheet.local_coords = true
-	var m1: QuadMesh = QuadMesh.new()
-	# Long axis on Y with BILLBOARD_PARTICLES, which aligns the quad's Y to the particle's velocity as
-	# seen by the camera. That is the direction the streak has to lie along: at 240 km/h the camera's
-	# own 67 m/s dominates the 12 m/s of wind, so the apparent motion points away up the road and the
-	# streak must too. Screen-horizontal was right at 93 km/h and wrong at speed.
-	m1.size = Vector2(0.035, 0.34)
-	var s1: SpatialMaterial = SpatialMaterial.new()
-	s1.flags_unshaded = true
-	s1.params_billboard_mode = SpatialMaterial.BILLBOARD_PARTICLES
-	s1.flags_transparent = true
-	s1.albedo_color = Color(0.78, 0.66, 0.48, 0.34)
-	s1.albedo_texture = tex
-	m1.material = s1
-	sheet.mesh = m1
-	add_child(sheet)
-	_dust = sheet
+	if not _dust_wisps:
+		_streak_sheet(b, tex)
+	if _dust_wisps:
+		_wisp_sheet(b, tex)
 	# lift: dust off the shoulders, slower and much fainter. Two systems, one per shoulder, offset
 	# 12 m lateral, because a single box centred on the camera put the dust in a ring around the car
 	# and it read as tyre smoke. Wind through a canyon does not put a cloud over the car: it moves
@@ -859,6 +837,99 @@ func _dust_fx() -> void:
 		_dust_lift.append(lift)
 	set_process(true)
 
+func _streak_sheet(b: int, tex: ImageTexture) -> void:
+	# the streak sheet: many short velocity-aligned dashes. At 336 particles in 864 cubic metres
+	# (0.4 per cubic metre) this rendered as rain rather than sand; kept behind _dust_wisps so the
+	# two can be rendered at the same frame and compared.
+	var sheet: CPUParticles = CPUParticles.new()
+	sheet.name = "DustSheet"
+	sheet.amount = int(b * 14.0)
+	sheet.lifetime = 0.9
+	sheet.emission_shape = CPUParticles.EMISSION_SHAPE_BOX
+	sheet.emission_box_extents = Vector3(15.0, 0.9, 8.0)
+	sheet.direction = Vector3(1.0, -0.06, 0.25)
+	sheet.spread = 20.0
+	sheet.gravity = Vector3(0.0, -0.6, 0.0)
+	sheet.initial_velocity = 12.0
+	sheet.initial_velocity_random = 3.0
+	sheet.scale_amount = 1.0
+	sheet.scale_amount_random = 0.6
+	sheet.local_coords = true
+	var m1: QuadMesh = QuadMesh.new()
+	# Long axis on Y with BILLBOARD_PARTICLES, which aligns the quad's Y to the particle's velocity as
+	# seen by the camera: at 240 km/h the camera's own 67 m/s dominates the 12 m/s of wind, so the
+	# apparent motion points away up the road and the streak must too.
+	m1.size = Vector2(0.035, 0.34)
+	var s1: SpatialMaterial = SpatialMaterial.new()
+	s1.flags_unshaded = true
+	s1.params_billboard_mode = SpatialMaterial.BILLBOARD_PARTICLES
+	s1.flags_transparent = true
+	s1.albedo_color = Color(0.78, 0.66, 0.48, 0.34)
+	s1.albedo_texture = tex
+	m1.material = s1
+	sheet.mesh = m1
+	add_child(sheet)
+	_dust = sheet
+
+func _wisp_sheet(b: int, tex: ImageTexture) -> void:
+	# Wisps: fewer, much larger, low and translucent, sweeping across the road fast, plus a thin
+	# haze hugging the tarmac. Big soft shapes moving fast read as sand; many small sharp dashes read
+	# as rain whatever colour they are, and 336 streaks in 864 cubic metres is 0.4 per cubic metre
+	# where blowing sand near the ground is hundreds.
+	var wisp: CPUParticles = CPUParticles.new()
+	wisp.name = "DustWisp"
+	wisp.amount = int(b * 1.7)
+	wisp.lifetime = 1.2
+	wisp.emission_shape = CPUParticles.EMISSION_SHAPE_BOX
+	wisp.emission_box_extents = Vector3(15.0, 0.9, 8.0)
+	wisp.direction = Vector3(1.0, 0.08, 0.15)
+	wisp.spread = 12.0
+	wisp.gravity = Vector3(0.0, -0.2, 0.0)
+	wisp.initial_velocity = 20.0
+	wisp.initial_velocity_random = 4.0
+	wisp.scale_amount = 1.0
+	wisp.scale_amount_random = 0.8
+	wisp.local_coords = true
+	var m: QuadMesh = QuadMesh.new()
+	m.size = Vector2(5.0, 2.2)
+	var sm: SpatialMaterial = SpatialMaterial.new()
+	sm.flags_unshaded = true
+	sm.params_billboard_mode = SpatialMaterial.BILLBOARD_ENABLED
+	sm.flags_transparent = true
+	sm.albedo_color = Color(0.86, 0.70, 0.48, 0.13)
+	sm.albedo_texture = tex
+	m.material = sm
+	wisp.mesh = m
+	add_child(wisp)
+	_dust = wisp
+	# haze: the thin layer that hugs the tarmac and gives the road a warm edge, no individual shapes
+	var haze: CPUParticles = CPUParticles.new()
+	haze.name = "DustHaze"
+	haze.amount = int(b * 1.0)
+	haze.lifetime = 2.0
+	haze.emission_shape = CPUParticles.EMISSION_SHAPE_BOX
+	haze.emission_box_extents = Vector3(16.0, 0.25, 12.0)
+	haze.direction = Vector3(1.0, 0.02, 0.1)
+	haze.spread = 8.0
+	haze.gravity = Vector3(0.0, 0.0, 0.0)
+	haze.initial_velocity = 6.0
+	haze.initial_velocity_random = 2.0
+	haze.scale_amount = 1.0
+	haze.scale_amount_random = 0.6
+	haze.local_coords = true
+	var mh: QuadMesh = QuadMesh.new()
+	mh.size = Vector2(3.0, 1.2)
+	var sh2: SpatialMaterial = SpatialMaterial.new()
+	sh2.flags_unshaded = true
+	sh2.params_billboard_mode = SpatialMaterial.BILLBOARD_ENABLED
+	sh2.flags_transparent = true
+	sh2.albedo_color = Color(0.90, 0.76, 0.54, 0.08)
+	sh2.albedo_texture = tex
+	mh.material = sh2
+	haze.mesh = mh
+	add_child(haze)
+	_dust_haze = haze
+
 func _process(_delta: float) -> void:
 	if _rain == null and _snow == null and _dust == null:
 		set_process(false)
@@ -872,6 +943,9 @@ func _process(_delta: float) -> void:
 		_snow.global_transform.origin = cam.global_transform.origin + Vector3(0.0, 9.0, 0.0)
 	# dust rides the camera and takes its basis from it, so "sideways" means across the road as the
 	# camera sees it rather than a fixed world axis on a track that turns.
+	if _dust_haze != null:
+		_dust_haze.global_transform.basis = cam.global_transform.basis
+		_dust_haze.global_transform.origin = cam.global_transform.origin + Vector3(0.0, -1.9, 0.0)
 	if _dust != null:
 		_dust.global_transform.basis = cam.global_transform.basis
 		_dust.global_transform.origin = cam.global_transform.origin + Vector3(0.0, -1.6, 0.0)
