@@ -71,6 +71,16 @@ Loop seam: the recording's end-to-start step was 0.187 of peak (an audible click
 file is crossfaded over 80 ms; the wrap step is now 0.005 against a median adjacent-sample step of
 0.074, i.e. smaller than the waveform's own sample-to-sample motion.
 
+## Impact
+
+`audio/sfx/impact_heavy.wav` is now `qubodup-crash.ogg` by qubodup, CC0, 0.58 s, mono 22050 Hz 16-bit,
+peak normalised then soft-clipped (tanh, drive 2.6) so the body of the crash sits at the level of the
+thud it replaces: 0.146 RMS at 0.91 peak against the old 0.164 at 0.74.
+
+The old file was a synthesised thud: 0.0% of its energy above 200 Hz, centroid 96 Hz. The new one is
+35% above 200 Hz, centroid 664 Hz, which is what makes it read as a crash on a phone speaker rather
+than a bump you feel more than hear.
+
 ## Neon music
 
 `audio/music/neon_synthwave_house.ogg` - `synthwavehouse_0.ogg` by Fupi, CC0, 50.5 s, imported with
