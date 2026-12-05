@@ -290,7 +290,9 @@ func _theme_mats() -> void:
 		_M["lamp"] = lamp
 		return
 	if theme == "snowy":
-		_M["snow"] = _ground_mat(91, Color(0.80, 0.84, 0.90), Color(0.96, 0.97, 1.0), Color(0.86, 0.90, 0.96), 0.4, 0.06, 10.0, 0.9)
+		# snow that keeps a tonal range: the old 0.80-0.96 albedo range went to flat white from the
+		# chase camera, so the near snowfield had no shape at all. Deeper shadow side, more grain.
+		_M["snow"] = _ground_mat(91, Color(0.60, 0.65, 0.73), Color(0.88, 0.91, 0.97), Color(0.72, 0.76, 0.84), 0.45, 0.16, 8.0, 0.95)
 		_M["verge"] = _ground_mat(92, Color(0.48, 0.48, 0.48), Color(0.70, 0.70, 0.70), Color(0.58, 0.55, 0.50), 0.5, 0.2, 5.0, 0.9)
 		_M["rock"] = _ground_mat(93, Color(0.30, 0.31, 0.33), Color(0.52, 0.53, 0.55), Color(0.42, 0.40, 0.38), 0.5, 0.3, 12.0, 0.95, true)
 		var fl2: SpatialMaterial = SpatialMaterial.new()
@@ -367,8 +369,10 @@ func _profiles() -> void:
 			[70.0, 20.0, "snow", 1], [92.0, 38.0, "rock", 2], [118.0, 54.0, "rock", 3],
 			[150.0, 74.0, "snow", 3], [186.0, 56.0, "rock", 4], [246.0, 102.0, "rock", 5],
 			[320.0, 140.0, "snow", 6]]
-		_P[-1.0] = {"pts": mt, "amp": 16.0, "l0": 70.0, "l1": 150.0}
-		_P[1.0] = {"pts": mt, "amp": 16.0, "l0": 70.0, "l1": 150.0}
+		# the ridge bands used to be dead straight inside 70 m, which is exactly where the chase
+		# camera looks, so every snow/rock boundary read as a ruled line. Noise now starts at 22 m.
+		_P[-1.0] = {"pts": mt, "amp": 20.0, "l0": 22.0, "l1": 120.0}
+		_P[1.0] = {"pts": mt, "amp": 20.0, "l0": 22.0, "l1": 120.0}
 		return
 	if theme == "desert":
 		var wall: Array = [
