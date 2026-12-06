@@ -43,14 +43,22 @@ func _physics_process(delta: float) -> void:
 
 	_evaluate_combat_ai()
 
-	# Anti-stuck recovery
+	# Anti-stuck recovery. A stopped car is first asked to reverse out under its own power, which is
+	# what a driver would do. Only if that fails is it moved, and then to a point behind where it was
+	# stuck rather than 5 m ahead of it, so it does not reappear inside the traffic it was racing with.
 	if vehicle.speed_kmh < 8.0:
 		_stuck_timer += delta
-		if _stuck_timer > 3.0:
+		if _stuck_timer > 1.0 and _stuck_timer <= 2.6:
+			vehicle.throttle_input = -0.8
+			vehicle.brake_input = 0.0
+			vehicle.steer_input = -steer
+		elif _stuck_timer > 3.0:
 			_stuck_timer = 0.0
+			var rlen: float = curve.get_baked_length()
 			var nearest: float = curve.get_closest_offset(vehicle.global_transform.origin)
-			var p: Vector3 = curve.interpolate_baked(nearest)
-			var ahead: Vector3 = curve.interpolate_baked(fmod(nearest + 5.0, curve.get_baked_length()))
+			var back: float = fmod(nearest - 6.0 + rlen, rlen)
+			var p: Vector3 = curve.interpolate_baked(back)
+			var ahead: Vector3 = curve.interpolate_baked(fmod(back + 5.0, rlen))
 			vehicle.respawn_at(Transform(Utils.basis_looking_at((ahead - p).normalized()), p + Vector3(0, 0.5, 0)))
 	else:
 		_stuck_timer = 0.0
