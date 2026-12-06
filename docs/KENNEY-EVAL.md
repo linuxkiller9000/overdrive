@@ -1,5 +1,14 @@
 # Kenney Car Kit: a decision aid, not a migration
 
+**STATUS: REJECTED as a car swap, 6 December.** The 14.1x triangle saving is real and it does not buy
+enough: scaled to the same length the kit's bodies are 2.3-2.5 m wide and 2.1-2.3 m tall against the
+roster's 1.63 x 1.09, so a Kenney van sits on the racing line half again as wide and twice as tall as
+the car it replaced, and flat cartoon shading beside a detailed hypercar reads as two games. The
+branch stays as the record; the colormap defect below is not being chased, because the option is dead.
+
+One use survives: trackside props - cones, barriers, crates - where a cartoon proportion fights
+nothing because there is nothing beside it to fight.
+
 Branch `kenney-traffic`. Nothing published, nothing shipped to his phone, hero cars untouched.
 
 ## What was done
