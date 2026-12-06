@@ -114,9 +114,10 @@ Patch updates are unaffected.
 
 **Proposed. Nothing here is in the tree.**
 
-- **The AI cannot brake, and its throttle floor is dead code.** The brake needs 180 km/h and the
-  fastest any rival reaches is 172.4. The throttle is clamped to a floor of 0.35 that can never be
-  reached, so the sharpest corner still gets 53 to 68 percent power. Steering saturates at a 40 degree
+- **The AI has almost no brake and its throttle floor is dead code.** The brake needs 180 km/h and a
+  sharp corner at the same time; the themed loop tops out around 146, and only the fastest car in the
+  fastest class crosses the threshold on some seeds. The throttle is clamped to a floor of 0.35 that
+  can never be reached, so the sharpest corner still gets 53 to 68 percent power. Steering saturates at a 40 degree
   error and nothing else responds to it. The result is a car that holds whatever line it arrived on,
   then drives into a barrier, sits there for three seconds and is teleported back by the anti-stuck
   timer. `docs/AI-CORNERING-DIAGNOSIS.md` has the trace and five costed options.

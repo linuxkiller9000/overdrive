@@ -30,10 +30,12 @@ All from `ai/ai_driver.gd`, `_physics_process`.
 its maximum of 1.0, throttle is 0.93 * 0.65 = 0.60. The clamp to 0.35 never binds. The sharpest
 corner the AI can see still gets 53 to 68 percent throttle, depending on skill and rubberband. It lifts a third, it never lifts off.
 
-**The brake condition needs 180 km/h and the AI never gets there.** The highest rival maximum
-measured in any run this session is 172.4 km/h (P72 on industrial_docks_a); the usual ceiling on the
-themed loop is 146. So `brake_input` is 0.0 in every frame of every run measured, on every track, in
-every car. The AI has never braked.
+**The brake condition needs 180 km/h, and most of the field never reaches it.** The themed loop
+tops out around 146 km/h, and the P72 peaks at 172.4 on the docks. The fastest car does cross it on
+some seeds: 214.7 and 234.5 km/h were measured on desert at seeds 20260101 and 424242. So the brake
+is not dead code, it is a branch only the fastest car in the fastest class can reach, and only while
+it is also in a sharp corner. For the other six rivals it never fires, and on the seed this diagnosis
+was traced on it never fired for anyone.
 
 **Steering saturates early and stays there.** `atan2` times 1.45 reaches 1.0 at 0.69 rad, which is
 39.5 degrees. Once the target is more than 40 degrees off the nose, more error produces no more lock
@@ -67,7 +69,8 @@ car's nose ray hit within 4 m.
 | 1080 | 2.9 | - | 0.87 | 0.08 | 4 | - | driving again |
 
 Read the throttle column: 0.81 to 0.90 from 65 km/h to the impact. It never lifts off, and it is
-still at 64 percent while pinned. Steering is at full lock from f840, twenty frames before the hit.
+still at 64 percent while pinned. This car never reaches the brake threshold, so on this run there
+was no brake input available to it at all. Steering is at full lock from f840, twenty frames before the hit.
 
 The other six rivals on the same corner in the same run stay between 0.5 m and 6.5 m off the
 centreline. The E30 is the only car in the run that ever has a barrier within 4 m of its nose:
