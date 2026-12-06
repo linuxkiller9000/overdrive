@@ -31,6 +31,10 @@ all. A re-uploader cannot grant a licence they do not hold, so the permissive CC
 those copies are not a permission. The licence column below gives the licence on the earliest
 publisher's page, which is the only one worth relying on. Where a copy we hold can be shown to
 have come from a re-upload (the untouched `_hi` triangle count gives it away), the row says so.
+Three cars are in that position and they are the ones where the credited licence and the
+governing licence genuinely differ: **beetle**, **m3_e46**, **wrangler**. All three are credited
+to Ddiaz Design under CC BY-NC-SA, and all three were downloaded from huntrixhalo's plain CC BY
+re-upload, which grants nothing.
 
 Second caveat: the underlying models look like game rips republished on Sketchfab - the M3 is
 titled "2005 BMW M3 E46 GTR - NFS Most Wanted" - and several Ddiaz titles are catalogue-year
