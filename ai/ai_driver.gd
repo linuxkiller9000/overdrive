@@ -33,7 +33,7 @@ func _physics_process(delta: float) -> void:
 
 	var skill_speed: float = (0.86 + skill_level * 0.07) * _rubberband_mult
 	vehicle.steer_input = steer
-	vehicle.throttle_input = clamp(skill_speed * (1.0 - turn_sharpness * 0.35), 0.35, 1.0)
+	vehicle.throttle_input = clamp(skill_speed * (1.0 - turn_sharpness * 0.65), 0.35, 1.0)
 	vehicle.brake_input = 0.55 if (turn_sharpness > 0.65 and vehicle.speed_kmh > 180.0) else 0.0
 	vehicle.handbrake_input = (turn_sharpness > 0.55 and vehicle.speed_kmh > 130.0)
 
