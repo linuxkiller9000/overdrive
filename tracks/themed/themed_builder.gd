@@ -258,7 +258,12 @@ func _theme_mats() -> void:
 		return
 	if theme == "rainy":
 		# wet asphalt: same road texture, darker and glossy enough to catch the sky
-		_M["asph"] = TrackGen.mat_tex(TrackGen.road_tex(), Vector3(1, 1.0 / 30.0, 1), 0.35, true, true)
+		# Soaked asphalt: a low-roughness, high-specular surface so the masts and the sky smear along
+		# the road instead of sitting on a matte slab. Material values only, no new draw call.
+		_M["asph"] = TrackGen.mat_tex(TrackGen.road_tex(), Vector3(1, 1.0 / 30.0, 1), 0.12, true, true)
+		var wasph: SpatialMaterial = _M["asph"]
+		wasph.metallic_specular = 0.85
+		wasph.albedo_color = Color(0.60, 0.64, 0.70)
 		_M["verge"] = _ground_mat(61, Color(0.34, 0.34, 0.35), Color(0.50, 0.50, 0.50), Color(0.42, 0.41, 0.39), 0.4, 0.15, 3.0, 0.5)
 		_M["city"] = _ground_mat(62, Color(0.15, 0.15, 0.16), Color(0.25, 0.25, 0.26), Color(0.21, 0.20, 0.19), 0.4, 0.2, 8.0, 0.6)
 		_M["ckerb"] = TrackGen.mat_color(Color(0.55, 0.55, 0.56), 0.7, 0.0, true)
@@ -269,10 +274,10 @@ func _theme_mats() -> void:
 		pud.albedo_color = Color(1, 1, 1)
 		pud.vertex_color_use_as_albedo = true
 		pud.flags_transparent = true
-		pud.roughness = 0.1
+		pud.roughness = 0.06
 		pud.emission_enabled = true
-		pud.emission = Color(0.22, 0.26, 0.32)
-		pud.emission_energy = 0.7
+		pud.emission = Color(0.24, 0.29, 0.36)
+		pud.emission_energy = 0.9
 		pud.params_cull_mode = SpatialMaterial.CULL_DISABLED
 		_M["pud"] = pud
 		var fl: SpatialMaterial = SpatialMaterial.new()
@@ -1096,7 +1101,17 @@ func _process(_delta: float) -> void:
 			_rain_mat.set_shader_param("axis_y", ay)
 			_rain_mat.set_shader_param("axis_z", az)
 			_rain_mat.set_shader_param("len_scale", clamp(apparent.length() / _RAIN_FALL, 1.0, 2.0))
-		_rain.global_transform.origin = cam_now + Vector3(0.0, 8.0, 0.0)
+		# The emitter rides ahead of the lens on both rain themes (rainy city, docks). A 10 m footprint centred on the camera
+		# puts drops within a metre of it, and a 1.4 m streak at that range draws as a full-height white
+		# bar across the frame. 15 m forward leaves the nearest drop about 9 m away even corner-on, which
+		# is a 9 degree streak instead of a third of the screen. Nothing here touches a particle: it is
+		# one basis read, one flatten, one add, on a transform this block already writes every frame.
+		var rain_ahead: Vector3 = Vector3.ZERO
+		if theme == "rainy" or theme == "docks":
+			rain_ahead = -cam.global_transform.basis.z
+			rain_ahead.y = 0.0
+			rain_ahead = rain_ahead.normalized() * 15.0 if rain_ahead.length_squared() > 0.0001 else Vector3.ZERO
+		_rain.global_transform.origin = cam_now + rain_ahead + Vector3(0.0, 8.0, 0.0)
 	if _snow != null:
 		_snow.global_transform.origin = cam.global_transform.origin + Vector3(0.0, 9.0, 0.0)
 	# dust rides the camera and takes its basis from it, so "sideways" means across the road as the
@@ -1162,9 +1177,15 @@ func _scatter_puddles() -> void:
 	# puddles: irregular sky-mirror blobs clustered at the kerb and gutter lines where
 	# water actually ponds, a few in the wheel tracks; fewer and better, never in corners
 	var dpu: float = 40.0
+	# The rainy city carries twice the standing water; every other theme keeps the original scatter
+	# so its puddle layout does not move.
+	var gap_lo: float = 30.0 if theme == "rainy" else 55.0
+	var gap_hi: float = 34.0 if theme == "rainy" else 65.0
+	var kerb_cut: float = 0.52 if theme == "rainy" else 0.60
+	var outer_cut: float = 0.72 if theme == "rainy" else 0.80
 	while dpu < _len - 25.0:
 		var icl: int = int(dpu / STEP) % (_n - 1)
-		dpu += 55.0 + _prng.randf() * 65.0
+		dpu += gap_lo + _prng.randf() * gap_hi
 		if _corner[icl]:
 			continue
 		var clside: float = 1.0 if _prng.randf() < 0.5 else -1.0
@@ -1172,9 +1193,9 @@ func _scatter_puddles() -> void:
 		for bl in range(nbl):
 			var prb: float = _prng.randf()
 			var plat: float
-			if prb < 0.60:
+			if prb < kerb_cut:
 				plat = clside * (6.1 + _prng.randf() * 1.1)
-			elif prb < 0.80:
+			elif prb < outer_cut:
 				plat = clside * (7.6 + _prng.randf() * 1.2)
 			else:
 				plat = clside * (2.0 + _prng.randf() * 2.4)
