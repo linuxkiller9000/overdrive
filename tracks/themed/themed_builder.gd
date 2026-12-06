@@ -1101,7 +1101,17 @@ func _process(_delta: float) -> void:
 			_rain_mat.set_shader_param("axis_y", ay)
 			_rain_mat.set_shader_param("axis_z", az)
 			_rain_mat.set_shader_param("len_scale", clamp(apparent.length() / _RAIN_FALL, 1.0, 2.0))
-		_rain.global_transform.origin = cam_now + Vector3(0.0, 8.0, 0.0)
+		# The emitter rides ahead of the lens on the rainy city. A 10 m footprint centred on the camera
+		# puts drops within a metre of it, and a 1.4 m streak at that range draws as a full-height white
+		# bar across the frame. 15 m forward leaves the nearest drop about 9 m away even corner-on, which
+		# is a 9 degree streak instead of a third of the screen. Nothing here touches a particle: it is
+		# one basis read, one flatten, one add, on a transform this block already writes every frame.
+		var rain_ahead: Vector3 = Vector3.ZERO
+		if theme == "rainy":
+			rain_ahead = -cam.global_transform.basis.z
+			rain_ahead.y = 0.0
+			rain_ahead = rain_ahead.normalized() * 15.0 if rain_ahead.length_squared() > 0.0001 else Vector3.ZERO
+		_rain.global_transform.origin = cam_now + rain_ahead + Vector3(0.0, 8.0, 0.0)
 	if _snow != null:
 		_snow.global_transform.origin = cam.global_transform.origin + Vector3(0.0, 9.0, 0.0)
 	# dust rides the camera and takes its basis from it, so "sideways" means across the road as the
