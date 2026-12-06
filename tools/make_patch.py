@@ -8,6 +8,12 @@ say "reinstall needed" when it matters.
 
     python3 tools/make_patch.py --base 3a3c20e
 
+Read docs/RELEASING.md before building one. The released line is `patch-look`,
+not `integration`: integration carries engine-audio code the owner has not heard
+yet, and this tool ships scripts while dropping audio files, so a pak built from
+integration would change how the car sounds with nothing in it to check the sound
+by.
+
 Packing is done by tools/make_patch.gd (Godot's PCKPacker) because Godot's
 export presets always pull the whole project in; this script picks the files,
 then reads the .pck back and lists what actually landed inside it.
