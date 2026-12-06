@@ -24,7 +24,7 @@ var _laps: int = 3
 var _peer_count: int = 0
 
 func _ready() -> void:
-	Audio.play_music("res://audio/music/menu_neon_pulse.wav")
+	Audio.play_music("res://audio/music/neon_synthwave_house.ogg")
 	Net.connect("peer_list_updated", self, "_on_peers_updated")
 	Net.connect("connection_status_changed", self, "_on_status_changed")
 	Net.connect("lobby_pick_updated", self, "_on_pick_updated")

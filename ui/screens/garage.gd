@@ -54,7 +54,7 @@ func _ready() -> void:
 	if _can_draw:
 		_build_ui()
 	_apply_car()
-	Audio.play_music("res://audio/music/menu_neon_pulse.wav")
+	Audio.play_music("res://audio/music/neon_synthwave_house.ogg")
 
 func _index_of_selected() -> int:
 	for i in range(cars.size()):

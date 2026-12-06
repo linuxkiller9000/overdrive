@@ -26,7 +26,7 @@ var _ready_ok: bool = false
 var _plates_in: int = -1   # frames until plates build; the camera must settle first
 
 func _ready() -> void:
-	Audio.play_music("res://audio/music/menu_neon_pulse.wav")
+	Audio.play_music("res://audio/music/neon_synthwave_house.ogg")
 	cars = Roster.all()
 	# remember how many players were set up last time
 	var saved_players: int = int(Save.data.get("player_count", players))

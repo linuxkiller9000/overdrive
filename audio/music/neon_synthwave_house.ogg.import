@@ -1,0 +1,15 @@
+[remap]
+
+importer="ogg_vorbis"
+type="AudioStreamOGGVorbis"
+path="res://.import/neon_synthwave_house.ogg-debe4ff7ea3b25d2b890a0e3b69e8e89.oggstr"
+
+[deps]
+
+source_file="res://audio/music/neon_synthwave_house.ogg"
+dest_files=[ "res://.import/neon_synthwave_house.ogg-debe4ff7ea3b25d2b890a0e3b69e8e89.oggstr" ]
+
+[params]
+
+loop=true
+loop_offset=0

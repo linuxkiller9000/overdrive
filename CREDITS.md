@@ -28,3 +28,13 @@ OVERDRIVE is licensed under **GPL-2.0**. All third-party tools, libraries, fonts
 | Dijon-Prenois (`res://tracks/dijon/`) | Leandro Vergara (leillo1975), original track by TFL | CC BY 4.0 | https://codeberg.org/leillo1975/dijon | Converted AC3D to chunked OBJ via `tools/ac3d_to_atlas.py`; non-tiling textures packed into atlas pages, tiling textures kept standalone; centreline extracted from track mesh |
 | Fuente Alamo (`res://tracks/fuente_alamo/`) | Leandro Vergara (leillo1975) | CC BY 4.0 | https://codeberg.org/leillo1975/fuente-alamo | Converted AC3D to chunked OBJ via `tools/ac3d_to_atlas.py`; non-tiling textures packed into atlas pages, tiling textures kept standalone; centreline extracted from track mesh |
 | Cheste, Circuit Ricardo Tormo (`res://tracks/cheste/`) | Leandro Vergara (leillo1975) | CC BY 4.0 | https://codeberg.org/leillo1975/cheste | Converted AC3D to chunked OBJ via `tools/ac3d_to_atlas.py`; non-tiling textures packed into atlas pages, tiling textures kept standalone; centreline extracted from track mesh. Source is a layout-only work in progress. |
+
+## Engine, tyre and music audio (`res://audio/`)
+
+| Asset | Author | License | Source URL | Modifications |
+| --- | --- | --- | --- | --- |
+| `audio/engines/engine_idle.wav`, `engine_low.wav`, `engine_mid.wav`, `engine_high.wav` | Project-generated | GPL-2.0 (this project) | `tools/gen_engine_loops.py` | Synthesised: 45/58/72/92 Hz fundamentals with a full harmonic series, so the bands stay audible on a phone speaker |
+| `loop_0.wav` ... `loop_5_0.wav` (candidate engine loops, not shipped) | domasx2, cut from a public-domain pdsounds.org recording | CC0 1.0 | https://opengameart.org/content/racing-car-engine-sound-loops | Measured and mapped to the four engine bands but NOT used: 99.6-100% of the energy sits below 200 Hz, which a phone speaker cannot reproduce. Mapping and spectra in `docs/AUDIO-BRANCH.md` |
+| `audio/sfx/tire_screech.wav` | audible-edge (Tom Haigh), submitted by qubodup | CC BY 3.0 | https://opengameart.org/content/car-tire-squeal-skid-loop | `tires_squal_loop.wav` downconverted from mono 96000 Hz 24-bit to mono 22050 Hz 16-bit and level-matched (-0.75 dB); no trimming, the recording starts on the squeal |
+| `audio/sfx/impact_heavy.wav` | qubodup | CC0 1.0 | https://opengameart.org/content/crash-collision | `qubodup-crash.ogg` converted to mono 22050 Hz 16-bit, peak normalised and soft-clipped (tanh, drive 2.6) to bring the body of the crash up to the level of the thud it replaces; 0.58 s |
+| `audio/music/neon_synthwave_house.ogg` | Fupi | CC0 1.0 | https://opengameart.org/content/synthwave-house-loop | Unmodified `synthwavehouse_0.ogg`, 50.5 s, imported with loop enabled |

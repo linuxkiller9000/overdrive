@@ -36,7 +36,7 @@ var _warn: String = ""
 var _warn_t: float = 0.0
 
 func _ready() -> void:
-	Audio.play_music("res://audio/music/menu_neon_pulse.wav")
+	Audio.play_music("res://audio/music/neon_synthwave_house.ogg")
 	_f_big = S.font(56)
 	_f_num = S.font(34)
 	_f_name = S.font(30)

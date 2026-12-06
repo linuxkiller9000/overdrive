@@ -20,7 +20,7 @@ func _ready() -> void:
 	]
 	_build_ui()
 	quick_race_btn.grab_focus()
-	Audio.play_music("res://audio/music/menu_neon_pulse.wav")
+	Audio.play_music("res://audio/music/neon_synthwave_house.ogg")
 	print("[MainMenu] Phase 1 Main Hub ready.")
 	if Game.is_smoke_test:
 		print("[MainMenu] Smoke test passed. Exiting cleanly.")
