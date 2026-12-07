@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=2]
+
+[ext_resource path="res://dev/lap_len.gd" type="Script" id=1]
+
+[node name="LapLen" type="Node"]
+script = ExtResource( 1 )
