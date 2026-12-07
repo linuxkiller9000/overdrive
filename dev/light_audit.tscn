@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=2]
+
+[ext_resource path="res://dev/light_audit.gd" type="Script" id=1]
+
+[node name="LightAudit" type="Node"]
+script = ExtResource( 1 )
